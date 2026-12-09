@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Starter Long 16:9 - Jurnalisme Visual (Midnight Archival)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+</head>
+<body>
+<svg id="filters" aria-hidden="true"><defs></defs></svg>
+
+<div id="stage" style="width:1920px;height:1080px">
+  <div id="shakeWrap">
+    <div id="world">
+      <div class="paper"></div>
+
+      <!-- ADEGAN 1 (pusat 960, 540) -->
+      <div class="ghost" id="s1-ghost" style="left:600px;top:24px">1325</div>
+
+      <div class="cut" id="s1-photo" style="left:110px;top:72px;width:880px;height:585px">
+        <div style="display:grid;place-items:center;height:100%;font-family:'IBM Plex Mono',monospace;font-size:32px;color:var(--mute);text-align:center;padding:32px">
+          GANTI: FOTO ARSIP BERLISENSI<br>(Wikimedia Commons / NASA)
+        </div>
+      </div>
+
+      <div class="dossier" id="s1-card" style="left:1045px;top:120px;width:765px">
+        <div class="k">ARSIP SEJARAH · BAB 01</div>
+        <div class="v">KLIPING BUKTI UTAMA</div>
+        <div class="s">Catatan arsip menegaskan <span class="doc-hl" id="s1-hl"><i></i>fakta kunci utama</span> langsung di layar.</div>
+      </div>
+
+      <div class="counter-box" id="s1-count-box" style="left:1045px;top:415px;width:360px">
+        <span class="counter-val" id="s1-num">0</span>
+        <div class="counter-lbl">TAHUN KEJADIAN</div>
+      </div>
+
+      <div class="stamp" id="s1-stamp" style="left:1430px;top:470px;font-size:56px">TERVERIFIKASI</div>
+
+      <div class="credit" id="s1-src" style="left:128px;top:600px">SUMBER: ARSIP / LISENSI</div>
+
+      <div class="line t" id="line1" style="left:110px;top:712px;width:1700px;font-size:106px">
+        Judul tegas dengan <span class="hl"><i></i>sorotan amber</span>
+      </div>
+
+      <!-- ADEGAN 2: Peta Taktis di kanan dunia (pusat 3600, 540) -->
+      <div class="map-box" id="s2-map" style="left:2750px;top:72px;width:1700px;height:595px">
+        <svg width="1700" height="595" viewBox="0 0 1700 595" aria-label="Contoh peta taktis">
+          <defs>
+            <pattern id="mg" width="85" height="85" patternUnits="userSpaceOnUse">
+              <path d="M 85 0 L 0 0 0 85" fill="none" stroke="rgba(240,236,226,0.06)" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect width="1700" height="595" fill="url(#mg)"/>
+          <text x="40" y="52" fill="rgba(240,236,226,0.56)" font-family="IBM Plex Mono, monospace" font-size="30" letter-spacing="2">PETA TAKTIS · CONTOH RUTE</text>
+          <path id="s2-route" d="M260 360 Q680 220 1240 310" fill="none" stroke="#E2A83B" stroke-width="8" stroke-dasharray="18 12" stroke-linecap="round"/>
+          <g id="s2-pin-a">
+            <circle cx="260" cy="360" r="14" fill="#E2A83B"/>
+            <text x="260" y="318" text-anchor="middle" fill="#F0ECE2" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="42">TITIK A</text>
+          </g>
+          <g id="s2-pin-b" opacity="0">
+            <circle id="s2-pulse" cx="1240" cy="310" r="28" fill="none" stroke="#D94632" stroke-width="4"/>
+            <circle cx="1240" cy="310" r="16" fill="#D94632"/>
+            <text x="1240" y="256" text-anchor="middle" fill="#D94632" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="46">TITIK B</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="line t" id="line2" style="left:2750px;top:712px;width:1700px;font-size:106px">
+        Peta rute <span class="hl r"><i></i>tanpa fade slide</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="grain" id="grain"></div>
+  <div class="tint-red" id="tintRed"></div>
+  <div class="vig"></div>
+  <div id="subWrap" class="mode-editorial"><div id="sub" class="sub-editorial"></div></div>
+
+  <div id="dbg">
+    <button id="dPlay" type="button">Pause</button>
+    <input id="dScrub" type="range" min="0" max="1000" value="0" aria-label="Scrub timeline">
+    <span id="dClock">0.00s</span>
+  </div>
+</div>
+
+<audio id="vo" src="" preload="auto"></audio>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="../../brand/brand.js"></script>
+<script src="../../engine/motion-kit.js"></script>
+<!-- Pada episode nyata, muat: <script src="vo-align.js"></script> -->
+<script>
+const VO_DEMO = window.VO_ALIGN || {
+  segments: [
+    { a: 0.2, b: 5.5, t: 'Contoh subtitle Editorial Bar aman di atas scrubber YouTube (110px).' },
+    { a: 6.2, b: 11.4, t: 'Transisi kamera push-through menuju peta taktis tanpa fade ala slide.' }
+  ]
+};
+
+const kit = StudioKit.createStage({
+  W: 1920,
+  H: 1080,
+  dur: 12.0,
+  offsetSec: 0,
+  safeBottom: 110,
+  voAlign: VO_DEMO,
+  subMode: 'editorial'
+});
+
+const { tl, cam, fly, say, unsay, label, unlabel, stampSlam, docHighlight, counter, mapRoute } = kit;
+
+// Adegan 1 (0.0 - 6.0s)
+tl.set(cam.state, { x: 540, y: 360, z: 1.55, onUpdate: cam.apply }, 0);
+tl.set('#s1-photo', { opacity: 1 }, 0);
+tl.fromTo('#s1-ghost', { opacity: 0, x: 40 }, { opacity: 1, x: -30, duration: 5.5, ease: 'none' }, .1);
+cam.settle(0, 540, 360, 1.55, .85);
+
+cam.look(1.2, 1340, 360, 1.28, .85);
+fly('#s1-card', 1.25, { from: { x: 160, y: 0, scale: .96 }, floatAmp: 8, floatEnd: 5.4 });
+docHighlight('#s1-hl', 2.0, .45);
+fly('#s1-count-box', 2.2, { from: { x: 0, y: 70 }, floatAmp: 6, floatEnd: 5.4 });
+counter('#s1-num', 2.35, { from: 1200, to: 1325, dur: 1.0 });
+
+cam.home(2.4, 960, 540, .85);
+say('#line1', 3.30);
+label('#s1-src', 3.35);
+stampSlam('#s1-stamp', 3.9, { rot: -6, shakeAmp: 12, tintSel: '#tintRed' });
+cam.breath(3.25, 5.2, 1.025);
+
+unsay('#line1', 5.15);
+unlabel('#s1-src', 5.15);
+cam.into(6.0, 3300, 420, 1.45, .80);
+
+// Adegan 2 (6.0 - 12.0s)
+cam.settle(6.0, 3260, 400, 1.48, .80);
+tl.fromTo('#s2-map', { opacity: 0 }, { opacity: 1, duration: .45 }, 5.9);
+mapRoute('#s2-route', '#s2-pin-b', 6.3, .95, { pulseSel: '#s2-pulse', cx: 1240, cy: 310, start: 7.2, end: 12.0 });
+cam.home(7.4, 3600, 540, .90);
+say('#line2', 8.35);
+cam.breath(8.30, 12.0, 1.025);
+
+kit.finalize();
+</script>
+</body>
+</html>

@@ -1,0 +1,260 @@
+/* =========================================================================
+   Style Pack #1: Jurnalisme Visual (Palet 3: Tengah Malam & Amber / Midnight Archival)
+   - Latar gelap berlapis: #0D1117 -> #151D28
+   - Teks utama: #F0ECE2
+   - Aksen fakta/sorotan: #E2A83B (Amber hangat)
+   - Aksen konflik/bantahan: #D94632 (Merah peringatan)
+   - Safe Zone: Fokus batas bawah saja (110px di 16:9, 400px di 9:16)
+   ========================================================================= */
+:root{
+  --bg-1:#0D1117;
+  --bg-2:#151D28;
+  --bg-deep:#080B10;
+  --ink:#F0ECE2;
+  --accent:#E2A83B;
+  --danger:#D94632;
+  --mute:#B8C0CC;
+  --card-bg:rgba(16,22,31,.90);
+  --chip-bg:rgba(13,17,23,.86);
+  --border:rgba(240,236,226,.20);
+  --ghost:rgba(240,236,226,.16);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg-deep);overflow:hidden}
+#stage{
+  position:absolute;left:50%;top:50%;overflow:hidden;
+  background:var(--bg-1);
+  font-family:"Barlow Condensed",system-ui,sans-serif;
+  color:var(--ink);
+}
+#shakeWrap{position:absolute;inset:0;will-change:transform}
+#world{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
+#filters{position:fixed;width:0;height:0;opacity:0;pointer-events:none}
+
+/* Permukaan latar berlapis (non-flat) + grain deterministik + vignette */
+.paper{
+  position:absolute;left:-2000px;top:-2000px;width:9500px;height:10500px;
+  background:
+    radial-gradient(1200px 850px at 2960px 2540px,rgba(226,168,59,.075),transparent 70%),
+    radial-gradient(1250px 850px at 5600px 2540px,rgba(217,70,50,.075),transparent 70%),
+    radial-gradient(1200px 850px at 5600px 4600px,rgba(217,70,50,.085),transparent 72%),
+    radial-gradient(1300px 850px at 2960px 4600px,rgba(226,168,59,.065),transparent 70%),
+    radial-gradient(1250px 850px at 2960px 6660px,rgba(226,168,59,.07),transparent 70%),
+    linear-gradient(148deg,var(--bg-1) 0%,var(--bg-2) 52%,var(--bg-deep) 100%);
+}
+.grain{
+  position:absolute;inset:-80px;pointer-events:none;opacity:.15;mix-blend-mode:overlay;
+  will-change:transform;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.tint-red{
+  position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:radial-gradient(75% 75% at 50% 50%,rgba(217,70,50,.28),rgba(13,17,23,0) 75%);
+  mix-blend-mode:screen;
+}
+.vig{
+  position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(84% 76% at 50% 50%,transparent 48%,rgba(4,7,12,.66) 100%);
+}
+
+/* Tipografi & sorotan */
+.t{position:absolute;opacity:0}
+.w{display:inline-block;white-space:nowrap;margin:0 .11em 0 0;opacity:0;will-change:transform,opacity}
+.line{
+  position:absolute;font-weight:800;font-size:108px;line-height:.98;letter-spacing:-.01em;
+  color:var(--ink);opacity:0;text-wrap:balance;
+  text-shadow:0 6px 28px rgba(0,0,0,.78);
+}
+.hl{position:relative;display:inline-block;color:var(--bg-1);padding:0 .14em;margin-left:-.03em;text-shadow:none}
+.hl i{
+  position:absolute;left:0;right:0;top:.06em;bottom:.02em;background:var(--accent);
+  transform:scaleX(0);transform-origin:0 50%;z-index:-1;
+}
+.hl.r{color:var(--ink)}
+.hl.r i{background:var(--danger)}
+
+/* Teks hantu (konsisten outline di seluruh video) */
+.ghost{
+  position:absolute;font-weight:800;font-size:340px;line-height:.84;letter-spacing:-.02em;
+  color:transparent;-webkit-text-stroke:3px var(--ghost);white-space:nowrap;
+  opacity:0;pointer-events:none;
+}
+
+/* Bingkai foto arsip */
+.cut{
+  position:absolute;opacity:0;overflow:hidden;will-change:transform,filter;
+  border:2px solid var(--border);
+  box-shadow:0 24px 64px rgba(0,0,0,.66);
+  background:#121720;
+}
+.cut img,.cut video{display:block;width:100%;height:100%;object-fit:cover;will-change:transform}
+.cut::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(13,17,23,.06) 0%,transparent 48%,rgba(13,17,23,.80) 100%);
+}
+.cut.no-grad::after{background:linear-gradient(180deg,transparent 65%,rgba(13,17,23,.55) 100%)}
+
+/* Tag lokasi & kredit (aturan keras: minimal 30px) */
+.name{
+  position:absolute;font-family:"IBM Plex Mono",monospace;font-weight:500;
+  font-size:32px;letter-spacing:.07em;color:var(--ink);
+  padding:9px 16px;background:var(--chip-bg);
+  border-left:6px solid var(--accent);opacity:0;white-space:nowrap;
+}
+.name.red{border-left-color:var(--danger)}
+.credit{
+  position:absolute;font-family:"IBM Plex Mono",monospace;font-weight:400;
+  font-size:30px;letter-spacing:.01em;color:rgba(240,236,226,.76);
+  padding:5px 10px;background:rgba(13,17,23,.78);opacity:0;white-space:nowrap;
+}
+
+/* Kartu dokumen bukti arsip (<= 3 baris pendek) */
+.dossier{
+  position:absolute;opacity:0;padding:26px 32px;
+  background:var(--card-bg);border:2px solid var(--border);
+  border-top:6px solid var(--accent);box-shadow:0 24px 56px rgba(0,0,0,.62);
+}
+.dossier.red{border-top-color:var(--danger)}
+.dossier .k{
+  font-family:"IBM Plex Mono",monospace;font-size:30px;font-weight:600;
+  letter-spacing:.10em;color:var(--accent);text-transform:uppercase;margin-bottom:8px;
+}
+.dossier.red .k{color:var(--danger)}
+.dossier .v{font-weight:800;font-size:56px;line-height:1.04;color:var(--ink)}
+.dossier .s{
+  font-family:"IBM Plex Mono",monospace;font-size:30px;line-height:1.35;
+  color:var(--mute);margin-top:10px;
+}
+
+/* Sorotan dokumen / kliping koran (docHighlight) */
+.doc-hl{position:relative;display:inline-block;z-index:0;padding:0 .14em;color:var(--bg-1)}
+.doc-hl i{
+  position:absolute;left:0;right:0;top:.04em;bottom:.04em;
+  background:var(--accent);transform:scaleX(0);transform-origin:0 50%;z-index:-1;
+}
+.doc-hl.r{color:var(--ink)}
+.doc-hl.r i{background:var(--danger)}
+
+/* Counter angka deterministik (tabular-nums) */
+.counter-box{
+  position:absolute;opacity:0;padding:24px 32px;
+  background:var(--card-bg);border:2px solid var(--border);border-left:6px solid var(--accent);
+}
+.counter-val{
+  font-weight:800;font-size:112px;line-height:.95;color:var(--accent);
+  font-variant-numeric:tabular-nums;min-width:5ch;display:block;
+}
+.counter-lbl{
+  font-family:"IBM Plex Mono",monospace;font-size:30px;color:var(--mute);margin-top:8px;
+}
+
+/* Stempel bantahan & strip */
+.stamp{
+  position:absolute;opacity:0;padding:14px 34px;
+  border:8px solid var(--danger);color:var(--danger);
+  background:rgba(13,17,23,.88);
+  font-weight:800;font-size:84px;line-height:.95;letter-spacing:.05em;
+  text-transform:uppercase;white-space:nowrap;
+  box-shadow:0 14px 44px rgba(217,70,50,.32);
+  will-change:transform,opacity;
+}
+.strip{
+  position:absolute;opacity:0;padding:10px 22px;
+  background:var(--danger);color:var(--ink);
+  font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:30px;
+  letter-spacing:.07em;text-transform:uppercase;white-space:nowrap;
+}
+
+/* Peta Taktis SVG */
+.map-box{
+  position:absolute;opacity:0;overflow:hidden;
+  background:radial-gradient(75% 75% at 50% 45%,#18212E 0%,#0E131B 100%);
+  border:2px solid var(--border);box-shadow:0 24px 64px rgba(0,0,0,.64);
+}
+.anno{position:absolute;overflow:visible;pointer-events:none}
+.anno path,.anno rect,.anno line{fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+/* Subtitle HUD — Safe Zone bawah saja */
+#subWrap{
+  position:absolute;left:64px;right:64px;
+  display:flex;justify-content:center;pointer-events:none;z-index:20;
+}
+#subWrap.mode-editorial{bottom:125px}
+#subWrap.mode-kinetic{bottom:430px}
+
+.sub-editorial{
+  max-width:1620px;padding:4px 12px;
+  background:transparent;border:0;box-shadow:none;
+  color:var(--ink);font-weight:800;font-size:56px;line-height:1.14;letter-spacing:.015em;
+  text-align:center;opacity:0;
+  -webkit-text-stroke:5px #070A0E;paint-order:stroke fill;
+  text-shadow:0 5px 0 #070A0E, 0 8px 24px rgba(0,0,0,.95);
+  will-change:transform,opacity;
+}
+.sub-kinetic{
+  max-width:940px;text-align:center;
+  font-weight:900;font-size:70px;line-height:1.12;letter-spacing:.015em;
+  text-transform:uppercase;color:var(--ink);opacity:0;
+  will-change:transform,opacity;
+}
+.sub-kinetic .kw{
+  display:inline-block;margin:0 .12em;padding:0 .04em;
+  color:rgba(240,236,226,.76);
+  -webkit-text-stroke:5px #070A0E;paint-order:stroke fill;
+  text-shadow:0 6px 0 #070A0E, 0 10px 24px rgba(0,0,0,.92);
+  transform-origin:50% 65%;
+  will-change:transform,color;
+}
+.sub-kinetic .kw.past{color:var(--ink)}
+.sub-kinetic .kw.on{
+  color:#F5C451;
+  -webkit-text-stroke:5px #070A0E;paint-order:stroke fill;
+  text-shadow:
+    0 6px 0 #070A0E,
+    0 0 22px rgba(226,168,59,.72),
+    0 10px 28px rgba(0,0,0,.95);
+}
+.sub-kinetic .kw.on.danger{
+  color:#FF5A45;
+  text-shadow:
+    0 6px 0 #070A0E,
+    0 0 22px rgba(217,70,50,.78),
+    0 10px 28px rgba(0,0,0,.95);
+}
+
+/* Safe Zone Bottom Guide (aktif otomatis saat ?safezone=1 di Visual Gate) */
+.safezone-bottom{
+  position:absolute;left:0;right:0;bottom:0;z-index:40;pointer-events:none;
+  border-top:3px dashed rgba(217,70,50,.90);
+  background:rgba(217,70,50,.12);
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  font-family:"IBM Plex Mono",monospace;font-size:26px;font-weight:600;
+  color:rgba(255,168,158,.96);letter-spacing:.08em;padding:0 24px;
+}
+
+/* Watermark Channel HUD (di luar rig kamera agar tidak ikut zoom/goyang) */
+.wm-brand{
+  position:absolute;top:32px;z-index:25;pointer-events:none;
+  display:inline-flex;align-items:center;gap:12px;
+  padding:8px 16px;
+  background:rgba(13,17,23,.52);
+  border:1px solid rgba(240,236,226,.14);
+  font-family:"IBM Plex Mono",monospace;font-weight:600;
+  font-size:30px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--ink);text-shadow:0 2px 12px rgba(0,0,0,.78);
+}
+.wm-brand.pos-top-right{right:36px}
+.wm-brand.pos-top-left{left:36px}
+.wm-brand .wm-dot{width:10px;height:10px;background:var(--accent);flex:none}
+.wm-brand img{height:34px;width:auto;display:block}
+
+/* Debug scrub panel (?debug=1) */
+#dbg{
+  position:fixed;left:50%;bottom:18px;transform:translateX(-50%);
+  display:none;gap:12px;align-items:center;padding:10px 16px;border-radius:14px;
+  background:rgba(13,17,23,.94);color:var(--ink);font:14px system-ui;z-index:60;
+  border:1px solid var(--border);
+}
+#dbg button{cursor:pointer;padding:6px 12px;border-radius:8px;border:0;background:var(--accent);color:var(--bg-1);font-weight:700}
+#dbg input{width:340px;cursor:pointer}
+#dbg span{font-variant-numeric:tabular-nums;min-width:6.5ch}
