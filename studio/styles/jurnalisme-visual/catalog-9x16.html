@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Katalog 15 Layout Jejakala + SVG Pro (9:16 Short Form)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="layouts.css">
+</head>
+<body>
+<svg id="filters" aria-hidden="true"><defs></defs></svg>
+
+<div id="stage" style="width:1080px;height:1920px">
+  <div id="shakeWrap">
+    <div id="world">
+      <div class="paper"></div>
+
+      <!-- 01. DOSSIER SPLIT (0 - 3s) · Slot (0, 0) -->
+      <div class="ly ly-dossier-split" id="s1" style="left:0px;top:0px">
+        <div class="ly-pad">
+          <div class="ds-grid">
+            <div class="line in-flow ds-headline" id="s1-line">
+              Foto arsip dipadu <span class="hl"><i></i>kartu bukti</span>
+            </div>
+            <div class="cut in-flow ds-media" id="s1-photo">
+              <div class="ph-box">[01 · FOTO ARSIP UTAMA]<br>Dossier Split</div>
+              <div class="credit" id="s1-src">SUMBER: ARSIP / LISENSI</div>
+            </div>
+            <div class="ds-side">
+              <div class="dossier in-flow" id="s1-card">
+                <div class="k">01 · DOSSIER SPLIT</div>
+                <div class="v" style="font-size:48px">KLIPING BUKTI UTAMA</div>
+                <div class="s">Catatan arsip menegaskan <span class="doc-hl" id="s1-hl"><i></i>fakta kunci</span>.</div>
+              </div>
+              <div class="ds-metrics">
+                <div class="counter-box in-flow" id="s1-count">
+                  <span class="counter-val" id="s1-num" style="font-size:84px">0</span>
+                  <div class="counter-lbl">TAHUN ARSIP</div>
+                </div>
+                <div class="stamp in-flow fx-stamp-ink" id="s1-stamp">TERVERIFIKASI</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 02. HERO BLEED + RETICLE BIDIK (3 - 6s) · Slot (1800, 0) -->
+      <div class="ly ly-hero-bleed" id="s2" style="left:1800px;top:0px">
+        <div class="bleed-wrap">
+          <div class="bleed-media ph-box" id="s2-media">[02 · FOTO FULL-BLEED 9:16]</div>
+          <div class="bleed-scrim"></div>
+        </div>
+        <div class="ly-pad">
+          <div class="bleed-copy">
+            <div class="name in-flow" id="s2-kicker">02 · HERO BLEED · LOKASI</div>
+            <div class="line in-flow" id="s2-line">
+              Satu detail <span class="hl"><i></i>mengubah</span> cerita
+            </div>
+          </div>
+          <div class="reticle" id="s2-reticle">
+            <div id="s2-reticle-svg"></div>
+            <div class="reticle-tag">TITIK FOKUS</div>
+          </div>
+          <div class="credit bleed-credit-bot" id="s2-src">SUMBER: ARSIP LOKASI</div>
+        </div>
+      </div>
+
+      <!-- 03. SPLIT VS (6 - 9s) · Slot (3600, 0) -->
+      <div class="ly ly-split-vs" id="s3" style="left:3600px;top:0px">
+        <div class="ly-pad">
+          <div class="vs-grid">
+            <div class="vs-pane is-danger" id="s3-left">
+              <div class="strip in-flow" id="s3-tag-l">KLAIM POPULER</div>
+              <div class="cut in-flow" id="s3-left-media"><div class="ph-box">[VISUAL NARASI POPULER]</div></div>
+              <div class="line in-flow" id="s3-line-l">Versi yang <span class="hl r"><i></i>keliru</span></div>
+            </div>
+            <div class="vs-pane is-accent" id="s3-right">
+              <div class="strip in-flow" id="s3-tag-r" style="background:var(--accent);color:var(--bg-1)">FAKTA ARSIP</div>
+              <div class="cut in-flow" id="s3-right-media"><div class="ph-box">[BUKTI ARSIP SEBENARNYA]</div></div>
+              <div class="line in-flow" id="s3-line-r">Catatan <span class="hl"><i></i>sejarawan</span></div>
+            </div>
+            <div class="vs-badge" id="s3-vs">VS</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 04. DOC REDACT (9 - 12s) · Slot (0, 2600) -->
+      <div class="ly ly-doc-redact" id="s4" style="left:0px;top:2600px">
+        <div class="ly-pad">
+          <div class="doc-stage">
+            <div class="doc-sheet" id="s4-sheet">
+              <div class="doc-meta">
+                <span>04 · DOC REDACT · BERKAS</span>
+                <span>KODE: [NO. DOKUMEN]</span>
+              </div>
+              <div class="doc-title">KUTIPAN &amp; SENSOR ARSIP</div>
+              <div class="doc-body">
+                Laporan tanggal <span class="redact" id="s4-red1"><i></i>[TANGGAL RESMI]</span> mencatat peran <span class="redact" id="s4-red2"><i></i>[PIHAK TERKAIT]</span>.<br><br>
+                Klausul inti: <span class="doc-hl" id="s4-hl"><i></i>fakta kunci terbuka</span> dari berkas asli.
+              </div>
+              <div class="stamp fx-stamp-ink" id="s4-stamp">DEKLASIFIKASI</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 05. EVIDENCE BOARD (12 - 15s) · Slot (1800, 2600) -->
+      <div class="ly ly-evidence-board" id="s5" style="left:1800px;top:2600px">
+        <div class="ly-pad">
+          <div class="board-canvas">
+            <svg class="board-wires" viewBox="0 0 952 1164" aria-hidden="true">
+              <path id="s5-w1" d="M 590 325 C 760 325, 760 440, 657 500" fill="none" stroke="#D94632" stroke-width="6" stroke-dasharray="16 10" filter="url(#jk-wire-shadow)" marker-end="url(#jk-arrow-red)"/>
+              <path id="s5-w2" d="M 362 645 C 180 645, 180 760, 290 820" fill="none" stroke="#E2A83B" stroke-width="6" filter="url(#jk-wire-shadow)" marker-end="url(#jk-arrow-amber)"/>
+              <g filter="url(#jk-wire-shadow)">
+                <circle cx="295" cy="196" r="11" fill="#D94632" stroke="#0D1117" stroke-width="3"/>
+                <circle cx="657" cy="516" r="11" fill="#E2A83B" stroke="#0D1117" stroke-width="3"/>
+                <circle cx="310" cy="836" r="11" fill="#D94632" stroke="#0D1117" stroke-width="3"/>
+              </g>
+            </svg>
+            <div class="line board-headline" id="s5-line">
+              Jejaring bukti <span class="hl r"><i></i>benang merah</span>
+            </div>
+            <div class="board-node bn-1" id="s5-n1">
+              <div class="cut in-flow" id="s5-n1-img"><div class="ph-box">[BUKTI A]</div></div>
+              <div class="bn-k">SIMPUL 01</div>
+              <div class="bn-v">PEMICU AWAL</div>
+            </div>
+            <div class="board-rel br-1" id="s5-r1">MEMICU</div>
+            <div class="board-node is-danger bn-2" id="s5-n2">
+              <div class="cut in-flow" id="s5-n2-img"><div class="ph-box">[BUKTI B]</div></div>
+              <div class="bn-k">SIMPUL 02</div>
+              <div class="bn-v">TITIK BALIK</div>
+            </div>
+            <div class="board-rel br-2" id="s5-r2" style="background:var(--accent);color:var(--bg-1)">DAMPAK</div>
+            <div class="board-node bn-3" id="s5-n3">
+              <div class="cut in-flow" id="s5-n3-img"><div class="ph-box">[BUKTI C]</div></div>
+              <div class="bn-k">SIMPUL 03</div>
+              <div class="bn-v">HASIL AKHIR</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 06. TIMELINE TRACK (15 - 18s) · Slot (3600, 2600) -->
+      <div class="ly ly-timeline-track" id="s6" style="left:3600px;top:2600px">
+        <div class="ly-pad">
+          <div class="tl-wrap">
+            <div class="line in-flow" id="s6-line">
+              06 · Rel kronologi <span class="hl"><i></i>tiga era</span>
+            </div>
+            <div class="tl-stage">
+              <div class="tl-rail"><div class="tl-progress" id="s6-prog"></div></div>
+              <div class="tl-stop">
+                <div class="tl-dot"></div>
+                <div class="tl-card" id="s6-c1">
+                  <div class="tl-year">[THN 1]</div>
+                  <div class="tl-lbl">TITIK AWAL</div>
+                  <div class="tl-desc">Peristiwa pembuka tercatat.</div>
+                </div>
+              </div>
+              <div class="tl-stop is-bottom">
+                <div class="tl-dot"></div>
+                <div class="tl-card" id="s6-c2">
+                  <div class="tl-year">[THN 2]</div>
+                  <div class="tl-lbl">ESKALASI</div>
+                  <div class="tl-desc">Konflik meluas antar wilayah.</div>
+                </div>
+              </div>
+              <div class="tl-stop is-danger">
+                <div class="tl-dot"></div>
+                <div class="tl-card" id="s6-c3">
+                  <div class="tl-year">[THN 3]</div>
+                  <div class="tl-lbl">TITIK BALIK</div>
+                  <div class="tl-desc">Keputusan akhir mengubah peta.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 07. MAP TACTICAL (18 - 21s) · Slot (0, 5200) -->
+      <div class="ly ly-map-tactical" id="s7" style="left:0px;top:5200px">
+        <div class="ly-pad">
+          <div class="map-grid">
+            <div class="line in-flow map-headline" id="s7-line">
+              Peta taktis <span class="hl r"><i></i>zona konflik</span>
+            </div>
+            <div class="map-box is-archival in-flow" id="s7-map">
+              <img class="map-plate" src="../../assets/maps/nusantara-archival.jpg" alt="Peta kartografi sejarah Nusantara">
+              <div class="map-vig"></div>
+              <svg class="map-overlay" viewBox="0 0 952 560" aria-label="Peta taktis sejarah Nusantara 9:16">
+                <text x="28" y="50" fill="#E2A83B" font-family="IBM Plex Mono, monospace" font-size="30" font-weight="600" letter-spacing="2">07 · PETA SEJARAH · NUSANTARA</text>
+                <circle cx="681" cy="288" r="96" fill="rgba(217,70,50,0.16)" stroke="#D94632" stroke-width="3" stroke-dasharray="12 8"/>
+                <path d="M 266 382 Q 400 368 521 346 Q 608 326 681 288" fill="none" stroke="rgba(226,168,59,0.22)" stroke-width="8" stroke-dasharray="10 12"/>
+                <path id="s7-route" d="M 266 382 Q 400 368 521 346 Q 608 326 681 288" fill="none" stroke="#E2A83B" stroke-width="7" stroke-linecap="round" filter="url(#jk-wire-shadow)"/>
+                <g id="s7-pin-a" filter="url(#jk-wire-shadow)">
+                  <circle cx="266" cy="382" r="12" fill="#E2A83B" stroke="#0D1117" stroke-width="3"/>
+                  <rect x="178" y="404" width="176" height="44" fill="rgba(13,17,23,0.90)" stroke="#E2A83B" stroke-width="2"/>
+                  <text x="266" y="436" text-anchor="middle" fill="#F0ECE2" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="30">BATAVIA</text>
+                </g>
+                <g id="s7-pin-b" opacity="0" filter="url(#jk-wire-shadow)">
+                  <circle id="s7-pulse" cx="681" cy="288" r="28" fill="none" stroke="#D94632" stroke-width="4"/>
+                  <circle cx="681" cy="288" r="14" fill="#D94632" stroke="#F0ECE2" stroke-width="3"/>
+                  <rect x="556" y="204" width="250" height="46" fill="rgba(13,17,23,0.92)" stroke="#D94632" stroke-width="2"/>
+                  <text x="681" y="238" text-anchor="middle" fill="#FF735E" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="30">KEP. MALUKU</text>
+                </g>
+                <g id="s7-head" opacity="0" filter="url(#jk-wire-shadow)">
+                  <path d="M -14 -10 L 18 0 L -14 10 L -7 0 Z" fill="#F5C451" stroke="#0D1117" stroke-width="2"/>
+                </g>
+              </svg>
+              <div class="credit" id="s7-src">ILUSTRASI KARTOGRAFI</div>
+              <div class="map-compass" id="s7-compass"></div>
+            </div>
+            <div class="map-inset">
+              <div class="dossier in-flow" id="s7-card1">
+                <div class="k">JALUR REMPAH</div>
+                <div class="v" style="font-size:38px">BATAVIA - MALUKU</div>
+              </div>
+              <div class="counter-box in-flow" id="s7-card2">
+                <span class="counter-val" id="s7-dist" style="font-size:74px">0 KM</span>
+                <div class="counter-lbl">JARAK LAUT</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 08. STAT COMPARE (21 - 24s) · Slot (1800, 5200) -->
+      <div class="ly ly-stat-compare" id="s8" style="left:1800px;top:5200px">
+        <div class="ly-pad">
+          <div class="stat-wrap">
+            <div class="stat-head-block">
+              <div class="name in-flow" id="s8-tag">08 · STAT COMPARE · SKALA DATA</div>
+              <div class="line in-flow" id="s8-line">
+                Ketimpangan skala <span class="hl"><i></i>dalam angka</span>
+              </div>
+            </div>
+            <div class="stat-list">
+              <div class="stat-row" id="s8-row1">
+                <div class="stat-meta"><span>KELOMPOK A</span><span class="stat-val">[ANGKA A]</span></div>
+                <div class="stat-track"><div class="stat-bar" id="s8-bar1" style="width:28%"></div></div>
+              </div>
+              <div class="stat-row is-accent" id="s8-row2">
+                <div class="stat-meta"><span>KELOMPOK B</span><span class="stat-val">[ANGKA B]</span></div>
+                <div class="stat-track"><div class="stat-bar" id="s8-bar2" style="width:86%"></div></div>
+              </div>
+              <div class="stat-row is-danger" id="s8-row3">
+                <div class="stat-meta"><span>BATAS KRITIS</span><span class="stat-val">[ANGKA C]</span></div>
+                <div class="stat-track"><div class="stat-bar" id="s8-bar3" style="width:56%"></div></div>
+              </div>
+            </div>
+            <div class="credit in-flow" id="s8-src">SUMBER: [ARSIP DATA]</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 09. SCALE GRID (24 - 27s) · Slot (3600, 5200) -->
+      <div class="ly ly-scale-grid" id="s9" style="left:3600px;top:5200px">
+        <div class="ly-pad">
+          <div class="scale-grid-layout">
+            <div class="line in-flow scale-headline" id="s9-line">
+              Dari belasan unit, <span class="hl r"><i></i>hanya satu</span> bertahan
+            </div>
+            <div class="scale-matrix" id="s9-matrix">
+              <div class="scale-unit" data-icon="kapal"></div>
+              <div class="scale-unit" data-icon="kapal"></div>
+              <div class="scale-unit" data-icon="kapal"></div>
+              <div class="scale-unit" data-icon="kapal"></div>
+              <div class="scale-unit" data-icon="kapal"></div>
+              <div class="scale-unit" data-icon="kapal"></div>
+              <div class="scale-unit" data-icon="kapal"></div>
+              <div class="scale-unit" data-icon="kapal"></div>
+              <div class="scale-unit" data-icon="kapal"></div>
+              <div class="scale-unit is-active" data-icon="kapal"></div>
+              <div class="scale-unit" data-icon="kapal"></div>
+              <div class="scale-unit" data-icon="kapal"></div>
+            </div>
+            <div class="scale-summary">
+              <div class="dossier red in-flow" id="s9-card">
+                <div class="k">09 · SCALE GRID</div>
+                <div class="v" style="font-size:38px">RASIO SKALA</div>
+              </div>
+              <div class="counter-box in-flow" id="s9-count" style="border-left-color:var(--danger)">
+                <span class="counter-val" id="s9-num" style="font-size:78px;color:var(--danger)">12</span>
+                <div class="counter-lbl">UNIT TERSISA</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 10. QUOTE PROFILE (27 - 30s) · Slot (0, 7800) -->
+      <div class="ly ly-quote-profile" id="s10" style="left:0px;top:7800px">
+        <div class="ly-pad">
+          <div class="qp-grid">
+            <div class="profile-frame">
+              <div class="cut in-flow" id="s10-photo"><div class="ph-box">[10 · POTRET]</div></div>
+              <div class="profile-meta" id="s10-meta">
+                <div class="profile-name">[NAMA TOKOH]</div>
+                <div class="profile-role">[PERAN · ERA SEJARAH]</div>
+              </div>
+            </div>
+            <div class="quote-block">
+              <div class="quote-mark" id="s10-qmark">“</div>
+              <div class="line in-flow" id="s10-line">
+                Kutipan asli tokoh yang <span class="hl"><i></i>mengunci argumen</span> episode ini.
+              </div>
+              <div class="credit in-flow" id="s10-src">SUMBER: [CATATAN RESMI / KRONIK]</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- V1. CLIP LETTERBOX (30 - 33s) · Slot (1800, 7800) -->
+      <div class="ly ly-clip-letterbox" id="s11" style="left:1800px;top:7800px">
+        <div class="ly-pad">
+          <div class="clip-lb-wrap">
+            <div class="line in-flow" id="s11-line">
+              Monitor footage <span class="hl"><i></i>sinkron timeline</span>
+            </div>
+            <div class="clip-hud">
+              <div class="name in-flow" id="s11-loc">V1 · CLIP LETTERBOX</div>
+              <div class="clip-tc" id="s11-tc">TC 00:00:00</div>
+            </div>
+            <div class="cut is-video in-flow clip-monitor" id="s11-mon">
+              <div id="s11-vid" class="ph-box is-video">[KLIP VIDEO B-ROLL 16:9 UTUH · kit.clip()]</div>
+              <div class="credit" id="s11-src">SUMBER: FOOTAGE / ILUSTRASI</div>
+            </div>
+            <div class="dossier in-flow" id="s11-card">
+              <div class="k">KONTEKS FOOTAGE</div>
+              <div class="s" style="margin-top:0">Klip 16:9 tetap utuh tanpa crop, bebas tabrakan subtitle Karaoke bawah.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- V2. CLIP EDITORIAL SPLIT (33 - 36s) · Slot (3600, 7800) -->
+      <div class="ly ly-clip-editorial-split" id="s12" style="left:3600px;top:7800px">
+        <div class="ly-pad">
+          <div class="ces-grid">
+            <div class="cut is-video in-flow ces-video" id="s12-vidbox">
+              <div id="s12-vid" class="ph-box is-video">[V2 · KLIP B-ROLL 16:9 ATAS]</div>
+              <div class="clip-tc" id="s12-tc">TC 00:00:00</div>
+              <div class="credit" id="s12-src">SUMBER: FOOTAGE / LISENSI</div>
+            </div>
+            <div class="ces-side">
+              <div class="dossier in-flow" id="s12-card">
+                <div class="k">V2 · PANEL DATA</div>
+                <div class="v" style="font-size:44px">FAKTA SINKRON KLIP</div>
+                <div class="s">Angka dan bukti <span class="doc-hl" id="s12-hl"><i></i>tampil tepat saat</span> video berjalan.</div>
+              </div>
+            </div>
+            <div class="line in-flow ces-headline" id="s12-line">
+              Klip bergerak dengan <span class="hl"><i></i>panel bukti</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- V3. CLIP ANNOTATED (36 - 39s) · Slot (0, 10400) -->
+      <div class="ly ly-clip-annotated" id="s13" style="left:0px;top:10400px">
+        <div class="bleed-wrap">
+          <div class="bleed-media ph-box is-video" id="s13-media">[V3 · FULL-BLEED FOOTAGE 9:16]</div>
+          <div class="bleed-scrim"></div>
+        </div>
+        <div class="ly-pad">
+          <div class="ca-layer">
+            <div class="ca-hud">
+              <div class="name in-flow" id="s13-loc">V3 · CLIP ANNOTATED</div>
+              <div class="clip-tc" id="s13-tc">TC 00:00:00</div>
+            </div>
+            <div class="line ca-headline" id="s13-line">
+              Anotasi langsung <span class="hl"><i></i>di atas footage</span>
+            </div>
+            <div class="reticle" id="s13-reticle">
+              <div id="s13-reticle-svg"></div>
+              <div class="reticle-tag">DETAIL KLIP</div>
+            </div>
+            <div class="dossier ca-callout" id="s13-callout">
+              <div class="k">OBJEK FOKUS DI VIDEO</div>
+              <div class="s" style="margin-top:0">Menunjuk detail penting yang sedang bergerak di rekaman.</div>
+            </div>
+            <div class="credit" id="s13-src" style="left:0;bottom:0">SUMBER: REKAMAN / ILUSTRASI</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- V4. CLIP DUAL COMPARE (39 - 42s) · Slot (1800, 10400) -->
+      <div class="ly ly-clip-dual-compare" id="s14" style="left:1800px;top:10400px">
+        <div class="ly-pad">
+          <div class="cdc-grid">
+            <div class="cut in-flow cdc-pane" id="s14-left">
+              <div class="name" id="s14-tag-l" style="border-left-color:var(--mute)">DULU · ARSIP</div>
+              <div class="ph-box">[FOTO ARSIP MASA LALU]</div>
+              <div class="credit" id="s14-src-l">SUMBER: ARSIP LAMA</div>
+            </div>
+            <div class="cut is-video in-flow cdc-pane" id="s14-right">
+              <div class="name" id="s14-tag-r">SEKARANG · KLIP</div>
+              <div class="clip-tc" id="s14-tc">TC 00:00:00</div>
+              <div id="s14-vid" class="ph-box is-video">[KLIP LOKASI MASA KINI]</div>
+              <div class="credit" id="s14-src-r">SUMBER: FOOTAGE KINI</div>
+            </div>
+            <div class="dual-arrow" id="s14-arrow">v</div>
+            <div class="line in-flow cdc-headline" id="s14-line">
+              Arsip dulu disandingkan <span class="hl"><i></i>jejak kini</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 11 / #15. LINE CHART (42 - 45s) · Slot (3600, 10400) -->
+      <div class="ly ly-line-chart" id="s15" style="left:3600px;top:10400px">
+        <div class="ly-pad">
+          <div class="lc-wrap">
+            <div class="lc-head">
+              <div class="name in-flow" id="s15-tag">11 · LINE CHART · KURVA TREN</div>
+              <div class="line in-flow" id="s15-line">
+                Lonjakan tren <span class="hl r"><i></i>di titik puncak</span>
+              </div>
+            </div>
+            <div class="lc-box" id="s15-box">
+              <svg viewBox="0 0 952 680" aria-label="Grafik kurva tren sejarah 9:16">
+                <defs>
+                  <linearGradient id="lc-area-9" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#E2A83B" stop-opacity="0.42"/>
+                    <stop offset="100%" stop-color="#E2A83B" stop-opacity="0.02"/>
+                  </linearGradient>
+                  <clipPath id="lc-clip-9">
+                    <rect id="s15-clip" x="104" y="60" width="0" height="510" data-w="780"/>
+                  </clipPath>
+                </defs>
+                <g stroke="rgba(240,236,226,0.10)" stroke-width="2">
+                  <line x1="110" y1="96" x2="870" y2="96"/>
+                  <line x1="110" y1="250" x2="870" y2="250"/>
+                  <line x1="110" y1="404" x2="870" y2="404"/>
+                  <line x1="110" y1="556" x2="870" y2="556" stroke="rgba(240,236,226,0.32)"/>
+                </g>
+                <g fill="#B8C0CC" font-family="IBM Plex Mono, monospace" font-size="30" text-anchor="end">
+                  <text x="92" y="106">MAX</text>
+                  <text x="92" y="336">MID</text>
+                  <text x="92" y="566">0</text>
+                </g>
+                <g fill="#B8C0CC" font-family="IBM Plex Mono, monospace" font-size="30" text-anchor="middle">
+                  <text x="110" y="624">E1</text>
+                  <text x="300" y="624">E2</text>
+                  <text x="490" y="624">E3</text>
+                  <text x="680" y="624" fill="#D94632" font-weight="600">PUNCAK</text>
+                  <text x="870" y="624">E5</text>
+                </g>
+                <path id="s15-area" d="" fill="url(#lc-area-9)" clip-path="url(#lc-clip-9)"/>
+                <path id="s15-curve" d="" fill="none" stroke="#E2A83B" stroke-width="7" stroke-linecap="round"/>
+                <g id="s15-peak" opacity="0">
+                  <line x1="680" y1="160" x2="680" y2="556" stroke="#D94632" stroke-width="3" stroke-dasharray="10 8"/>
+                  <circle cx="680" cy="160" r="24" fill="rgba(217,70,50,0.22)" stroke="#D94632" stroke-width="3"/>
+                  <circle cx="680" cy="160" r="10" fill="#D94632"/>
+                  <rect x="240" y="34" width="400" height="106" fill="rgba(13,17,23,0.92)" stroke="#D94632" stroke-width="2"/>
+                  <text x="262" y="76" fill="#D94632" font-family="IBM Plex Mono, monospace" font-size="30" font-weight="600">TITIK KRITIS</text>
+                  <text x="262" y="120" fill="#F0ECE2" font-family="Barlow Condensed, sans-serif" font-size="40" font-weight="800">LONJAKAN [DATA]</text>
+                </g>
+              </svg>
+            </div>
+            <div class="credit in-flow" id="s15-src">SUMBER: [ARSIP DATA TREN]</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="grain" id="grain"></div>
+  <div class="tint-red" id="tintRed"></div>
+  <div class="vig"></div>
+  <div id="subWrap" class="mode-kinetic"><div id="sub" class="sub-kinetic"></div></div>
+
+  <div id="dbg">
+    <button id="dPlay" type="button">Pause</button>
+    <input id="dScrub" type="range" min="0" max="1000" value="0" aria-label="Scrub timeline">
+    <span id="dClock">0.00s</span>
+  </div>
+</div>
+
+<audio id="vo" src="" preload="auto"></audio>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="../../brand/brand.js"></script>
+<script src="../../engine/svg-kit.js"></script>
+<script src="../../engine/motion-kit.js"></script>
+<script src="catalog-timeline.js"></script>
+<script>window.buildCatalogStage();</script>
+</body>
+</html>

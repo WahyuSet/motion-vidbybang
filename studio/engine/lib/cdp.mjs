@@ -54,6 +54,8 @@ export async function launchCdp({ width = 1920, height = 1080, gpu = false } = {
   ];
   if (gpu) {
     args.push('--enable-gpu', '--use-gl=angle', '--ignore-gpu-blocklist');
+  } else {
+    args.push('--disable-gpu', '--disable-gpu-vsync');
   }
 
   const proc = spawn(bin, args, { stdio: 'ignore' });
@@ -142,7 +144,7 @@ export async function launchCdp({ width = 1920, height = 1080, gpu = false } = {
   }
 
   async function screenshotJpeg(quality = 96) {
-    const r = await send('Page.captureScreenshot', { format: 'jpeg', quality });
+    const r = await send('Page.captureScreenshot', { format: 'jpeg', quality, optimizeForSpeed: true });
     return Buffer.from(r.data, 'base64');
   }
 

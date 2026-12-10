@@ -23,18 +23,24 @@ Skill ini mengubah `beats.json` yang sudah disetujui di Checkpoint 1 menjadi fil
 1. Salin kerangka dari `studio/styles/jurnalisme-visual/`:
    - Long 16:9: `starter-16x9.html` -> `projects/<slug>/long/ch01.html` (dan `ch02.html`, dst. bila multi-bab).
    - Short 9:16: `starter-9x16.html` -> `projects/<slug>/short/index.html`.
-2. Muat `vo-align.js` via `<script src="vo-align.js"></script>` (bebas CORS di `file://`) dan inisialisasi `StudioKit.createStage({ W, H, dur, offsetSec, voSrc, safeBottom })`.
+   - Pastikan selalu memuat `tokens.css`, `layouts.css`, `studio/engine/svg-kit.js`, dan `studio/engine/motion-kit.js`.
+2. Rakit tiap adegan di `beats.json` memakai slot kontinu `<div class="ly ly-<layout-id>" id="sN" style="left:...;top:...">` di dalam `#world` (ikuti blueprint markup 15 layout di `studio/styles/jurnalisme-visual/catalog-16x9.html` dan `catalog-9x16.html`).
+   - **Merakit Adegan Kustom (`custom-*`) Bila Template Tidak Cocok:** Jika `beats.json` memakai `layout: "custom-*"` atau kebutuhan topik menuntut komposisi/diagram yang belum ada di `layouts.css` maupun `SvgKit`, AI agent **bebas membuat layout, CSS lokal di `<style>` bab, dan ilustrasi/diagram SVG kustom sendiri** di dalam `<div class="ly ly-custom" id="sN"><div class="ly-pad">...</div></div>`. Bungkus konten utama tetap di dalam `.ly-pad` agar safe zone bawah dan watermark kanan atas otomatis terjaga, lalu gerakkan secara deterministik lewat `kit` (`fly`, `drawPath`, `barGrow`, `say`, dll.).
+   - Pakai `kit.slotOf('#sN')` untuk titik pusat kamera `(x, y)` tiap slot di `#world`.
+   - Pakai primitif SVG Pro deterministik: `drawPath()` (kurva sejati + `headSel` panah tangen), `mapRoute(..., { headSel })`, `chartReveal()`, `barGrow()`, `redactReveal()`, `reticleLock()`, `gridPop()`, kelas filter `.fx-stamp-ink` / `.fx-rough-ink` / `.fx-duotone` / `.fx-wire-shadow`, serta pustaka `SvgKit` (`mountIcons`, `reticleSvg`, `compassSvg`, `chartPath`).
+   - Untuk `map-tactical`, gunakan baseplate peta sejarah siap pakai di `studio/assets/maps/` (`nusantara-archival.jpg`, `eropa-mediterania-archival.jpg`, `dunia-archival.jpg`) atau foto peta arsip Wikimedia Public Domain dengan `.map-plate.is-duotone`, lalu cantumkan kredit `ILUSTRASI KARTOGRAFI` (atau sumber arsip aslinya).
+3. Muat `vo-align.js` via `<script src="vo-align.js"></script>` (bebas CORS di `file://`) dan inisialisasi `StudioKit.createStage({ W, H, dur, offsetSec, voSrc, safeBottom })`.
    - Untuk multi-bab Long Form, ambil `offsetSec` dan `dur = exactFrames / fps` persis dari `chapters.json` agar **0 ms audio-visual drift**.
-3. **Kunci Identitas Visual (Palet 3: Midnight Archival):**
+4. **Kunci Identitas Visual (Palet 3: Midnight Archival):**
    - Latar `#0D1117 -> #151D28` berlapis (non-flat) + grain deterministik 12 fps.
    - Teks `#F0ECE2`, sorotan fakta `#E2A83B` (amber), konflik/bantahan `#D94632`.
-   - Tidak ada teks di bawah `30px`; tanpa `<section>` fade; tanpa `Date.now()` / `Math.random()`.
-4. **Kunci Safe Zone (Fokus Batas Bawah Saja):**
-   - **16:9 Long:** Batas bawah `110px`. Subtitle `Editorial Bar` duduk di `bottom: 125px`. Headline dan elemen visual utama wajib selesai di atas `y = 890px`.
-   - **9:16 Short:** Batas bawah `400px`. Subtitle `Kinetic Word-Highlight` duduk di `bottom: 430px`. Susun judul pendek di atas, media di tengah, dan pastikan nol tabrakan dengan subtitle.
-5. **Klip Video B-Roll (Opsional untuk Long Form):**
-   - Untuk memecah kejenuhan visual di Long Form (5-10 menit), selipkan klip MP4 H.264 pendek (`3-7 dtk`, `muted`) tiap 45-90 detik di dalam bingkai `.cut` (tetap ikut kamera `#world`, bukan full-screen polos yang mematikan animasi).
-   - Daftarkan dengan `kit.clip('#vid1', { at: 4.0, in: 0.5, out: 5.5, rate: 0.85, hold: true })` agar sinkron presisi saat scrub, Visual Gate (`snap.mjs`), dan render MP4 (`render.mjs`). Beri label kredit sumber (atau `ILUSTRASI / REKONSTRUKSI` bila klip hasil AI).
+   - Tidak ada teks di bawah `30px`; tanpa `<section>` atau `class="scene"`; tanpa `Date.now()` / `Math.random()`; tanpa em dash (`—`).
+5. **Kunci Safe Zone (Fokus Batas Bawah & Watermark):**
+   - **16:9 Long:** Batas bawah `110px`. Subtitle `Editorial Bar` duduk di `bottom: 125px`. Konten `.ly-pad` wajib selesai di atas `y = 812px` (`top >= 112px` agar bebas watermark `JEJAKALA`).
+   - **9:16 Short:** Batas bawah `400px`. Subtitle `Kinetic Word-Highlight` duduk di `bottom: 430px`. Konten `.ly-pad` berada di `y: 116..1280px` agar bebas watermark dan subtitle 2 baris.
+6. **Klip Video B-Roll (4 Layout Klip di `layouts.css`):**
+   - Untuk memecah kejenuhan visual di Long Form (5-10 menit), selipkan klip MP4 H.264 pendek (`3-7 dtk`, `muted`) tiap 45-90 detik memakai salah satu dari 4 layout klip (`clip-letterbox`, `clip-editorial-split`, `clip-annotated`, `clip-dual-compare`). Di Short 9:16, pakai `clip-letterbox` atau `clip-editorial-split` agar klip 16:9 tetap utuh tanpa crop ekstrem.
+   - Daftarkan dengan `kit.clip('#vid1', { at: 4.0, in: 0.5, out: 5.5, rate: 0.85, hold: true, tcSel: '#tc1' })` agar sinkron presisi beserta timecode deterministik saat scrub, Visual Gate (`snap.mjs`), dan render MP4 (`render.mjs`). Beri label kredit sumber (atau `ILUSTRASI / REKONSTRUKSI` bila klip hasil AI).
 
 ## Tahap 4c: CHECKPOINT 2 (Visual Gate / Lembar Kerja — WAJIB SEBELUM RENDER)
 Sebelum menjalankan `render.mjs`, jalankan `snap.mjs` dengan `--safezone --sheet` pada setiap bab / versi Short:

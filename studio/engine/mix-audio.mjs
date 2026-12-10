@@ -117,10 +117,14 @@ try {
   const filters = [];
   const finalTracks = [];
 
-  // Siapkan track VO (stereo 48kHz + pad ke durasi video; split untuk sidechain jika ada BGM)
+  // Siapkan track VO (auto-normalize ke -16 LUFS agar VO selalu dominan, lalu stereo 48kHz)
   if (hasVO) {
     const voVol = Number(cfg.voVolume ?? 1.0);
-    filters.push(`[${voIdx}:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=${voVol},apad,atrim=0:${totalDur.toFixed(4)}[vo_raw]`);
+    const normVo = cfg.normalizeVo !== false;
+    const voChain = normVo
+      ? `[${voIdx}:a]loudnorm=I=-16:TP=-1.5:LRA=11,aformat=sample_rates=48000:channel_layouts=stereo,volume=${voVol},apad,atrim=0:${totalDur.toFixed(4)}[vo_raw]`
+      : `[${voIdx}:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=${voVol},apad,atrim=0:${totalDur.toFixed(4)}[vo_raw]`;
+    filters.push(voChain);
     if (bgmInputs.length) {
       filters.push(`[vo_raw]asplit=2[vo_main][vo_sc]`);
       finalTracks.push('[vo_main]');
@@ -129,14 +133,15 @@ try {
     }
   }
 
-  // Siapkan track BGM (auto-loop -> trim segmen -> fade -> delay -> gabung -> ducking via sidechaincompress)
+  // Siapkan track BGM (default 0.12 + plafon aman 0.18 agar selalu jauh di bawah VO + auto-ducking)
   if (bgmInputs.length) {
     const bgmTags = [];
+    const maxBgmVol = cfg.allowLoudBgm ? 1.0 : Number(cfg.maxBgmVolume ?? 0.18);
     bgmInputs.forEach((b, i) => {
       const start = Math.max(0, Number(b.start ?? 0));
       const end = Math.min(totalDur, Number(b.end ?? totalDur));
       const dur = Math.max(0.2, end - start);
-      const vol = Number(b.volume ?? 0.24);
+      const vol = Math.min(maxBgmVol, Math.max(0, Number(b.volume ?? 0.12)));
       const fi = Math.min(Number(b.fadeIn ?? 0.8), dur / 2);
       const fo = Math.min(Number(b.fadeOut ?? 1.2), dur / 2);
       const delayMs = Math.round(start * 1000);
@@ -158,31 +163,32 @@ try {
 
     if (hasVO) {
       const dk = cfg.ducking || {};
-      const th = Number(dk.threshold ?? 0.03);
+      const th = Number(dk.threshold ?? 0.025);
       const ratio = Number(dk.ratio ?? 6);
-      const att = Number(dk.attack ?? 25);
-      const rel = Number(dk.release ?? 350);
-      filters.push(`[bgm_bed][vo_sc]sidechaincompress=threshold=${th}:ratio=${ratio}:attack=${att}:release=${rel}[bgm_duck]`);
+      const att = Number(dk.attack ?? 15);
+      const rel = Number(dk.release ?? 420);
+      filters.push(`[bgm_bed][vo_sc]sidechaincompress=threshold=${th}:ratio=${ratio}:attack=${att}:release=${rel}:knee=4[bgm_duck]`);
       finalTracks.push('[bgm_duck]');
     } else {
       finalTracks.push('[bgm_bed]');
     }
   }
 
-  // Siapkan SFX per milidetik presisi
+  // Siapkan SFX per milidetik presisi (default 0.22 + plafon 0.32 + limiter bus 0.45 agar tidak mengagetkan)
   if (sfxInputs.length) {
     const sfxTags = [];
+    const maxSfxVol = cfg.allowLoudSfx ? 1.0 : Number(cfg.maxSfxVolume ?? 0.32);
     sfxInputs.forEach((s, i) => {
       const delayMs = Math.max(0, Math.round(Number(s.at || 0) * 1000));
-      const vol = Number(s.volume ?? 0.7);
+      const vol = Math.min(maxSfxVol, Math.max(0, Number(s.volume ?? 0.22)));
       const tag = `sfx_${i}`;
       filters.push(`[${s.idx}:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=${vol},adelay=${delayMs}|${delayMs},apad,atrim=0:${totalDur.toFixed(4)}[${tag}]`);
       sfxTags.push(`[${tag}]`);
     });
     if (sfxTags.length === 1) {
-      filters.push(`${sfxTags[0]}anull[sfx_bus]`);
+      filters.push(`${sfxTags[0]}highpass=f=45,alimiter=limit=0.45:attack=3:release=40[sfx_bus]`);
     } else {
-      filters.push(`${sfxTags.join('')}amix=inputs=${sfxTags.length}:duration=longest:normalize=0[sfx_bus]`);
+      filters.push(`${sfxTags.join('')}amix=inputs=${sfxTags.length}:duration=longest:normalize=0,highpass=f=45,alimiter=limit=0.45:attack=3:release=40[sfx_bus]`);
     }
     finalTracks.push('[sfx_bus]');
   }

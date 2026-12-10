@@ -1,0 +1,941 @@
+/* =========================================================================
+   Style Pack #1: Jurnalisme Visual - Katalog 14 Layout Komposisi Presisi
+   10 Layout Inti + 4 Layout Klip Video (B-Roll)
+   - Adaptif otomatis via #stage.ratio-16x9 (1920x1080) & .ratio-9x16 (1080x1920)
+   - Bebas Safe Zone bawah (110px / 400px), subtitle 2 baris, & watermark kanan atas
+   - Seluruh teks terbaca >= 30px, nol border-radius pill dekoratif, nol em dash
+   ========================================================================= */
+
+.ly{
+  position:absolute;
+  overflow:visible;
+}
+#stage.ratio-16x9 .ly{width:1920px;height:1080px}
+#stage.ratio-9x16 .ly{width:1080px;height:1920px}
+
+.ly-pad{
+  position:absolute;
+  z-index:4;
+}
+#stage.ratio-16x9 .ly-pad{left:96px;right:96px;top:112px;bottom:268px}
+#stage.ratio-9x16 .ly-pad{left:64px;right:64px;top:116px;bottom:640px}
+
+/* Komponen tokens.css yang hidup di dalam CSS Grid / Flexbox */
+.ly .in-flow{
+  position:relative !important;
+  left:auto !important;
+  top:auto !important;
+  right:auto !important;
+  bottom:auto !important;
+}
+.ly .cut .name{position:absolute;left:18px;top:18px;z-index:3}
+.ly .cut .credit{position:absolute;left:18px;bottom:16px;z-index:3}
+.ly .cut .clip-tc{position:absolute;right:18px;top:18px;z-index:3}
+.ly .cut.is-video{border-color:rgba(226,168,59,.45)}
+
+/* Utilitas Filter SVG Arsip Deterministik (disuntik otomatis oleh motion-kit.js) */
+.fx-stamp-ink{filter:url(#jk-stamp-ink)}
+.fx-rough-ink{filter:url(#jk-rough-ink)}
+.fx-duotone{filter:url(#jk-archival-duotone)}
+.fx-wire-shadow{filter:url(#jk-wire-shadow)}
+
+/* Placeholder visual jujur sebelum aset asli masuk */
+.ph-box{
+  width:100%;
+  height:100%;
+  display:grid;
+  place-items:center;
+  text-align:center;
+  padding:28px;
+  font-family:"IBM Plex Mono",monospace;
+  font-size:32px;
+  line-height:1.35;
+  color:var(--mute);
+  background:radial-gradient(75% 75% at 50% 42%,rgba(34,46,64,.88),rgba(13,17,23,.96));
+}
+.ph-box.is-video{
+  color:var(--accent);
+  background:
+    repeating-linear-gradient(0deg,rgba(240,236,226,.025) 0 2px,transparent 2px 6px),
+    radial-gradient(75% 75% at 55% 40%,rgba(226,168,59,.14),rgba(12,17,25,.98));
+}
+
+/* =========================================================================
+   01. DOSSIER SPLIT
+   ========================================================================= */
+#stage.ratio-16x9 .ds-grid{
+  display:grid;
+  grid-template-columns:860px 1fr;
+  grid-template-rows:500px auto;
+  gap:32px 48px;
+  height:100%;
+  align-content:start;
+}
+.ds-media{height:500px;width:100%}
+.ds-side{
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:24px;
+  height:500px;
+}
+.ds-metrics{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:24px;
+}
+.ds-metrics .stamp{font-size:52px;padding:12px 26px}
+.ds-headline{grid-column:1 / -1;font-size:74px;line-height:1.02}
+
+#stage.ratio-9x16 .ds-grid{
+  display:flex;
+  flex-direction:column;
+  gap:28px;
+  height:100%;
+}
+#stage.ratio-9x16 .ds-headline{order:1;font-size:80px;line-height:1.02}
+#stage.ratio-9x16 .ds-media{order:2;height:480px}
+#stage.ratio-9x16 .ds-side{order:3;height:auto;gap:22px}
+
+/* =========================================================================
+   02. HERO BLEED + RETICLE BIDIK
+   ========================================================================= */
+.bleed-wrap{
+  position:absolute;
+  inset:0;
+  overflow:hidden;
+  z-index:1;
+}
+.bleed-media{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  opacity:0;
+  will-change:transform,opacity;
+}
+.bleed-media.ph-box{
+  align-content:start;
+  padding-top:124px;
+  color:rgba(184,192,204,.42);
+}
+#stage.ratio-9x16 .bleed-media.ph-box{
+  align-content:end;
+  padding-top:0;
+  padding-bottom:700px;
+}
+.bleed-scrim{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:
+    linear-gradient(90deg,rgba(8,11,16,.92) 0%,rgba(8,11,16,.56) 50%,rgba(8,11,16,.18) 100%),
+    linear-gradient(180deg,rgba(8,11,16,.48) 0%,transparent 26%,transparent 60%,rgba(8,11,16,.88) 100%);
+}
+#stage.ratio-9x16 .bleed-scrim{
+  background:
+    linear-gradient(180deg,rgba(8,11,16,.90) 0%,rgba(8,11,16,.34) 36%,rgba(8,11,16,.24) 58%,rgba(8,11,16,.92) 100%);
+}
+.reticle{
+  position:absolute;
+  width:280px;
+  height:280px;
+  opacity:0;
+  pointer-events:none;
+  z-index:5;
+}
+.reticle-tag{
+  position:absolute;
+  left:50%;
+  top:100%;
+  margin-top:12px;
+  transform:translateX(-50%);
+  padding:8px 16px;
+  background:rgba(13,17,23,.90);
+  border-left:5px solid var(--accent);
+  font-family:"IBM Plex Mono",monospace;
+  font-size:30px;
+  font-weight:600;
+  color:var(--ink);
+  white-space:nowrap;
+}
+.bleed-copy{
+  position:absolute;
+  left:0;
+  bottom:0;
+  max-width:1040px;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:18px;
+}
+.bleed-copy .line.in-flow{font-size:90px;line-height:.98}
+#stage.ratio-16x9 .ly-hero-bleed .reticle{right:180px;top:90px}
+#stage.ratio-9x16 .ly-hero-bleed .reticle{left:50%;top:420px;margin-left:-140px}
+#stage.ratio-9x16 .bleed-copy{
+  position:relative;
+  bottom:auto;
+  max-width:100%;
+}
+#stage.ratio-9x16 .bleed-copy .line.in-flow{font-size:84px}
+#stage.ratio-9x16 .ly-hero-bleed .bleed-credit-bot{
+  position:absolute;
+  left:0;
+  bottom:0;
+}
+
+/* =========================================================================
+   03. SPLIT VS (KLAIM VS FAKTA)
+   ========================================================================= */
+.vs-grid{
+  position:relative;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:40px;
+  height:100%;
+}
+.vs-pane{
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:20px;
+  padding:26px 30px;
+  background:var(--card-bg);
+  border:2px solid var(--border);
+  border-top:8px solid var(--accent);
+  box-shadow:0 22px 54px rgba(0,0,0,.58);
+  opacity:0;
+}
+.vs-pane.is-danger{
+  border-top-color:var(--danger);
+  background:linear-gradient(155deg,rgba(217,70,50,.15),rgba(16,22,31,.94));
+}
+.vs-pane.is-accent{
+  border-top-color:var(--accent);
+  background:linear-gradient(155deg,rgba(226,168,59,.13),rgba(16,22,31,.94));
+}
+.vs-pane .cut{height:310px;width:100%}
+.vs-pane .line.in-flow{font-size:54px;line-height:1.05}
+.vs-note{
+  font-family:"IBM Plex Mono",monospace;
+  font-size:30px;
+  line-height:1.35;
+  color:var(--mute);
+}
+.vs-badge{
+  position:absolute;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  z-index:6;
+  padding:12px 24px;
+  background:var(--bg-1);
+  border:3px solid var(--ink);
+  color:var(--ink);
+  font-weight:800;
+  font-size:46px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  opacity:0;
+}
+#stage.ratio-9x16 .vs-grid{
+  grid-template-columns:1fr;
+  grid-template-rows:1fr 1fr;
+  gap:36px;
+}
+#stage.ratio-9x16 .vs-pane{padding:24px 28px;gap:14px}
+#stage.ratio-9x16 .vs-pane .cut{height:210px}
+#stage.ratio-9x16 .vs-pane .line.in-flow{font-size:52px}
+
+/* =========================================================================
+   04. DOC REDACT (DOKUMEN & SENSOR DEKLASIFIKASI)
+   ========================================================================= */
+.doc-stage{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  height:100%;
+}
+.doc-sheet{
+  position:relative;
+  width:100%;
+  max-width:1460px;
+  padding:36px 50px 104px;
+  background:#18202C;
+  border:2px solid rgba(240,236,226,.26);
+  border-top:8px solid var(--accent);
+  box-shadow:0 28px 70px rgba(0,0,0,.68);
+  transform:rotate(-1deg);
+  opacity:0;
+}
+.doc-meta{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:20px;
+  padding-bottom:16px;
+  border-bottom:2px solid rgba(240,236,226,.16);
+  font-family:"IBM Plex Mono",monospace;
+  font-size:30px;
+  font-weight:600;
+  color:var(--accent);
+}
+.doc-title{
+  font-weight:800;
+  font-size:58px;
+  line-height:1.05;
+  margin-top:22px;
+  color:var(--ink);
+}
+.doc-body{
+  font-family:"IBM Plex Mono",monospace;
+  font-size:34px;
+  line-height:1.5;
+  color:rgba(240,236,226,.92);
+  margin-top:22px;
+}
+.redact{
+  position:relative;
+  display:inline-block;
+  padding:0 .16em;
+  color:var(--ink);
+}
+.redact i{
+  position:absolute;
+  inset:.04em 0;
+  background:#070A0E;
+  border:1px solid rgba(217,70,50,.72);
+  z-index:2;
+  transform-origin:100% 50%;
+}
+.doc-sheet .stamp{
+  right:38px;
+  bottom:28px;
+  font-size:54px;
+  padding:12px 26px;
+}
+#stage.ratio-9x16 .doc-stage{justify-content:flex-start;gap:28px}
+#stage.ratio-9x16 .doc-sheet{padding:32px 34px 110px;transform:rotate(-.6deg)}
+#stage.ratio-9x16 .doc-meta{flex-direction:column;align-items:flex-start;gap:8px}
+#stage.ratio-9x16 .doc-title{font-size:54px}
+#stage.ratio-9x16 .doc-body{font-size:32px;line-height:1.48}
+
+/* =========================================================================
+   05. EVIDENCE BOARD (PAPAN BUKTI & BENANG MERAH)
+   ========================================================================= */
+.board-canvas{
+  position:relative;
+  width:100%;
+  height:100%;
+}
+.board-wires{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  overflow:visible;
+}
+.board-node{
+  position:absolute;
+  padding:18px 22px;
+  background:var(--card-bg);
+  border:2px solid var(--border);
+  border-top:6px solid var(--accent);
+  box-shadow:0 20px 52px rgba(0,0,0,.62);
+  opacity:0;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.board-node.is-danger{border-top-color:var(--danger)}
+.board-node .cut{height:164px;width:100%}
+.board-node .bn-k{
+  font-family:"IBM Plex Mono",monospace;
+  font-size:30px;
+  font-weight:600;
+  color:var(--accent);
+}
+.board-node.is-danger .bn-k{color:var(--danger)}
+.board-node .bn-v{
+  font-weight:800;
+  font-size:40px;
+  line-height:1.06;
+  color:var(--ink);
+}
+.board-rel{
+  position:absolute;
+  padding:8px 16px;
+  background:var(--danger);
+  color:var(--ink);
+  font-family:"IBM Plex Mono",monospace;
+  font-size:30px;
+  font-weight:600;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  white-space:nowrap;
+  opacity:0;
+  z-index:4;
+}
+
+#stage.ratio-16x9 .bn-1{left:0;top:8px;width:410px}
+#stage.ratio-16x9 .bn-2{left:659px;top:165px;width:410px}
+#stage.ratio-16x9 .bn-3{left:1318px;top:8px;width:410px}
+#stage.ratio-16x9 .br-1{left:432px;top:210px;width:204px;text-align:center}
+#stage.ratio-16x9 .br-2{left:1091px;top:210px;width:204px;text-align:center}
+#stage.ratio-16x9 .board-headline{left:0;bottom:0;width:1180px;font-size:74px;line-height:1.02}
+
+#stage.ratio-9x16 .board-headline{left:0;top:0;width:952px;font-size:74px;line-height:1.02}
+#stage.ratio-9x16 .board-node .cut{height:110px}
+#stage.ratio-9x16 .bn-1{left:0;top:190px;width:590px}
+#stage.ratio-9x16 .br-1{right:0;top:310px}
+#stage.ratio-9x16 .bn-2{right:0;top:510px;width:590px}
+#stage.ratio-9x16 .br-2{left:0;top:630px}
+#stage.ratio-9x16 .bn-3{left:0;top:830px;width:620px}
+
+/* =========================================================================
+   06. TIMELINE TRACK (REL LINIMASA)
+   ========================================================================= */
+.tl-wrap{
+  display:flex;
+  flex-direction:column;
+  gap:24px;
+  height:100%;
+}
+.tl-wrap .line.in-flow{font-size:72px;line-height:1.02}
+.tl-stage{
+  position:relative;
+  flex:1;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:36px;
+}
+.tl-rail{
+  position:absolute;
+  left:0;
+  right:0;
+  top:50%;
+  height:6px;
+  background:rgba(240,236,226,.18);
+  transform:translateY(-50%);
+}
+.tl-progress{
+  width:100%;
+  height:100%;
+  background:var(--accent);
+  transform-origin:0 50%;
+}
+.tl-stop{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-start;
+}
+.tl-stop.is-bottom{
+  justify-content:flex-end;
+}
+.tl-dot{
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:28px;
+  height:28px;
+  border-radius:50%;
+  transform:translate(-50%,-50%);
+  background:var(--accent);
+  border:6px solid var(--bg-1);
+  z-index:3;
+}
+.tl-stop.is-danger .tl-dot{
+  background:var(--danger);
+  border-color:var(--ink);
+}
+.tl-card{
+  padding:22px 26px;
+  background:var(--card-bg);
+  border:2px solid var(--border);
+  border-left:6px solid var(--accent);
+  box-shadow:0 18px 46px rgba(0,0,0,.56);
+  opacity:0;
+}
+.tl-stop.is-danger .tl-card{border-left-color:var(--danger)}
+.tl-year{
+  font-family:"IBM Plex Mono",monospace;
+  font-size:44px;
+  font-weight:600;
+  color:var(--accent);
+  line-height:1;
+}
+.tl-stop.is-danger .tl-year{color:var(--danger)}
+.tl-lbl{
+  font-weight:800;
+  font-size:40px;
+  line-height:1.08;
+  color:var(--ink);
+  margin-top:8px;
+}
+.tl-desc{
+  font-family:"IBM Plex Mono",monospace;
+  font-size:30px;
+  line-height:1.3;
+  color:var(--mute);
+  margin-top:8px;
+}
+
+#stage.ratio-9x16 .tl-wrap .line.in-flow{font-size:76px}
+#stage.ratio-9x16 .tl-stage{
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:24px;
+  padding-left:82px;
+}
+#stage.ratio-9x16 .tl-rail{
+  left:32px;
+  right:auto;
+  top:30px;
+  bottom:30px;
+  width:6px;
+  height:auto;
+  transform:none;
+}
+#stage.ratio-9x16 .tl-progress{transform-origin:50% 0%}
+#stage.ratio-9x16 .tl-stop.is-bottom{justify-content:flex-start}
+#stage.ratio-9x16 .tl-dot{left:-64px;top:50%}
+
+/* =========================================================================
+   07. MAP TACTICAL (UPGRADE)
+   ========================================================================= */
+.map-grid{
+  display:grid;
+  grid-template-columns:1fr 440px;
+  grid-template-rows:1fr auto;
+  gap:28px 36px;
+  height:100%;
+}
+.map-grid .map-box.in-flow{height:100%;min-height:460px}
+.map-box.is-archival{background:#080B10}
+.map-box .map-plate{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+  filter:contrast(1.08) brightness(.90) saturate(.92);
+}
+.map-box .map-plate.is-duotone{filter:url(#jk-archival-duotone) contrast(1.12) brightness(.92)}
+.map-box .map-vig{
+  position:absolute;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  background:radial-gradient(84% 78% at 50% 50%,transparent 46%,rgba(5,8,14,.70) 100%);
+}
+.map-box .map-overlay{position:relative;z-index:2;width:100%;height:100%;display:block}
+.map-box .credit{position:absolute;left:18px;bottom:14px;z-index:4}
+.map-box .map-compass{position:absolute;right:18px;bottom:14px;z-index:4;pointer-events:none}
+.map-grid .map-box svg{width:100%;height:100%;display:block}
+.map-inset{
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:20px;
+}
+.map-headline{grid-column:1 / -1;font-size:74px;line-height:1.02}
+
+#stage.ratio-9x16 .map-grid{
+  display:flex;
+  flex-direction:column;
+  gap:26px;
+}
+#stage.ratio-9x16 .map-headline{order:1;font-size:78px}
+#stage.ratio-9x16 .map-grid .map-box.in-flow{order:2;height:560px;min-height:0}
+#stage.ratio-9x16 .map-inset{order:3;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+
+/* =========================================================================
+   08. STAT COMPARE (BATANG PERBANDINGAN DATA)
+   ========================================================================= */
+.stat-wrap{
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:24px;
+  height:100%;
+}
+.stat-head-block{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:14px;
+}
+.stat-head-block .line.in-flow{font-size:74px;line-height:1.02}
+.stat-list{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:28px;
+  flex:1;
+}
+.stat-row{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  opacity:0;
+}
+.stat-meta{
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:20px;
+  font-family:"IBM Plex Mono",monospace;
+  font-size:34px;
+  font-weight:600;
+  color:var(--ink);
+}
+.stat-val{font-variant-numeric:tabular-nums;color:var(--mute)}
+.stat-row.is-accent .stat-val{color:var(--accent)}
+.stat-row.is-danger .stat-val{color:var(--danger)}
+.stat-track{
+  width:100%;
+  height:52px;
+  background:rgba(21,29,40,.92);
+  border:2px solid var(--border);
+  overflow:hidden;
+}
+.stat-bar{
+  height:100%;
+  background:var(--mute);
+  transform-origin:0 50%;
+}
+.stat-row.is-accent .stat-bar{background:var(--accent)}
+.stat-row.is-danger .stat-bar{background:var(--danger)}
+
+#stage.ratio-9x16 .stat-head-block .line.in-flow{font-size:78px}
+#stage.ratio-9x16 .stat-track{height:60px}
+
+/* =========================================================================
+   09. SCALE GRID (KISI PENGULANGAN VISUAL)
+   ========================================================================= */
+.scale-grid-layout{
+  display:grid;
+  grid-template-columns:1020px 1fr;
+  grid-template-rows:1fr auto;
+  gap:28px 44px;
+  height:100%;
+}
+.scale-matrix{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:18px;
+}
+.scale-unit{
+  background:rgba(21,29,40,.92);
+  border:2px solid var(--border);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  color:var(--mute);
+  opacity:0;
+}
+.scale-unit svg{width:54px;height:54px;display:block}
+.scale-unit.is-active{
+  background:rgba(217,70,50,.22);
+  border:3px solid var(--danger);
+  color:var(--danger);
+  box-shadow:0 0 28px rgba(217,70,50,.28);
+}
+.scale-summary{
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:20px;
+}
+.scale-headline{grid-column:1 / -1;font-size:74px;line-height:1.02}
+
+#stage.ratio-9x16 .scale-grid-layout{
+  display:flex;
+  flex-direction:column;
+  gap:26px;
+}
+#stage.ratio-9x16 .scale-headline{order:1;font-size:78px}
+#stage.ratio-9x16 .scale-matrix{
+  order:2;
+  grid-template-columns:repeat(4,1fr);
+  height:520px;
+  gap:16px;
+}
+#stage.ratio-9x16 .scale-summary{
+  order:3;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:20px;
+}
+
+/* =========================================================================
+   10. QUOTE PROFILE (PROFIL TOKOH & KUTIPAN)
+   ========================================================================= */
+.qp-grid{
+  display:grid;
+  grid-template-columns:480px 1fr;
+  gap:52px;
+  height:100%;
+  align-items:stretch;
+}
+.profile-frame{
+  position:relative;
+  height:100%;
+}
+.profile-frame .cut{height:100%;width:100%;border-color:rgba(226,168,59,.45)}
+.profile-meta{
+  position:absolute;
+  left:20px;
+  right:20px;
+  bottom:20px;
+  z-index:3;
+  padding:18px 22px;
+  background:rgba(13,17,23,.90);
+  border-left:6px solid var(--accent);
+  opacity:0;
+}
+.profile-name{font-weight:800;font-size:46px;line-height:1.02;color:var(--ink)}
+.profile-role{
+  font-family:"IBM Plex Mono",monospace;
+  font-size:30px;
+  color:var(--accent);
+  margin-top:6px;
+}
+.quote-block{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:flex-start;
+  gap:24px;
+  padding-left:44px;
+  border-left:8px solid var(--accent);
+}
+.quote-mark{
+  font-weight:800;
+  font-size:132px;
+  line-height:.62;
+  color:var(--accent);
+  opacity:0;
+}
+.quote-block .line.in-flow{font-size:74px;line-height:1.06}
+
+#stage.ratio-9x16 .qp-grid{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:36px;
+}
+#stage.ratio-9x16 .profile-frame{
+  display:grid;
+  grid-template-columns:280px 1fr;
+  gap:24px;
+  height:320px;
+}
+#stage.ratio-9x16 .profile-meta{
+  position:relative;
+  left:auto;
+  right:auto;
+  bottom:auto;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+#stage.ratio-9x16 .quote-block{padding-left:32px}
+#stage.ratio-9x16 .quote-block .line.in-flow{font-size:70px}
+
+/* =========================================================================
+   V1. CLIP LETTERBOX (MONITOR ARSIP VIDEO B-ROLL)
+   ========================================================================= */
+.clip-lb-wrap{
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:22px;
+  height:100%;
+}
+.clip-hud{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:20px;
+}
+.clip-tc{
+  padding:9px 18px;
+  background:var(--chip-bg);
+  border:2px solid rgba(226,168,59,.45);
+  font-family:"IBM Plex Mono",monospace;
+  font-size:30px;
+  font-weight:600;
+  color:var(--accent);
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+  opacity:0;
+}
+.clip-monitor{width:100%;flex:1;min-height:400px}
+.clip-lb-wrap .line.in-flow{font-size:72px;line-height:1.02}
+
+#stage.ratio-9x16 .clip-lb-wrap{justify-content:flex-start;gap:26px}
+#stage.ratio-9x16 .clip-lb-wrap .line.in-flow{font-size:78px}
+#stage.ratio-9x16 .clip-monitor{flex:none;height:536px;min-height:0}
+
+/* =========================================================================
+   V2. CLIP EDITORIAL SPLIT (VIDEO + DOSSIER)
+   ========================================================================= */
+.ces-grid{
+  display:grid;
+  grid-template-columns:1040px 1fr;
+  grid-template-rows:1fr auto;
+  gap:30px 40px;
+  height:100%;
+}
+.ces-video{height:510px;width:100%}
+.ces-side{
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:22px;
+  height:510px;
+}
+.ces-headline{grid-column:1 / -1;font-size:72px;line-height:1.02}
+
+#stage.ratio-9x16 .ces-grid{
+  display:flex;
+  flex-direction:column;
+  gap:26px;
+}
+#stage.ratio-9x16 .ces-video{height:536px}
+#stage.ratio-9x16 .ces-side{height:auto;gap:20px}
+#stage.ratio-9x16 .ces-headline{font-size:66px}
+
+/* =========================================================================
+   V3. CLIP ANNOTATED (FULL-BLEED VIDEO + CALLOUT)
+   ========================================================================= */
+.ca-layer{
+  position:relative;
+  width:100%;
+  height:100%;
+}
+.ca-callout{
+  position:absolute;
+  left:0;
+  top:90px;
+  width:640px;
+}
+#stage.ratio-16x9 .ly-clip-annotated .reticle{right:240px;top:70px}
+#stage.ratio-16x9 .ca-hud{
+  position:absolute;
+  left:0;
+  bottom:0;
+  display:flex;
+  align-items:center;
+  gap:18px;
+}
+#stage.ratio-16x9 .ca-headline{
+  position:absolute;
+  left:0;
+  bottom:84px;
+  width:1080px;
+  font-size:76px;
+  line-height:1.02;
+}
+
+#stage.ratio-9x16 .ly-clip-annotated .reticle{left:50%;top:310px;margin-left:-140px}
+#stage.ratio-9x16 .ca-hud{
+  position:absolute;
+  left:0;
+  top:0;
+  right:0;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+#stage.ratio-9x16 .ca-headline{
+  position:absolute;
+  left:0;
+  top:82px;
+  width:952px;
+  font-size:78px;
+  line-height:1.02;
+}
+#stage.ratio-9x16 .ca-callout{left:0;top:730px;width:952px}
+
+/* =========================================================================
+   V4. CLIP DUAL COMPARE (ARSIP DULU VS KLIP SEKARANG)
+   ========================================================================= */
+.cdc-grid{
+  position:relative;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  grid-template-rows:1fr auto;
+  gap:30px 44px;
+  height:100%;
+}
+.cdc-pane{height:500px;width:100%}
+.dual-arrow{
+  position:absolute;
+  left:50%;
+  top:250px;
+  transform:translate(-50%,-50%);
+  z-index:6;
+  padding:10px 20px;
+  background:var(--bg-1);
+  border:3px solid var(--accent);
+  color:var(--accent);
+  font-family:"IBM Plex Mono",monospace;
+  font-size:40px;
+  font-weight:700;
+  opacity:0;
+}
+.cdc-headline{grid-column:1 / -1;font-size:72px;line-height:1.02}
+
+#stage.ratio-9x16 .cdc-grid{
+  display:flex;
+  flex-direction:column;
+  gap:26px;
+}
+#stage.ratio-9x16 .cdc-pane{height:430px}
+#stage.ratio-9x16 .dual-arrow{left:50%;top:443px}
+#stage.ratio-9x16 .cdc-headline{font-size:66px}
+
+/* =========================================================================
+   11 / #15. LINE CHART (GRAFIK KURVA & AREA SVG DETERMINISTIK)
+   ========================================================================= */
+.lc-wrap{
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:20px;
+  height:100%;
+}
+.lc-head{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:12px;
+}
+.lc-head .line.in-flow{font-size:70px;line-height:1.02}
+.lc-box{
+  position:relative;
+  flex:1;
+  min-height:420px;
+  background:var(--card-bg);
+  border:2px solid var(--border);
+  border-top:6px solid var(--accent);
+  box-shadow:0 22px 54px rgba(0,0,0,.58);
+  overflow:hidden;
+  opacity:0;
+}
+.lc-box svg{width:100%;height:100%;display:block}
+
+#stage.ratio-9x16 .lc-head .line.in-flow{font-size:74px}
+#stage.ratio-9x16 .lc-box{flex:none;height:680px;min-height:0}

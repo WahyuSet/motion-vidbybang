@@ -3,8 +3,8 @@
    - Warna TV-range standar broadcast: yuv420p + bt709 (anti yuvj420p pudar)
    - Mendukung 1 file HTML maupun batch multi-bab dari chapters.json (0 ms drift)
    Pakai:
-     Single : node studio/engine/render.mjs <file.html> <out.mp4> [--fps 30] [--crf 17] [--vo assets/vo.wav] [--lossless-png] [--frames N]
-     Multi  : node studio/engine/render.mjs --chapters <chapters.json> [--only ch02] [--fps 30] [--crf 17] [--lossless-png]
+     Single : node studio/engine/render.mjs <file.html> <out.mp4> [--fps 30] [--crf 17] [--vo assets/vo.wav] [--lossless-png] [--frames N] [--gpu]
+     Multi  : node studio/engine/render.mjs --chapters <chapters.json> [--only ch02] [--fps 30] [--crf 17] [--jobs 3] [--lossless-png] [--gpu]
    ========================================================================= */
 import { spawn } from 'node:child_process';
 import { mkdir, readFile } from 'node:fs/promises';
@@ -13,7 +13,7 @@ import { pathToFileURL } from 'node:url';
 import { launchCdp } from './lib/cdp.mjs';
 
 function parseArgs(argv) {
-  const opts = { pos: [], fps: 30, crf: 17, losslessPng: false };
+  const opts = { pos: [], fps: 30, crf: 17, losslessPng: false, gpu: false, jobs: 1 };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--chapters') opts.chapters = argv[++i];
@@ -22,18 +22,21 @@ function parseArgs(argv) {
     else if (a === '--crf') opts.crf = Number(argv[++i]);
     else if (a === '--vo') opts.vo = argv[++i];
     else if (a === '--frames') opts.frames = Number(argv[++i]);
+    else if (a === '--jobs') opts.jobs = Math.max(1, Math.floor(Number(argv[++i]) || 1));
+    else if (a === '--gpu') opts.gpu = true;
     else if (a === '--lossless-png') opts.losslessPng = true;
     else opts.pos.push(a);
   }
   return opts;
 }
 
-async function renderOne({ htmlPath, outMp4, fps, crf, voPath, exactFrames, losslessPng }) {
+async function renderOne({ htmlPath, outMp4, fps, crf, voPath, exactFrames, losslessPng, gpu }) {
   const absHtml = path.resolve(htmlPath);
   const absOut = path.resolve(outMp4);
+  const tag = path.basename(absHtml, '.html');
   await mkdir(path.dirname(absOut), { recursive: true });
 
-  const cdp = await launchCdp({ width: 1920, height: 1080, gpu: true });
+  const cdp = await launchCdp({ width: 1920, height: 1080, gpu });
   try {
     await cdp.navigate(pathToFileURL(absHtml).href + '?clean=1');
     await cdp.waitOpenerReady();
@@ -103,7 +106,7 @@ async function renderOne({ htmlPath, outMp4, fps, crf, voPath, exactFrames, loss
       }
       if ((i + 1) % (fps * 5) === 0 || i + 1 === totalFrames) {
         const elapsed = ((Date.now() - t0) / 1000).toFixed(1);
-        console.log(`  ${i + 1}/${totalFrames} frames (${t.toFixed(2)}s) [${elapsed}s]`);
+        console.log(`  [${tag}] ${i + 1}/${totalFrames} frames (${t.toFixed(2)}s) [${elapsed}s]`);
       }
     }
 
@@ -130,17 +133,23 @@ if (opts.chapters) {
     console.error('Bab tidak ditemukan di chapters.json:', opts.only || '(kosong)');
     process.exit(1);
   }
-  for (const ch of list) {
-    await renderOne({
-      htmlPath: path.resolve(baseDir, ch.html),
-      outMp4: path.resolve(baseDir, ch.out),
-      fps,
-      crf: opts.crf,
-      voPath: null,
-      exactFrames: ch.exactFrames,
-      losslessPng: opts.losslessPng
-    });
-  }
+  let nextIdx = 0;
+  const workerCount = Math.min(opts.jobs, list.length);
+  await Promise.all(Array.from({ length: workerCount }, async () => {
+    while (nextIdx < list.length) {
+      const ch = list[nextIdx++];
+      await renderOne({
+        htmlPath: path.resolve(baseDir, ch.html),
+        outMp4: path.resolve(baseDir, ch.out),
+        fps,
+        crf: opts.crf,
+        voPath: null,
+        exactFrames: ch.exactFrames,
+        losslessPng: opts.losslessPng,
+        gpu: opts.gpu
+      });
+    }
+  }));
 } else {
   const [htmlPath, outMp4] = opts.pos;
   if (!htmlPath || !outMp4) {
@@ -154,6 +163,7 @@ if (opts.chapters) {
     crf: opts.crf,
     voPath: opts.vo,
     exactFrames: opts.frames,
-    losslessPng: opts.losslessPng
+    losslessPng: opts.losslessPng,
+    gpu: opts.gpu
   });
 }

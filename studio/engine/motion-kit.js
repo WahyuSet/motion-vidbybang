@@ -53,6 +53,8 @@
 
     stage.style.width = `${W}px`;
     stage.style.height = `${H}px`;
+    stage.classList.remove('ratio-16x9', 'ratio-9x16');
+    stage.classList.add(H > W ? 'ratio-9x16' : 'ratio-16x9');
 
     function fit() {
       const s = Math.min(innerWidth / W, innerHeight / H);
@@ -60,6 +62,44 @@
     }
     addEventListener('resize', fit);
     fit();
+
+    /* --- Preset Filter & Marker SVG Arsip Deterministik (seed tetap, nol flicker) --- */
+    function ensureArchivalFilters() {
+      if (!defs || $('#jk-stamp-ink', defs)) return;
+      const NS = 'http://www.w3.org/2000/svg';
+      const tpl = document.createElementNS(NS, 'g');
+      tpl.innerHTML =
+        '<filter id="jk-stamp-ink" x="-10%" y="-15%" width="120%" height="130%">' +
+          '<feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="3" seed="14" result="noise"/>' +
+          '<feDisplacementMap in="SourceGraphic" in2="noise" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="rough"/>' +
+          '<feTurbulence type="fractalNoise" baseFrequency="0.58" numOctaves="2" seed="7" result="speck"/>' +
+          '<feColorMatrix in="speck" type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 3.2 -0.62" result="mask"/>' +
+          '<feComposite in="rough" in2="mask" operator="in"/>' +
+        '</filter>' +
+        '<filter id="jk-rough-ink" x="-10%" y="-10%" width="120%" height="120%">' +
+          '<feTurbulence type="turbulence" baseFrequency="0.042" numOctaves="2" seed="9" result="n"/>' +
+          '<feDisplacementMap in="SourceGraphic" in2="n" scale="3.4" xChannelSelector="R" yChannelSelector="G"/>' +
+        '</filter>' +
+        '<filter id="jk-archival-duotone" color-interpolation-filters="sRGB">' +
+          '<feColorMatrix type="saturate" values="0" result="gray"/>' +
+          '<feComponentTransfer in="gray">' +
+            '<feFuncR type="table" tableValues="0.05 0.16 0.62 0.94"/>' +
+            '<feFuncG type="table" tableValues="0.07 0.18 0.50 0.86"/>' +
+            '<feFuncB type="table" tableValues="0.09 0.19 0.24 0.68"/>' +
+          '</feComponentTransfer>' +
+        '</filter>' +
+        '<filter id="jk-wire-shadow" x="-15%" y="-15%" width="130%" height="140%">' +
+          '<feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#000000" flood-opacity="0.78"/>' +
+        '</filter>' +
+        '<marker id="jk-arrow-amber" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">' +
+          '<path d="M 1 1.5 L 10.5 6 L 1 10.5 L 3.4 6 Z" fill="#E2A83B"/>' +
+        '</marker>' +
+        '<marker id="jk-arrow-red" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">' +
+          '<path d="M 1 1.5 L 10.5 6 L 1 10.5 L 3.4 6 Z" fill="#D94632"/>' +
+        '</marker>';
+      while (tpl.firstChild) defs.appendChild(tpl.firstChild);
+    }
+    ensureArchivalFilters();
 
     /* --- Motion blur berarah deterministik --- */
     let fc = 0;
@@ -159,12 +199,74 @@
     }
     function draw(sel, at, dur = 0.55) {
       const p = $(sel);
+      if (!p) return;
       tl.set(p, { opacity: 0 }, 0);
       tl.set(p, { opacity: 1 }, at);
       const o = { v: 0 };
       tl.to(o, {
         v: 1, duration: dur, ease: 'power2.inOut',
         onUpdate() { p.style.clipPath = `inset(-200px ${(1 - o.v) * 100}% -200px -200px)`; }
+      }, at);
+    }
+
+    let dmCount = 0;
+    function drawPath(sel, at, { dur = 0.75, ease = 'power2.inOut', headSel = null, hideHeadBefore = true } = {}) {
+      const p = typeof sel === 'string' ? $(sel) : sel;
+      if (!p || typeof p.getTotalLength !== 'function') {
+        draw(sel, at, dur);
+        return;
+      }
+      const len = Math.max(1, p.getTotalLength());
+      const headEl = headSel ? (typeof headSel === 'string' ? $(headSel) : headSel) : null;
+      const origDash = p.getAttribute('stroke-dasharray');
+      let strokeTarget = p;
+
+      if (origDash && p.ownerSVGElement) {
+        const NS = 'http://www.w3.org/2000/svg';
+        const svg = p.ownerSVGElement;
+        let localDefs = $('defs', svg);
+        if (!localDefs) {
+          localDefs = document.createElementNS(NS, 'defs');
+          svg.insertBefore(localDefs, svg.firstChild);
+        }
+        const mid = 'jkdm' + (dmCount++);
+        const m = document.createElementNS(NS, 'mask');
+        m.setAttribute('id', mid);
+        m.setAttribute('maskUnits', 'userSpaceOnUse');
+        const mp = document.createElementNS(NS, 'path');
+        mp.setAttribute('d', p.getAttribute('d') || '');
+        mp.setAttribute('fill', 'none');
+        mp.setAttribute('stroke', '#ffffff');
+        const sw = parseFloat(p.getAttribute('stroke-width') || '8') || 8;
+        mp.setAttribute('stroke-width', String(sw + 10));
+        mp.setAttribute('stroke-linecap', 'round');
+        m.appendChild(mp);
+        localDefs.appendChild(m);
+        p.setAttribute('mask', `url(#${mid})`);
+        strokeTarget = mp;
+      }
+
+      strokeTarget.style.strokeDasharray = `${len.toFixed(2)}`;
+
+      function renderPath(v) {
+        const clamped = Math.max(0, Math.min(1, v));
+        strokeTarget.style.strokeDashoffset = `${(len * (1 - clamped)).toFixed(2)}`;
+        p.style.opacity = clamped > 0.002 ? '1' : '0';
+        if (headEl) {
+          const dist = len * Math.max(0.001, clamped);
+          const pt = p.getPointAtLength(dist);
+          const prev = p.getPointAtLength(Math.max(0, dist - 3));
+          const ang = Math.atan2(pt.y - prev.y, pt.x - prev.x) * (180 / Math.PI);
+          headEl.setAttribute('transform', `translate(${pt.x.toFixed(1)},${pt.y.toFixed(1)}) rotate(${ang.toFixed(1)})`);
+          headEl.setAttribute('opacity', (hideHeadBefore && clamped <= 0.015) ? '0' : '1');
+        }
+      }
+
+      renderPath(0);
+      const o = { v: 0 };
+      tl.fromTo(o, { v: 0 }, {
+        v: 1, duration: dur, ease, immediateRender: false,
+        onUpdate() { renderPath(o.v); }
       }, at);
     }
     const label = (sel, at, dur = 0.36) =>
@@ -175,6 +277,25 @@
     const shakes = [];
     const pulses = [];
     const clips = [];
+    const timecodeClips = [];
+    function formatTc(sec, fps = 30) {
+      const safe = Math.max(0, Number(sec || 0));
+      const totalFrames = Math.floor(safe * fps + 1e-6);
+      const ff = totalFrames % fps;
+      const totalSec = Math.floor(totalFrames / fps);
+      const ss = totalSec % 60;
+      const mm = Math.floor(totalSec / 60) % 60;
+      return `TC ${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}:${String(ff).padStart(2, '0')}`;
+    }
+    function slotOf(sel) {
+      const el = typeof sel === 'string' ? $(sel) : sel;
+      if (!el) return { x: W / 2, y: H / 2, left: 0, top: 0, w: W, h: H };
+      const left = el.offsetLeft;
+      const top = el.offsetTop;
+      const w = el.offsetWidth || W;
+      const h = el.offsetHeight || H;
+      return { x: left + w / 2, y: top + h / 2, left, top, w, h };
+    }
     function addShake(at, dur = 0.42, amp = 14) {
       shakes.push({ a: at, b: at + dur, amp });
     }
@@ -183,24 +304,32 @@
     function clip(selOrEl, o = {}) {
       const el = typeof selOrEl === 'string' ? $(selOrEl) : selOrEl;
       if (!el) return null;
-      el.muted = true;
-      el.playsInline = true;
-      el.preload = 'auto';
-      el.loop = false;
-      try { el.pause(); } catch {}
+      const isMediaVideo = el.tagName === 'VIDEO' && Boolean(el.getAttribute('src') || el.currentSrc);
+      if (el.tagName === 'VIDEO') {
+        el.muted = true;
+        el.playsInline = true;
+        el.preload = 'auto';
+        el.loop = false;
+        try { el.pause(); } catch {}
+      }
+      const tcEl = o.tcSel ? (typeof o.tcSel === 'string' ? $(o.tcSel) : o.tcSel) : null;
       const c = {
         el,
         at: Number(o.at || 0),
         inT: Number(o.in || 0),
         out: o.out == null ? null : Number(o.out),
         rate: Number(o.rate || 1),
-        hold: Boolean(o.hold)
+        hold: Boolean(o.hold),
+        tcEl,
+        fps: Number(o.fps || 30)
       };
-      clips.push(c);
+      if (isMediaVideo) clips.push(c);
+      if (tcEl) timecodeClips.push(c);
       return c;
     }
     function clipTime(c, t) {
-      const end = c.out != null ? c.out : (isFinite(c.el.duration) ? c.el.duration : 1e9);
+      const hasDur = c.el && c.el.tagName === 'VIDEO' && isFinite(c.el.duration) && c.el.duration > 0;
+      const end = c.out != null ? c.out : (hasDur ? c.el.duration : 1e9);
       const lt = (t - c.at) * c.rate;
       if (lt < 0) return null;
       let vt = c.inT + lt;
@@ -260,19 +389,19 @@
       tl.fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: dur, ease: 'power3.out', immediateRender: false }, at);
     }
 
-    function counter(sel, at, { from = 0, to = 100, dur = 1.0, prefix = '', suffix = '', decimals = 0, locale = 'id-ID' } = {}) {
+    function counter(sel, at, { from = 0, to = 100, dur = 1.0, prefix = '', suffix = '', decimals = 0, locale = 'id-ID', useGrouping = true } = {}) {
       const el = $(sel);
       const o = { v: from };
       const renderNum = () => {
         const val = decimals > 0 ? Number(o.v.toFixed(decimals)) : Math.round(o.v);
-        el.textContent = `${prefix}${val.toLocaleString(locale)}${suffix}`;
+        el.textContent = `${prefix}${val.toLocaleString(locale, { useGrouping })}${suffix}`;
       };
       tl.set({}, { onComplete: renderNum }, 0);
       tl.to(o, { v: to, duration: dur, ease: 'power2.out', onUpdate: renderNum }, at);
     }
 
-    function mapRoute(pathSel, pinSel, at, dur = 0.75, { pulseSel = null, cx = 0, cy = 0, start = null, end = null } = {}) {
-      draw(pathSel, at, dur);
+    function mapRoute(pathSel, pinSel, at, dur = 0.75, { pulseSel = null, headSel = null, cx = 0, cy = 0, start = null, end = null } = {}) {
+      drawPath(pathSel, at, { dur, headSel });
       if (pinSel) {
         const pinOrigin = `${cx} ${cy}`;
         tl.fromTo($(pinSel),
@@ -283,6 +412,80 @@
       }
       if (pulseSel && $(pulseSel)) {
         pulses.push({ el: $(pulseSel), a: start ?? (at + dur * 0.7), b: end ?? DUR });
+      }
+    }
+
+    function chartReveal(lineSel, areaClipRectSel, at, { dur = 0.95, ease = 'power2.inOut', clipMaxW = null, peakSel = null, peakAt = null } = {}) {
+      drawPath(lineSel, at, { dur, ease });
+      if (areaClipRectSel) {
+        const rect = typeof areaClipRectSel === 'string' ? $(areaClipRectSel) : areaClipRectSel;
+        if (rect) {
+          const maxW = clipMaxW != null ? Number(clipMaxW) : Number(rect.getAttribute('data-w') || rect.getAttribute('width') || 1200);
+          rect.setAttribute('width', '0.0');
+          const o = { w: 0 };
+          tl.fromTo(o, { w: 0 }, {
+            w: maxW, duration: dur, ease, immediateRender: false,
+            onUpdate() { rect.setAttribute('width', o.w.toFixed(1)); }
+          }, at);
+        }
+      }
+      if (peakSel) {
+        const pk = typeof peakSel === 'string' ? $(peakSel) : peakSel;
+        if (pk) {
+          const pkT = peakAt ?? (at + dur * 0.72);
+          tl.set(pk, { opacity: 0 }, 0);
+          tl.fromTo(pk, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.42, ease: 'back.out(1.7)', immediateRender: false }, pkT);
+        }
+      }
+    }
+
+    function barGrow(sel, at, { pct = null, dur = 0.72, ease = 'power3.out', axis = 'x' } = {}) {
+      const el = typeof sel === 'string' ? $(sel) : sel;
+      if (!el) return;
+      if (pct != null) {
+        if (axis === 'y') el.style.height = `${pct}%`;
+        else el.style.width = `${pct}%`;
+      }
+      const origin = axis === 'y' ? '50% 0%' : '0% 50%';
+      const prop = axis === 'y' ? 'scaleY' : 'scaleX';
+      tl.set(el, { [prop]: 0, transformOrigin: origin }, 0);
+      tl.fromTo(el, { [prop]: 0, transformOrigin: origin }, { [prop]: 1, duration: dur, ease, immediateRender: false }, at);
+    }
+
+    function redactReveal(sel, at, { dur = 0.48, ease = 'power3.inOut' } = {}) {
+      const host = typeof sel === 'string' ? $(sel) : sel;
+      if (!host) return;
+      const mask = $('i', host) || host;
+      tl.set(mask, { scaleX: 1, transformOrigin: '100% 50%' }, 0);
+      tl.fromTo(mask, { scaleX: 1, transformOrigin: '100% 50%' }, { scaleX: 0, duration: dur, ease, immediateRender: false }, at);
+    }
+
+    function reticleLock(sel, at, { dur = 0.50, scaleFrom = 1.65, rotFrom = -20, pulseSel = null, start = null, end = null } = {}) {
+      const el = typeof sel === 'string' ? $(sel) : sel;
+      if (!el) return;
+      tl.set(el, { opacity: 0, scale: scaleFrom, rotate: rotFrom, transformOrigin: '50% 50%' }, 0);
+      tl.fromTo(el, { opacity: 0, scale: scaleFrom, rotate: rotFrom, transformOrigin: '50% 50%' }, { opacity: 1, scale: 1, rotate: 0, duration: dur, ease: 'power4.out', immediateRender: false }, at);
+      if (pulseSel && $(pulseSel)) {
+        pulses.push({ el: $(pulseSel), a: start ?? (at + dur * 0.65), b: end ?? DUR });
+      }
+    }
+
+    function gridPop(sel, at, { dur = 0.32, st = 0.045, dimOthersAt = null, activeSel = '.is-active', dimOpacity = 0.24 } = {}) {
+      const host = typeof sel === 'string' ? $(sel) : sel;
+      if (!host) return;
+      const items = $$('.scale-unit', host);
+      if (!items.length) return;
+      tl.set(items, { opacity: 0, scale: 0.72 }, 0);
+      tl.fromTo(items, { opacity: 0, scale: 0.72 }, { opacity: 1, scale: 1, duration: dur, stagger: st, ease: 'back.out(1.6)', immediateRender: false }, at);
+      if (dimOthersAt != null) {
+        const active = $$(activeSel, host);
+        const others = items.filter(it => !active.includes(it));
+        if (others.length) {
+          tl.fromTo(others, { opacity: 1 }, { opacity: dimOpacity, duration: 0.36, ease: 'power2.out', immediateRender: false }, dimOthersAt);
+        }
+        if (active.length) {
+          tl.fromTo(active, { scale: 1 }, { scale: 1.06, duration: 0.36, ease: 'back.out(1.8)', immediateRender: false }, dimOthersAt);
+        }
       }
     }
 
@@ -389,6 +592,11 @@
           p.el.setAttribute('r', (16 + phase * 42).toFixed(1));
           p.el.setAttribute('opacity', ((1 - phase) * 0.85).toFixed(2));
         }
+      }
+      for (let i = 0; i < timecodeClips.length; i++) {
+        const c = timecodeClips[i];
+        const vt = clipTime(c, t);
+        c.tcEl.textContent = formatTc(vt === null ? c.inT : vt, c.fps);
       }
       renderSubtitle(gt);
     }
@@ -545,10 +753,11 @@
     }
 
     return {
-      W, H, DUR, OFFSET, tl, cam,
+      W, H, DUR, OFFSET, tl, cam, slotOf,
       blurTween, VERT, HORZ,
-      fly, say, unsay, draw, label, unlabel,
-      addShake, stampSlam, docHighlight, counter, mapRoute, clip,
+      fly, say, unsay, draw, drawPath, label, unlabel,
+      addShake, stampSlam, docHighlight, counter, mapRoute, chartReveal, clip,
+      barGrow, redactReveal, reticleLock, gridPop,
       finalize
     };
   }

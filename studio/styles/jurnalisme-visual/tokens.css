@@ -23,7 +23,9 @@
 html,body{margin:0;height:100%;background:var(--bg-deep);overflow:hidden}
 #stage{
   position:absolute;left:50%;top:50%;overflow:hidden;
-  background:var(--bg-1);
+  background:
+    radial-gradient(90% 80% at 24% 22%,rgba(226,168,59,.07),transparent 70%),
+    linear-gradient(148deg,var(--bg-1) 0%,var(--bg-2) 55%,var(--bg-deep) 100%);
   font-family:"Barlow Condensed",system-ui,sans-serif;
   color:var(--ink);
 }
@@ -33,13 +35,16 @@ html,body{margin:0;height:100%;background:var(--bg-deep);overflow:hidden}
 
 /* Permukaan latar berlapis (non-flat) + grain deterministik + vignette */
 .paper{
-  position:absolute;left:-2000px;top:-2000px;width:9500px;height:10500px;
+  position:absolute;left:-2500px;top:-2500px;width:15000px;height:16000px;
   background:
-    radial-gradient(1200px 850px at 2960px 2540px,rgba(226,168,59,.075),transparent 70%),
-    radial-gradient(1250px 850px at 5600px 2540px,rgba(217,70,50,.075),transparent 70%),
-    radial-gradient(1200px 850px at 5600px 4600px,rgba(217,70,50,.085),transparent 72%),
-    radial-gradient(1300px 850px at 2960px 4600px,rgba(226,168,59,.065),transparent 70%),
-    radial-gradient(1250px 850px at 2960px 6660px,rgba(226,168,59,.07),transparent 70%),
+    radial-gradient(1300px 900px at 3460px 3040px,rgba(226,168,59,.075),transparent 70%),
+    radial-gradient(1300px 900px at 6100px 3040px,rgba(217,70,50,.075),transparent 70%),
+    radial-gradient(1300px 900px at 8740px 3040px,rgba(226,168,59,.065),transparent 70%),
+    radial-gradient(1300px 900px at 3460px 5100px,rgba(217,70,50,.075),transparent 70%),
+    radial-gradient(1300px 900px at 6100px 5100px,rgba(226,168,59,.075),transparent 70%),
+    radial-gradient(1300px 900px at 8740px 5100px,rgba(217,70,50,.065),transparent 70%),
+    radial-gradient(1400px 950px at 4500px 8500px,rgba(226,168,59,.07),transparent 70%),
+    radial-gradient(1400px 950px at 7800px 10800px,rgba(217,70,50,.07),transparent 70%),
     linear-gradient(148deg,var(--bg-1) 0%,var(--bg-2) 52%,var(--bg-deep) 100%);
 }
 .grain{
@@ -185,10 +190,11 @@ html,body{margin:0;height:100%;background:var(--bg-deep);overflow:hidden}
 .sub-editorial{
   max-width:1620px;padding:4px 12px;
   background:transparent;border:0;box-shadow:none;
-  color:var(--ink);font-weight:800;font-size:56px;line-height:1.14;letter-spacing:.015em;
+  font-family:"Barlow","Barlow Condensed",system-ui,sans-serif;
+  color:var(--ink);font-weight:400;font-size:36px;line-height:1.24;letter-spacing:.01em;
   text-align:center;opacity:0;
-  -webkit-text-stroke:5px #070A0E;paint-order:stroke fill;
-  text-shadow:0 5px 0 #070A0E, 0 8px 24px rgba(0,0,0,.95);
+  -webkit-text-stroke:3.5px #070A0E;paint-order:stroke fill;
+  text-shadow:0 2px 0 #070A0E, 0 4px 14px rgba(0,0,0,.95);
   will-change:transform,opacity;
 }
 .sub-kinetic{
