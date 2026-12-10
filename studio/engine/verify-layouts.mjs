@@ -1,11 +1,12 @@
 /* =========================================================================
-   Verifikasi Presisi 14 Layout Jejakala (verify-layouts.mjs)
+   Verifikasi Presisi 19 Layout Jejakala (verify-layouts.mjs)
    Menguji:
    1. Anti-PPT & kebersihan kode (0 <section>, 0 .scene, 0 em dash, 0 random/Date.now)
-   2. Kelengkapan 14 layout di catalog-16x9.html & catalog-9x16.html
+   2. Kelengkapan 19 layout di catalog-16x9.html & catalog-9x16.html
    3. Font >= 30px (HTML & SVG), bebas Safe Zone, bebas Watermark, bebas tabrakan Subtitle
    4. Determinisme timeline saat scrub acak (maju-mundur)
    5. Integrasi real H.264 <video> + kit.clip({ tcSel }) + seekFrame()
+   6. Primitif gerak 2.5D baru (muteSub, spliceFlash, parallax, cam.whip)
    ========================================================================= */
 import { spawnSync } from 'node:child_process';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -32,10 +33,14 @@ const EXPECTED_LAYOUTS = [
   'clip-editorial-split',
   'clip-annotated',
   'clip-dual-compare',
-  'line-chart'
+  'line-chart',
+  'cutout-hero',
+  'chapter-poster',
+  'collage-spread',
+  'recap-web'
 ];
 
-const SNAP_TIMES = [2.2, 5.2, 8.2, 11.2, 14.2, 17.2, 20.2, 23.2, 26.2, 29.2, 32.2, 35.2, 38.2, 41.2, 44.2];
+const SNAP_TIMES = [2.2, 5.2, 8.2, 11.2, 14.2, 17.2, 20.2, 23.2, 26.2, 29.2, 32.2, 35.2, 38.2, 41.2, 44.2, 47.2, 50.2, 53.2, 56.2];
 
 function assert(cond, msg) {
   if (!cond) throw new Error(`VERIFY_FAIL: ${msg}`);
@@ -76,7 +81,7 @@ async function checkStaticHygiene() {
       assert(html.includes(`ly-${id}`), `${cat} kehilangan layout ly-${id}`);
     }
   }
-  console.log('STATIC_HYGIENE_OK: 9 berkas bersih, 15 layout lengkap di 16x9 & 9x16');
+  console.log('STATIC_HYGIENE_OK: 9 berkas bersih, 19 layout lengkap di 16x9 & 9x16');
 }
 
 async function auditCatalogRuntime(htmlFile, expectW, expectH) {
@@ -146,7 +151,10 @@ async function auditCatalogRuntime(htmlFile, expectW, expectH) {
             el.classList.contains('board-rel') || el.classList.contains('tl-card') ||
             el.classList.contains('map-box') || el.classList.contains('stat-row') ||
             el.classList.contains('scale-unit') || el.classList.contains('clip-tc') ||
-            el.classList.contains('reticle') || el.classList.contains('lc-box');
+            el.classList.contains('reticle') || el.classList.contains('lc-box') ||
+            el.classList.contains('ch-cutout') || el.classList.contains('ch-badge') ||
+            el.classList.contains('cp-sub') || el.classList.contains('cs-quote') ||
+            el.classList.contains('rw-node') || el.classList.contains('rw-anchor');
 
           if (isLeafBox) {
             if (wmR && hits(r, wmR, 0)) issues.push('Menabrak watermark (' + (el.id || el.className) + ')');
@@ -168,8 +176,8 @@ async function auditCatalogRuntime(htmlFile, expectW, expectH) {
           }
         }
 
-        // Cek zero overlap antar node di evidence-board & timeline-track & split-vs
-        const groups = ['.board-node, .board-rel, .board-headline', '.tl-card', '.vs-pane'];
+        // Cek zero overlap antar node di evidence-board & timeline-track & split-vs & recap-web
+        const groups = ['.board-node, .board-rel, .board-headline', '.tl-card', '.vs-pane', '.rw-node, .rw-anchor'];
         for (const sel of groups) {
           const nodes = [...slot.querySelectorAll(sel)].map(n => ({ id: n.id || n.className, r: n.getBoundingClientRect() }));
           for (let a = 0; a < nodes.length; a++) {
@@ -190,21 +198,24 @@ async function auditCatalogRuntime(htmlFile, expectW, expectH) {
       assert(report.issues.length === 0, `${path.basename(htmlFile)} @ ${t}s (${slotId}):\n  - ${report.issues.join('\n  - ')}`);
       assert(Math.abs(report.rectLeft) <= 2 && Math.abs(report.rectTop) <= 2, `${path.basename(htmlFile)} @ ${t}s (${slotId}) kamera meleset: (${report.rectLeft}, ${report.rectTop})`);
 
-      if (t === 11.2 || t === 20.2 || t === 23.2 || t === 44.2) {
+      if (t === 11.2 || t === 20.2 || t === 23.2 || t === 44.2 || t === 47.2 || t === 56.2) {
         forwardSnapshots[t] = await cdp.evalJs(`JSON.stringify({
           worldTx: getComputedStyle(document.getElementById('world')).transform,
           s4Red: getComputedStyle(document.querySelector('#s4-red1 i')).transform,
           s7Head: document.getElementById('s7-head').getAttribute('transform'),
           s8Bar: getComputedStyle(document.getElementById('s8-bar2')).transform,
           s15ClipW: document.getElementById('s15-clip').getAttribute('width'),
-          s15PeakOp: getComputedStyle(document.getElementById('s15-peak')).opacity
+          s15PeakOp: getComputedStyle(document.getElementById('s15-peak')).opacity,
+          s16LeftTx: getComputedStyle(document.getElementById('s16-txt-l')).transform,
+          s16CutTr: document.getElementById('s16-cutout').style.translate,
+          s19W1Off: document.getElementById('s19-w1').style.strokeDashoffset
         })`);
       }
     }
 
-    // Uji scrub deterministik acak: lompat ke 44.2 -> 0.5 -> cek kembali 11.2, 20.2, 23.2, 44.2
-    await cdp.evalJs(`window.OPENER.seek(44.2); window.OPENER.seek(0.5);`);
-    for (const t of [44.2, 20.2, 11.2, 23.2]) {
+    // Uji scrub deterministik acak: lompat ke 56.2 -> 0.5 -> cek kembali 11.2, 20.2, 23.2, 44.2, 47.2, 56.2
+    await cdp.evalJs(`window.OPENER.seek(56.2); window.OPENER.seek(0.5);`);
+    for (const t of [56.2, 47.2, 44.2, 20.2, 11.2, 23.2]) {
       await cdp.evalJs(`(async()=>{ window.OPENER.seek(${t}); await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))); })()`, true);
       const back = await cdp.evalJs(`JSON.stringify({
         worldTx: getComputedStyle(document.getElementById('world')).transform,
@@ -212,13 +223,16 @@ async function auditCatalogRuntime(htmlFile, expectW, expectH) {
         s7Head: document.getElementById('s7-head').getAttribute('transform'),
         s8Bar: getComputedStyle(document.getElementById('s8-bar2')).transform,
         s15ClipW: document.getElementById('s15-clip').getAttribute('width'),
-        s15PeakOp: getComputedStyle(document.getElementById('s15-peak')).opacity
+        s15PeakOp: getComputedStyle(document.getElementById('s15-peak')).opacity,
+        s16LeftTx: getComputedStyle(document.getElementById('s16-txt-l')).transform,
+        s16CutTr: document.getElementById('s16-cutout').style.translate,
+        s19W1Off: document.getElementById('s19-w1').style.strokeDashoffset
       })`);
       assert(back === forwardSnapshots[t], `${path.basename(htmlFile)} non-deterministik saat scrub mundur ke ${t}s:\n  fwd=${forwardSnapshots[t]}\n  bak=${back}`);
     }
 
     assert(cdp.errors.length === 0, `${path.basename(htmlFile)} console errors: ${JSON.stringify(cdp.errors)}`);
-    console.log(`CATALOG_OK (${path.basename(htmlFile)}, ${meta.W}x${meta.H}): 15/15 layout + peta baseplate + SVG Pro lulus geometri, font>=30px, safezone, watermark, & scrub deterministik`);
+    console.log(`CATALOG_OK (${path.basename(htmlFile)}, ${meta.W}x${meta.H}): 19/19 layout + peta baseplate + SVG Pro + 2.5D lulus geometri, font>=30px, safezone, watermark, & scrub deterministik`);
   } finally {
     await cdp.close();
   }
@@ -284,8 +298,74 @@ async function testRealVideoClipIntegration() {
   }
 }
 
+async function testNewMotionPrimitives() {
+  const tmpDir = await mkdtemp(path.join(os.tmpdir(), 'jk-mot-test-'));
+  try {
+    const htmlPath = path.join(tmpDir, 'mot-test.html');
+    const tokensUrl = pathToFileURL(path.join(STYLE_DIR, 'tokens.css')).href;
+    const layoutsUrl = pathToFileURL(path.join(STYLE_DIR, 'layouts.css')).href;
+    const brandUrl = pathToFileURL(path.join(ROOT, 'studio', 'brand', 'brand.js')).href;
+    const kitUrl = pathToFileURL(path.join(ROOT, 'studio', 'engine', 'motion-kit.js')).href;
+    const gsapUrl = 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js';
+
+    const testHtml = `<!doctype html><html lang="id"><head><meta charset="utf-8">
+<link rel="stylesheet" href="${tokensUrl}">
+<link rel="stylesheet" href="${layoutsUrl}">
+</head><body><svg id="filters"><defs></defs></svg>
+<div id="stage" style="width:1920px;height:1080px"><div id="shakeWrap"><div id="world"><div class="paper"></div>
+<div class="ly" id="s1" style="left:0;top:0"><div class="ly-pad"><div id="pxEl" style="width:200px;height:200px;background:#E2A83B"></div></div></div>
+<div class="ly" id="s2" style="left:2640px;top:0"><div class="ly-pad"><div id="pxEl2" style="width:200px;height:200px;background:#D94632"></div></div></div>
+</div></div><div id="subWrap" class="mode-editorial"><div id="sub" class="sub-editorial"></div></div></div>
+<script src="${gsapUrl}"></script><script src="${brandUrl}"></script><script src="${kitUrl}"></script>
+<script>
+  const kit = StudioKit.createStage({
+    W: 1920, H: 1080, dur: 5.0, subMode: 'editorial',
+    subSuppress: [[1.5, 3.0]],
+    voAlign: { segments: [{ a: 0.2, b: 4.8, t: 'Uji subtitle suppression deterministik.' }] }
+  });
+  const s1 = kit.slotOf('#s1'), s2 = kit.slotOf('#s2');
+  kit.parallax('#pxEl', { dx: 0.2, dy: 0, anchor: s1 });
+  kit.cam.whip(2.0, s2.x, s2.y, 1.0, 0.50, { blur: 18, axis: 'x' });
+  kit.spliceFlash(2.0, { dur: 0.40, tone: 'crimson' });
+  kit.finalize();
+</script></body></html>`;
+    await writeFile(htmlPath, testHtml, 'utf8');
+
+    const cdp = await launchCdp({ width: 1920, height: 1080, gpu: false });
+    try {
+      await cdp.navigate(pathToFileURL(htmlPath).href + '?clean=1');
+      await cdp.waitOpenerReady();
+
+      const snap = async (t) => JSON.parse(await cdp.evalJs(`(async()=>{ window.OPENER.seek(${t}); await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))); return JSON.stringify({ subOp: parseFloat(getComputedStyle(document.getElementById('sub')).opacity), flOp: parseFloat(getComputedStyle(document.getElementById('spliceFlash')).opacity), flTone: document.getElementById('spliceFlash').dataset.tone || '', pxTr: document.getElementById('pxEl').style.translate, worldFilter: document.getElementById('world').style.filter }); })()`, true));
+
+      const t08 = await snap(0.8);
+      const t21 = await snap(2.1);
+      const t38 = await snap(3.8);
+      assert(t08.subOp >= 0.95, `Subtitle seharusnya tampil di 0.8s: ${JSON.stringify(t08)}`);
+      assert(t08.flOp === 0, `SpliceFlash seharusnya mati di 0.8s: ${JSON.stringify(t08)}`);
+      assert(t21.subOp === 0, `Subtitle seharusnya tersembunyi (subSuppress) di 2.1s: ${JSON.stringify(t21)}`);
+      assert(t21.flOp > 0.3 && t21.flTone === 'crimson', `SpliceFlash seharusnya aktif (crimson) di 2.1s: ${JSON.stringify(t21)}`);
+      assert(t38.subOp >= 0.95 && t38.flOp === 0, `Di 3.8s subtitle harus kembali aktif & flash mati: ${JSON.stringify(t38)}`);
+      assert(t38.pxTr !== '0.00px 0.00px' && t38.pxTr.includes('px'), `Parallax tidak bergeser saat kamera pindah: ${JSON.stringify(t38)}`);
+      assert(t38.worldFilter === 'none' || t38.worldFilter === '', `Whip blur tidak bersih setelah selesai: ${JSON.stringify(t38)}`);
+
+      // Scrub mundur ke 0.8s & 2.1s untuk memastikan determinisme penuh
+      const back08 = await snap(0.8);
+      const back21 = await snap(2.1);
+      assert(JSON.stringify(back08) === JSON.stringify(t08), `Non-deterministik saat scrub mundur ke 0.8s: fwd=${JSON.stringify(t08)} bak=${JSON.stringify(back08)}`);
+      assert(JSON.stringify(back21) === JSON.stringify(t21), `Non-deterministik saat scrub mundur ke 2.1s: fwd=${JSON.stringify(t21)} bak=${JSON.stringify(back21)}`);
+      console.log('MOTION_PRIMITIVES_OK: subSuppress, spliceFlash, parallax, & cam.whip deterministik lulus');
+    } finally {
+      await cdp.close();
+    }
+  } finally {
+    await rm(tmpDir, { recursive: true, force: true });
+  }
+}
+
 await checkStaticHygiene();
 await auditCatalogRuntime(path.join(STYLE_DIR, 'catalog-16x9.html'), 1920, 1080);
 await auditCatalogRuntime(path.join(STYLE_DIR, 'catalog-9x16.html'), 1080, 1920);
 await testRealVideoClipIntegration();
+await testNewMotionPrimitives();
 console.log('ALL_VERIFY_LAYOUTS_PASSED');

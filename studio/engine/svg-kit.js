@@ -17,7 +17,10 @@
     pesawat: 'M12 2l2 7 7 3v2l-7-1v5l3 2v2l-5-1-5 1v-2l3-2v-5l-7 1v-2l7-3 2-7z',
     kompas: 'M12 2a10 10 0 100 20 10 10 0 000-20zm4 6l-2.5 6.5L7 17l2.5-6.5L16 8z',
     surat: 'M3 5h18v14H3V5zm2 2l7 5 7-5H5zm7 7l-7-5v8h14V9l-7 5z',
-    target: 'M11 2h2v3a7 7 0 016 6h3v2h-3a7 7 0 01-6 6v3h-2v-3a7 7 0 01-6-6H2v-2h3a7 7 0 016-6V2zm1 6a4 4 0 100 8 4 4 0 000-8z'
+    target: 'M11 2h2v3a7 7 0 016 6h3v2h-3a7 7 0 01-6 6v3h-2v-3a7 7 0 01-6-6H2v-2h3a7 7 0 016-6V2zm1 6a4 4 0 100 8 4 4 0 000-8z',
+    jangkar: 'M11 3a3 3 0 112 5.24V10h3v2h-3v6.92A6.01 6.01 0 0017.92 14H16l3-3 3 3h-2.06A8.01 8.01 0 0112 21a8.01 8.01 0 01-7.94-7H2l3-3 3 3H6.08A6.01 6.01 0 0011 18.92V12H8v-2h3V8.24A3 3 0 0111 3z',
+    timbangan: 'M11 3h2v2h6v2h-1.2l2.7 6h-6.2l2.7-6H13v11h4v2H7v-2h4V7H7.2l2.7 6H3.7l2.7-6H5V5h6V3z',
+    mahkota: 'M3 18h18v2H3v-2zm0-2L5 7l4.5 4L12 5l2.5 6L19 7l2 9H3z'
   };
 
   function iconSvg(name, { size = 54, cls = '' } = {}) {
@@ -106,5 +109,29 @@
     return { lineD, areaD, pts };
   }
 
-  global.SvgKit = { ICONS, iconSvg, mountIcons, reticleSvg, compassSvg, pushpinSvg, chartPath };
+  function cutoutPlaceholderSvg({ tone = 'dark' } = {}) {
+    const body = tone === 'light' ? '#1A2230' : '#263345';
+    const coat = tone === 'light' ? '#10151E' : '#16202E';
+    const rim = tone === 'light' ? '#B57816' : '#E2A83B';
+    const shirt = tone === 'light' ? '#EAE3D2' : '#F0ECE2';
+    return (
+      `<svg viewBox="0 0 420 520" width="420" height="520" aria-hidden="true">` +
+        `<defs>` +
+          `<linearGradient id="jk-cut-g" x1="0" y1="0" x2="0" y2="1">` +
+            `<stop offset="0%" stop-color="${body}"/>` +
+            `<stop offset="100%" stop-color="${coat}"/>` +
+          `</linearGradient>` +
+        `</defs>` +
+        `<ellipse cx="210" cy="146" rx="74" ry="88" fill="url(#jk-cut-g)" stroke="${rim}" stroke-width="4"/>` +
+        `<path d="M 134 128 C 142 66, 278 66, 286 128 C 266 96, 154 96, 134 128 Z" fill="${coat}"/>` +
+        `<path d="M 176 226 L 244 226 L 254 274 L 166 274 Z" fill="${body}"/>` +
+        `<path d="M 52 512 C 58 346, 114 268, 174 256 L 210 318 L 246 256 C 306 268, 362 346, 368 512 Z" fill="url(#jk-cut-g)" stroke="${rim}" stroke-width="4"/>` +
+        `<polygon points="174,256 210,336 246,256 224,256 210,296 196,256" fill="${shirt}"/>` +
+        `<polygon points="202,292 218,292 224,412 210,436 196,412" fill="#D94632"/>` +
+        `<line x1="88" y1="512" x2="332" y2="512" stroke="${rim}" stroke-width="6"/>` +
+      `</svg>`
+    );
+  }
+
+  global.SvgKit = { ICONS, iconSvg, mountIcons, reticleSvg, compassSvg, pushpinSvg, chartPath, cutoutPlaceholderSvg };
 })(window);

@@ -1,6 +1,6 @@
 /* =========================================================================
-   Style Pack #1: Jurnalisme Visual - Katalog 14 Layout Komposisi Presisi
-   10 Layout Inti + 4 Layout Klip Video (B-Roll)
+   Style Pack #1: Jurnalisme Visual - Katalog 19 Layout Komposisi Presisi
+   15 Layout Inti & Editorial 2.5D + 4 Layout Klip Video (B-Roll)
    - Adaptif otomatis via #stage.ratio-16x9 (1920x1080) & .ratio-9x16 (1080x1920)
    - Bebas Safe Zone bawah (110px / 400px), subtitle 2 baris, & watermark kanan atas
    - Seluruh teks terbaca >= 30px, nol border-radius pill dekoratif, nol em dash
@@ -38,6 +38,8 @@
 .fx-rough-ink{filter:url(#jk-rough-ink)}
 .fx-duotone{filter:url(#jk-archival-duotone)}
 .fx-wire-shadow{filter:url(#jk-wire-shadow)}
+.fx-crimson{filter:url(#jk-crimson-duotone)}
+.fx-noir{filter:url(#jk-noir-contrast)}
 
 /* Placeholder visual jujur sebelum aset asli masuk */
 .ph-box{
@@ -939,3 +941,387 @@
 
 #stage.ratio-9x16 .lc-head .line.in-flow{font-size:74px}
 #stage.ratio-9x16 .lc-box{flex:none;height:680px;min-height:0}
+
+/* =========================================================================
+   12 / #16. CUTOUT HERO (TEXT-BEHIND-SUBJECT 2.5D DEPTH SANDWICH)
+   ========================================================================= */
+.ch-wrap{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:18px;
+  height:100%;
+}
+.ch-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:20px;
+  z-index:4;
+}
+.ch-stage{
+  position:relative;
+  flex:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:460px;
+}
+.ch-type-back{
+  position:relative;
+  z-index:1;
+  width:100%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:40px;
+}
+.ch-word{
+  font-weight:800;
+  font-size:132px;
+  line-height:.92;
+  letter-spacing:-.02em;
+  text-transform:uppercase;
+  color:var(--danger);
+  opacity:0;
+  will-change:transform,opacity,filter;
+}
+.ch-word.ch-right{text-align:right;color:var(--ink)}
+.ch-word .em-serif{
+  display:block;
+  font-size:52px;
+  line-height:1.05;
+  text-transform:none;
+  color:var(--accent);
+  margin-top:8px;
+}
+.ch-cutout{
+  position:absolute;
+  left:50%;
+  bottom:0;
+  margin-left:-196px;
+  width:392px;
+  height:486px;
+  z-index:3;
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  opacity:0;
+  filter:drop-shadow(0 22px 34px rgba(8,11,16,.44));
+  will-change:transform,translate,opacity;
+}
+.ch-cutout img,.ch-cutout svg{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  object-position:bottom center;
+}
+.ch-badges{
+  position:relative;
+  z-index:4;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:20px;
+}
+.ch-badge-list{
+  display:flex;
+  align-items:center;
+  gap:18px;
+  flex-wrap:wrap;
+}
+.ch-badge{
+  padding:10px 20px;
+  background:var(--chip-bg);
+  color:#F0ECE2;
+  border-left:6px solid var(--danger);
+  font-family:"IBM Plex Mono",monospace;
+  font-size:30px;
+  font-weight:600;
+  letter-spacing:.05em;
+  text-transform:uppercase;
+  white-space:nowrap;
+  opacity:0;
+}
+.ch-badge.is-accent{border-left-color:var(--accent)}
+
+#stage.ratio-9x16 .ch-stage{min-height:760px}
+#stage.ratio-9x16 .ch-type-back{
+  flex-direction:column;
+  justify-content:flex-start;
+  align-items:center;
+  align-self:flex-start;
+  padding-top:24px;
+  gap:14px;
+}
+#stage.ratio-9x16 .ch-word{
+  font-size:98px;
+  text-align:center;
+}
+#stage.ratio-9x16 .ch-word.ch-right{text-align:center}
+#stage.ratio-9x16 .ch-word .em-serif{font-size:48px}
+#stage.ratio-9x16 .ch-cutout{
+  margin-left:-210px;
+  width:420px;
+  height:520px;
+}
+#stage.ratio-9x16 .ch-badges{
+  flex-direction:column;
+  align-items:flex-start;
+  gap:16px;
+}
+
+/* =========================================================================
+   13 / #17. CHAPTER POSTER (PEMBUKA BAB / PLOT TWIST CRIMSON WASH)
+   ========================================================================= */
+.ly-chapter-poster .bleed-media{
+  opacity:0;
+  mix-blend-mode:multiply;
+}
+.ly-chapter-poster .bleed-scrim{
+  background:
+    linear-gradient(90deg,rgba(45,8,8,.88) 0%,rgba(84,16,14,.56) 52%,rgba(45,8,8,.34) 100%),
+    linear-gradient(180deg,rgba(24,6,6,.48) 0%,transparent 30%,rgba(24,6,6,.76) 100%);
+}
+.cp-grid{
+  display:grid;
+  grid-template-columns:1fr 480px;
+  gap:48px;
+  height:100%;
+  align-items:center;
+}
+.cp-copy{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:22px;
+}
+.cp-title{
+  font-size:112px;
+  line-height:.96;
+}
+.cp-title .em-serif{
+  color:#F5C451;
+  font-weight:700;
+}
+.cp-sub{
+  font-family:"IBM Plex Mono",monospace;
+  font-size:32px;
+  line-height:1.4;
+  color:rgba(240,236,226,.92);
+  max-width:980px;
+  opacity:0;
+}
+.cp-card{
+  width:100%;
+  height:560px;
+  border-color:rgba(240,236,226,.38);
+}
+
+#stage.ratio-9x16 .cp-grid{
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  align-items:stretch;
+  gap:28px;
+}
+#stage.ratio-9x16 .cp-title{font-size:90px}
+#stage.ratio-9x16 .cp-card{height:500px}
+
+/* =========================================================================
+   14 / #18. COLLAGE SPREAD (KOLASE MULTI-BINGKAI + KLIPING RISET)
+   ========================================================================= */
+.cs-grid{
+  display:grid;
+  grid-template-columns:820px 1fr;
+  grid-template-rows:1fr auto;
+  gap:26px 48px;
+  height:100%;
+}
+.cs-photos{
+  position:relative;
+  height:530px;
+}
+.cs-photo-a{
+  position:absolute;
+  left:18px;
+  top:22px;
+  width:460px;
+  height:305px;
+  transform:rotate(-2.4deg);
+  z-index:1;
+}
+.cs-photo-b{
+  position:absolute;
+  right:18px;
+  bottom:22px;
+  width:455px;
+  height:300px;
+  transform:rotate(2.2deg);
+  z-index:2;
+}
+.cs-right{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:flex-start;
+  gap:22px;
+}
+.cs-quote{
+  width:100%;
+  padding:28px 34px;
+  background:#10161F;
+  color:#F0ECE2;
+  border:2px solid rgba(240,236,226,.22);
+  border-left:8px solid var(--danger);
+  box-shadow:0 22px 54px rgba(13,17,23,.34);
+  opacity:0;
+}
+.cs-q-k{
+  font-family:"IBM Plex Mono",monospace;
+  font-size:30px;
+  font-weight:600;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:#E2A83B;
+  margin-bottom:12px;
+}
+.cs-q-body{
+  font-family:"Barlow","Barlow Condensed",system-ui,sans-serif;
+  font-size:34px;
+  line-height:1.42;
+  color:#F0ECE2;
+}
+.cs-q-body .doc-hl{color:#0D1117}
+.cs-q-body .doc-hl i{background:#E2A83B}
+.cs-q-src{
+  font-family:"IBM Plex Mono",monospace;
+  font-size:30px;
+  color:#B8C0CC;
+  margin-top:16px;
+}
+.cs-headline{grid-column:1 / -1;font-size:72px;line-height:1.02}
+
+#stage.ratio-9x16 .cs-grid{
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:22px;
+}
+#stage.ratio-9x16 .cs-headline{order:1;font-size:72px}
+#stage.ratio-9x16 .cs-photos{order:2;height:410px}
+#stage.ratio-9x16 .cs-photo-a{left:14px;top:16px;width:510px;height:260px}
+#stage.ratio-9x16 .cs-photo-b{right:14px;bottom:16px;width:495px;height:255px}
+#stage.ratio-9x16 .cs-right{order:3;gap:16px}
+#stage.ratio-9x16 .cs-quote{padding:24px 28px}
+
+/* =========================================================================
+   15 / #19. RECAP WEB (DIAGRAM RANGKUMAN SIMPUL TERIKAT JANGKAR)
+   ========================================================================= */
+.rw-wrap{
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+  height:100%;
+}
+.rw-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:24px;
+}
+.rw-head .line.in-flow{font-size:68px;line-height:1.02}
+.rw-stage{
+  position:relative;
+  flex:1;
+}
+.rw-wires{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  overflow:visible;
+}
+.rw-node{
+  position:absolute;
+  padding:20px 24px;
+  background:var(--card-bg);
+  border:2px solid var(--border);
+  border-top:6px solid var(--danger);
+  box-shadow:0 18px 44px rgba(0,0,0,.56);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:8px;
+  opacity:0;
+  z-index:3;
+}
+.rw-node.is-accent{border-top-color:var(--accent)}
+.rw-num{
+  font-family:"IBM Plex Mono",monospace;
+  font-size:30px;
+  font-weight:600;
+  color:var(--danger);
+  line-height:1;
+}
+.rw-node.is-accent .rw-num{color:var(--accent)}
+.rw-title{
+  font-weight:800;
+  font-size:40px;
+  line-height:1.06;
+  color:var(--ink);
+}
+.rw-anchor{
+  position:absolute;
+  padding:22px 30px;
+  background:linear-gradient(145deg,rgba(226,168,59,.18),rgba(13,17,23,.96));
+  border:3px solid var(--accent);
+  box-shadow:0 24px 56px rgba(0,0,0,.68);
+  display:flex;
+  align-items:center;
+  gap:22px;
+  opacity:0;
+  z-index:4;
+}
+.rw-anchor-icon{
+  flex:none;
+  width:64px;
+  height:64px;
+  display:grid;
+  place-items:center;
+  color:var(--accent);
+}
+.rw-anchor-k{
+  font-family:"IBM Plex Mono",monospace;
+  font-size:30px;
+  font-weight:600;
+  color:var(--accent);
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+.rw-anchor-v{
+  font-weight:800;
+  font-size:46px;
+  line-height:1.04;
+  color:var(--ink);
+  margin-top:4px;
+}
+
+#stage.ratio-16x9 .rw-stage{flex:none;height:540px}
+#stage.ratio-16x9 .rn-1{left:0;top:18px;width:396px;height:152px}
+#stage.ratio-16x9 .rn-2{left:444px;top:18px;width:396px;height:152px}
+#stage.ratio-16x9 .rn-3{left:888px;top:18px;width:396px;height:152px}
+#stage.ratio-16x9 .rn-4{left:1332px;top:18px;width:396px;height:152px}
+#stage.ratio-16x9 .rw-anchor{left:544px;top:352px;width:640px;height:164px}
+
+#stage.ratio-9x16 .rw-head{flex-direction:column;align-items:flex-start;gap:12px}
+#stage.ratio-9x16 .rw-head .line.in-flow{font-size:70px}
+#stage.ratio-9x16 .rw-stage{flex:none;height:860px}
+#stage.ratio-9x16 .rn-1{left:0;top:14px;width:456px;height:172px}
+#stage.ratio-9x16 .rn-2{left:496px;top:14px;width:456px;height:172px}
+#stage.ratio-9x16 .rn-3{left:0;top:248px;width:456px;height:172px}
+#stage.ratio-9x16 .rn-4{left:496px;top:248px;width:456px;height:172px}
+#stage.ratio-9x16 .rw-anchor{left:116px;top:636px;width:720px;height:196px}

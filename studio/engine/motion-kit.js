@@ -91,6 +91,22 @@
         '<filter id="jk-wire-shadow" x="-15%" y="-15%" width="130%" height="140%">' +
           '<feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#000000" flood-opacity="0.78"/>' +
         '</filter>' +
+        '<filter id="jk-crimson-duotone" color-interpolation-filters="sRGB">' +
+          '<feColorMatrix type="saturate" values="0" result="gray"/>' +
+          '<feComponentTransfer in="gray">' +
+            '<feFuncR type="table" tableValues="0.10 0.44 0.82 0.96"/>' +
+            '<feFuncG type="table" tableValues="0.03 0.08 0.19 0.72"/>' +
+            '<feFuncB type="table" tableValues="0.04 0.08 0.16 0.62"/>' +
+          '</feComponentTransfer>' +
+        '</filter>' +
+        '<filter id="jk-noir-contrast" color-interpolation-filters="sRGB">' +
+          '<feColorMatrix type="saturate" values="0" result="gray"/>' +
+          '<feComponentTransfer in="gray">' +
+            '<feFuncR type="linear" slope="1.38" intercept="-0.18"/>' +
+            '<feFuncG type="linear" slope="1.38" intercept="-0.18"/>' +
+            '<feFuncB type="linear" slope="1.38" intercept="-0.18"/>' +
+          '</feComponentTransfer>' +
+        '</filter>' +
         '<marker id="jk-arrow-amber" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">' +
           '<path d="M 1 1.5 L 10.5 6 L 1 10.5 L 3.4 6 Z" fill="#E2A83B"/>' +
         '</marker>' +
@@ -145,11 +161,26 @@
 
     const tl = gsap.timeline({ paused: true });
 
-    /* --- Rig Kamera #world --- */
+    /* --- Rig Kamera #world & Paralaks 2.5D Deterministik --- */
     const C = { x: W / 2, y: H / 2, z: 1 };
+    const parallaxes = [];
+    const whipBlurs = [];
+    let whipFilter = null;
     function applyCam() {
       rig.style.transform = `translate(${W / 2 - C.x * C.z}px,${H / 2 - C.y * C.z}px) scale(${C.z})`;
+      for (let i = 0; i < parallaxes.length; i++) {
+        const p = parallaxes[i];
+        const px = (C.x - p.anchorX) * p.dx;
+        const py = (C.y - p.anchorY) * p.dy;
+        p.el.style.translate = `${px.toFixed(2)}px ${py.toFixed(2)}px`;
+      }
     }
+    function addWhipBlur(at, dur, peak, dir) {
+      if (peak <= 0) return;
+      if (!whipFilter) whipFilter = makeBlur();
+      whipBlurs.push({ a: at, b: at + dur, peak, ax: dir.ax, ay: dir.ay });
+    }
+    if (rig) rig.style.filter = 'none';
     const cam = {
       state: C,
       apply: applyCam,
@@ -159,6 +190,11 @@
         tl.to(C, { x, y, z: 1, duration: dur, ease: 'power2.inOut', onUpdate: applyCam }, at),
       into: (cutAt, x, y, z, dur = 0.8) =>
         tl.to(C, { x, y, z, duration: dur, ease: 'power2.in', onUpdate: applyCam }, cutAt - dur),
+      whip: (cutAt, x, y, z = 1, dur = 0.50, { blur = 22, axis = 'x' } = {}) => {
+        const start = Math.max(0, cutAt - dur * 0.55);
+        tl.to(C, { x, y, z, duration: dur, ease: 'power4.inOut', onUpdate: applyCam }, start);
+        addWhipBlur(start, dur, blur, axis === 'y' ? VERT : HORZ);
+      },
       settle: (cutAt, x, y, z, dur = 0.85) =>
         tl.to(C, { x, y, z: z * 0.93, duration: dur, ease: 'power3.out', onUpdate: applyCam }, cutAt),
       breath: (a, b, z) =>
@@ -273,11 +309,61 @@
       tl.fromTo($(sel), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: dur, ease: 'power3.out', immediateRender: false }, at);
     const unlabel = (sel, at) => tl.to($(sel), { opacity: 0, duration: 0.24 }, at);
 
-    /* --- Efek Deterministik per Frame (Shakes, Pulses, Clips, Grain, Subtitles) --- */
+    /* --- Efek Deterministik per Frame (Shakes, Pulses, Flashes, Clips, Grain, Subtitles) --- */
     const shakes = [];
     const pulses = [];
+    const flashes = [];
     const clips = [];
     const timecodeClips = [];
+    let flashEl = $('#spliceFlash');
+    function ensureFlashEl() {
+      if (flashEl) return flashEl;
+      flashEl = document.createElement('div');
+      flashEl.id = 'spliceFlash';
+      flashEl.className = 'splice-flash';
+      flashEl.setAttribute('aria-hidden', 'true');
+      stage.appendChild(flashEl);
+      return flashEl;
+    }
+    function parallax(sel, { dx = 0.14, dy = 0.06, anchor = null } = {}) {
+      const el = typeof sel === 'string' ? $(sel) : sel;
+      if (!el) return null;
+      const host = anchor ? null : el.closest('.ly');
+      const ref = anchor || (host ? slotOf(host) : { x: W / 2, y: H / 2 });
+      const entry = { el, dx: Number(dx), dy: Number(dy), anchorX: Number(ref.x), anchorY: Number(ref.y) };
+      parallaxes.push(entry);
+      return entry;
+    }
+    function spliceFlash(at, { dur = 0.34, tone = 'amber' } = {}) {
+      ensureFlashEl();
+      flashes.push({ a: Number(at), b: Number(at) + Math.max(0.08, Number(dur)), tone });
+    }
+    function splitAround(leftSel, rightSel, at, { dist = 90, dur = 0.55, ease = 'power4.out' } = {}) {
+      const L = leftSel ? (typeof leftSel === 'string' ? $(leftSel) : leftSel) : null;
+      const R = rightSel ? (typeof rightSel === 'string' ? $(rightSel) : rightSel) : null;
+      if (L) {
+        tl.set(L, { opacity: 0, x: dist }, 0);
+        tl.fromTo(L, { opacity: 0, x: dist }, { opacity: 1, x: 0, duration: dur, ease, immediateRender: false }, at);
+        blurTween(tl, L, at, 18, 0, dur * 0.60, HORZ);
+      }
+      if (R) {
+        tl.set(R, { opacity: 0, x: -dist }, 0);
+        tl.fromTo(R, { opacity: 0, x: -dist }, { opacity: 1, x: 0, duration: dur, ease, immediateRender: false }, at);
+        blurTween(tl, R, at, 18, 0, dur * 0.60, HORZ);
+      }
+    }
+    function clusterPop(sels, at, { st = 0.09, dur = 0.40, scaleFrom = 0.72, yFrom = 26 } = {}) {
+      const els = Array.isArray(sels)
+        ? sels.map(s => (typeof s === 'string' ? $(s) : s)).filter(Boolean)
+        : (typeof sels === 'string' ? $$(sels) : []);
+      if (!els.length) return;
+      tl.set(els, { opacity: 0, scale: scaleFrom, y: yFrom }, 0);
+      tl.fromTo(els,
+        { opacity: 0, scale: scaleFrom, y: yFrom },
+        { opacity: 1, scale: 1, y: 0, duration: dur, stagger: st, ease: 'back.out(1.7)', immediateRender: false },
+        at
+      );
+    }
     function formatTc(sec, fps = 30) {
       const safe = Math.max(0, Number(sec || 0));
       const totalFrames = Math.floor(safe * fps + 1e-6);
@@ -491,6 +577,12 @@
 
     /* --- Subtitle HUD Deterministik (Editorial Bar & Karaoke Pop / Kinetic Word-Highlight) --- */
     const rawSegs = (opts.voAlign && Array.isArray(opts.voAlign.segments)) ? opts.voAlign.segments : [];
+    const subMutes = Array.isArray(opts.subSuppress)
+      ? opts.subSuppress.map(([a, b]) => ({ a: Number(a), b: Number(b) }))
+      : [];
+    function muteSub(a, b) {
+      subMutes.push({ a: Number(a), b: Number(b) });
+    }
     const isKaraoke = subMode === 'kinetic' || subMode === 'karaoke';
     const kineticChunks = [];
     if (isKaraoke) {
@@ -516,6 +608,13 @@
 
     function renderSubtitle(gt) {
       if (!subEl || !rawSegs.length) return;
+      const localT = gt - OFFSET;
+      for (let i = 0; i < subMutes.length; i++) {
+        if (localT >= subMutes[i].a && localT <= subMutes[i].b) {
+          subEl.style.opacity = '0';
+          return;
+        }
+      }
       if (isKaraoke) {
         let cur = null;
         for (let i = 0; i < kineticChunks.length; i++) {
@@ -597,6 +696,44 @@
         const c = timecodeClips[i];
         const vt = clipTime(c, t);
         c.tcEl.textContent = formatTc(vt === null ? c.inT : vt, c.fps);
+      }
+      if (flashEl) {
+        let best = 0, tone = 'amber';
+        for (let i = 0; i < flashes.length; i++) {
+          const f = flashes[i];
+          if (t >= f.a && t <= f.b) {
+            const p = (t - f.a) / Math.max(1e-4, f.b - f.a);
+            const val = p < 0.28 ? (p / 0.28) : Math.pow(Math.max(0, 1 - (p - 0.28) / 0.72), 2);
+            if (val > best) { best = val; tone = f.tone; }
+          }
+        }
+        if (best > 0.002) {
+          flashEl.dataset.tone = tone;
+          flashEl.style.opacity = (best * 0.78).toFixed(3);
+          flashEl.style.transform = `scaleY(${(1 + (1 - best) * 0.08).toFixed(3)})`;
+        } else {
+          delete flashEl.dataset.tone;
+          flashEl.style.opacity = '0';
+          flashEl.style.transform = 'none';
+        }
+      }
+      if (whipFilter && rig) {
+        let bx = 0, by = 0;
+        for (let i = 0; i < whipBlurs.length; i++) {
+          const w = whipBlurs[i];
+          if (t >= w.a && t <= w.b) {
+            const p = (t - w.a) / Math.max(1e-4, w.b - w.a);
+            const val = Math.sin(Math.PI * p) * w.peak;
+            bx += val * w.ax;
+            by += val * w.ay;
+          }
+        }
+        if (bx > 0.05 || by > 0.05) {
+          whipFilter.node.setAttribute('stdDeviation', `${bx.toFixed(2)} ${by.toFixed(2)}`);
+          rig.style.filter = whipFilter.url;
+        } else {
+          rig.style.filter = 'none';
+        }
       }
       renderSubtitle(gt);
     }
@@ -753,9 +890,10 @@
     }
 
     return {
-      W, H, DUR, OFFSET, tl, cam, slotOf,
+      W, H, DUR, OFFSET, tl, cam, slotOf, parallax,
       blurTween, VERT, HORZ,
       fly, say, unsay, draw, drawPath, label, unlabel,
+      splitAround, clusterPop, spliceFlash, muteSub,
       addShake, stampSlam, docHighlight, counter, mapRoute, chartReveal, clip,
       barGrow, redactReveal, reticleLock, gridPop,
       finalize

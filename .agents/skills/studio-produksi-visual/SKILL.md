@@ -13,21 +13,23 @@ Skill ini mengubah `beats.json` yang sudah disetujui di Checkpoint 1 menjadi fil
    - Prioritas 2: Foto lokasi modern yang autentik (beri konteks jelas, jangan klaim sebagai foto abad lama).
    - Prioritas 3 (bila foto asli tidak ada): Ilustrasi/gambar buatan yang **wajib** diberi label `ILUSTRASI` di kredit. Jangan pernah membuat wajah tokoh sejarah nyata seolah foto asli.
 2. **Catat di `assets/assets-manifest.json`:** Simpan `{ "file", "title", "author", "license", "sourceUrl" }` untuk setiap aset agar `studio-paket-metadata` bisa membuat kredit deskripsi otomatis.
-3. **Asset Triage Gate:** Jalankan:
+3. **Asset Triage Gate & Cutout PNG Opsional:** Jalankan:
    ```powershell
    node studio/engine/snap.mjs --assets projects/<slug>/assets projects/<slug>/qa/assets-sheet.png
    ```
    Buka `assets-sheet.png` dengan `read_file` dan **periksa setiap foto dengan mata**: pastikan tidak ada foto terbalik, pantulan aneh, plakat teks yang salah sangka sebagai gedung, watermark, atau resolusi di bawah `1000px`. Ganti aset yang gagal sebelum menulis HTML.
+   - **Cutout PNG (untuk `cutout-hero` / `collage-spread`):** Bila sebuah adegan menampilkan tokoh/artefak di depan tipografi (*Text-Behind-Subject*), siapkan versi PNG transparan dari foto berlisensi tersebut (mis. via alat lokal seperti `rembg` / penghapus latar) dan simpan di `assets/<nama>-cutout.png` sambil tetap mencantumkan sumber foto aslinya di `assets-manifest.json`.
 
 ## Tahap 4b: Bangun HTML dari Style Pack & `motion-kit.js`
 1. Salin kerangka dari `studio/styles/jurnalisme-visual/`:
    - Long 16:9: `starter-16x9.html` -> `projects/<slug>/long/ch01.html` (dan `ch02.html`, dst. bila multi-bab).
    - Short 9:16: `starter-9x16.html` -> `projects/<slug>/short/index.html`.
-   - Pastikan selalu memuat `tokens.css`, `layouts.css`, `studio/engine/svg-kit.js`, dan `studio/engine/motion-kit.js`.
-2. Rakit tiap adegan di `beats.json` memakai slot kontinu `<div class="ly ly-<layout-id>" id="sN" style="left:...;top:...">` di dalam `#world` (ikuti blueprint markup 15 layout di `studio/styles/jurnalisme-visual/catalog-16x9.html` dan `catalog-9x16.html`).
+   - Pastikan selalu memuat `tokens.css`, `layouts.css`, `studio/engine/svg-kit.js`, dan `studio/engine/motion-kit.js`, serta Google Fonts termasuk `Newsreader` italic untuk aksen `.em-serif`.
+2. Rakit tiap adegan di `beats.json` memakai slot kontinu `<div class="ly ly-<layout-id>" id="sN" style="left:...;top:...">` di dalam `#world` (ikuti blueprint markup 19 layout di `studio/styles/jurnalisme-visual/catalog-16x9.html` dan `catalog-9x16.html`).
    - **Merakit Adegan Kustom (`custom-*`) Bila Template Tidak Cocok:** Jika `beats.json` memakai `layout: "custom-*"` atau kebutuhan topik menuntut komposisi/diagram yang belum ada di `layouts.css` maupun `SvgKit`, AI agent **bebas membuat layout, CSS lokal di `<style>` bab, dan ilustrasi/diagram SVG kustom sendiri** di dalam `<div class="ly ly-custom" id="sN"><div class="ly-pad">...</div></div>`. Bungkus konten utama tetap di dalam `.ly-pad` agar safe zone bawah dan watermark kanan atas otomatis terjaga, lalu gerakkan secara deterministik lewat `kit` (`fly`, `drawPath`, `barGrow`, `say`, dll.).
    - Pakai `kit.slotOf('#sN')` untuk titik pusat kamera `(x, y)` tiap slot di `#world`.
-   - Pakai primitif SVG Pro deterministik: `drawPath()` (kurva sejati + `headSel` panah tangen), `mapRoute(..., { headSel })`, `chartReveal()`, `barGrow()`, `redactReveal()`, `reticleLock()`, `gridPop()`, kelas filter `.fx-stamp-ink` / `.fx-rough-ink` / `.fx-duotone` / `.fx-wire-shadow`, serta pustaka `SvgKit` (`mountIcons`, `reticleSvg`, `compassSvg`, `chartPath`).
+   - Pakai primitif SVG Pro & 2.5D Editorial deterministik: `drawPath()` (kurva sejati + `headSel` panah tangen), `mapRoute(..., { headSel })`, `chartReveal()`, `barGrow()`, `redactReveal()`, `reticleLock()`, `gridPop()`, **`parallax()`**, **`cam.whip()`**, **`splitAround()`**, **`clusterPop()`**, **`spliceFlash()`**, kelas filter `.fx-stamp-ink` / `.fx-rough-ink` / `.fx-duotone` / `.fx-crimson` / `.fx-noir` / `.fx-wire-shadow`, kelas tipografi `.em-serif`, serta pustaka `SvgKit` (`mountIcons`, `reticleSvg`, `compassSvg`, `chartPath`, `cutoutPlaceholderSvg`).
+   - **Polarity Shift & Smart Subtitle Suppression:** Tambahkan modifier `.ly-surface-paper` (kertas arsip hangat `#EAE3D2`, maks 15-20% durasi) pada `cutout-hero` atau `collage-spread`, dan `.ly-surface-crimson` pada `chapter-poster`. Pada adegan tipografi penuh di 16:9 Long Form (seperti `chapter-poster`), gunakan `kit.muteSub(a, b)` atau opsi `subSuppress: [[a, b]]` di `createStage()` agar subtitle bawah tidak ganda dengan teks besar layar.
    - Untuk `map-tactical`, gunakan baseplate peta sejarah siap pakai di `studio/assets/maps/` (`nusantara-archival.jpg`, `eropa-mediterania-archival.jpg`, `dunia-archival.jpg`) atau foto peta arsip Wikimedia Public Domain dengan `.map-plate.is-duotone`, lalu cantumkan kredit `ILUSTRASI KARTOGRAFI` (atau sumber arsip aslinya).
 3. Muat `vo-align.js` via `<script src="vo-align.js"></script>` (bebas CORS di `file://`) dan inisialisasi `StudioKit.createStage({ W, H, dur, offsetSec, voSrc, safeBottom })`.
    - Untuk multi-bab Long Form, ambil `offsetSec` dan `dur = exactFrames / fps` persis dari `chapters.json` agar **0 ms audio-visual drift**.

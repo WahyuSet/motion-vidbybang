@@ -1,6 +1,6 @@
 /* =========================================================================
    Timeline Showcase Bersama untuk catalog-16x9.html & catalog-9x16.html
-   Menguji seluruh 15 layout (01..11 + V1..V4) + SVG Pro dalam 1 dunia kontinu (45.0 detik).
+   Menguji seluruh 19 layout (01..15 + V1..V4) + SVG Pro + 2.5D Motion (57.0 detik).
    ========================================================================= */
 (function (global) {
   'use strict';
@@ -21,7 +21,11 @@
       { a: 33.30, b: 35.75, t: 'V2 Clip Split klip bergerak dengan panel fakta.' },
       { a: 36.30, b: 38.75, t: 'V3 Clip Annotated footage penuh bersama callout aktif.' },
       { a: 39.30, b: 41.75, t: 'V4 Clip Dual Compare arsip dulu vs kini.' },
-      { a: 42.30, b: 44.75, t: '11 Line Chart grafik kurva tren dan puncak.' }
+      { a: 42.30, b: 44.75, t: '11 Line Chart grafik kurva tren dan puncak.' },
+      { a: 45.30, b: 47.75, t: '12 Cutout Hero teks terbelah di balik subjek.' },
+      { a: 48.30, b: 50.75, t: '13 Chapter Poster pembuka bab crimson wash.' },
+      { a: 51.30, b: 53.75, t: '14 Collage Spread kliping foto miring dan kutipan.' },
+      { a: 54.30, b: 56.75, t: '15 Recap Web rangkuman simpul terikat jangkar.' }
     ]
   };
 
@@ -49,12 +53,16 @@
         curveEl.setAttribute('d', cGeom.lineD);
         areaEl.setAttribute('d', cGeom.areaD);
       }
+      const cutSvg = document.getElementById('s16-cutout-svg');
+      if (cutSvg && global.SvgKit.cutoutPlaceholderSvg) {
+        cutSvg.innerHTML = global.SvgKit.cutoutPlaceholderSvg({ tone: 'light' });
+      }
     }
 
     const kit = global.StudioKit.createStage({
       W,
       H,
-      dur: 45.0,
+      dur: 57.0,
       offsetSec: 0,
       safeBottom: isVert ? 400 : 110,
       voAlign: global.VO_ALIGN || VO_CATALOG,
@@ -63,13 +71,14 @@
     });
 
     const {
-      tl, cam, slotOf, fly, say, drawPath, label,
+      tl, cam, slotOf, parallax, fly, say, drawPath, label,
+      splitAround, clusterPop, spliceFlash,
       stampSlam, docHighlight, counter, mapRoute, chartReveal,
       barGrow, redactReveal, reticleLock, gridPop, clip
     } = kit;
 
     const slots = [];
-    for (let i = 1; i <= 15; i++) slots.push(slotOf(`#s${i}`));
+    for (let i = 1; i <= 19; i++) slots.push(slotOf(`#s${i}`));
 
     function enterSlot(idx) {
       const t0 = idx * 3.0;
@@ -281,6 +290,59 @@
         peakAt: t + 1.05
       });
       label('#s15-src', t + 1.05);
+    }
+
+    // 12 / #16. Cutout Hero (45 - 48s)
+    {
+      const t = 45.0, s = slots[15];
+      cam.whip(t, s.x, s.y, 1.0, 0.48, { blur: 18, axis: 'y' });
+      parallax('#s16-cutout', { dx: 0.14, dy: 0.06, anchor: s });
+      label('#s16-kicker', t + 0.15);
+      fly('#s16-cutout', t + 0.18, { from: { y: 64, scale: 0.96 }, dur: 0.52, floatAmp: 0 });
+      splitAround('#s16-txt-l', '#s16-txt-r', t + 0.36, { dist: 76, dur: 0.50 });
+      clusterPop(['#s16-b1', '#s16-b2', '#s16-b3'], t + 0.72, { st: 0.09, dur: 0.36 });
+      label('#s16-src', t + 1.05);
+    }
+
+    // 13 / #17. Chapter Poster (48 - 51s)
+    {
+      const t = 48.0, s = slots[16];
+      spliceFlash(t - 0.12, { dur: 0.32, tone: 'crimson' });
+      cam.whip(t, s.x, s.y, 1.0, 0.46, { blur: 20, axis: 'x' });
+      tl.fromTo('#s17-bg', { opacity: 0, scale: 1.06 }, { opacity: 0.38, scale: 1, duration: 0.55, ease: 'power2.out', immediateRender: false }, t - 0.08);
+      label('#s17-tag', t + 0.18);
+      say('#s17-line', t + 0.30, { dur: 0.36, st: 0.045 });
+      label('#s17-sub', t + 0.70);
+      fly('#s17-photo', t + 0.25, { from: { x: isVert ? 0 : 60, y: isVert ? 50 : 0 }, dur: 0.52, floatAmp: 0 });
+      label('#s17-src', t + 0.95);
+    }
+
+    // 14 / #18. Collage Spread (51 - 54s)
+    {
+      const t = enterSlot(17);
+      fly('#s18-pa', t + 0.10, { from: { x: -60, y: 24, rotate: -6 }, dur: 0.50, floatAmp: 0 });
+      tl.to('#s18-pa', { rotate: -2.4, duration: 0.01 }, t + 0.60);
+      label('#s18-src-a', t + 0.40);
+      fly('#s18-pb', t + 0.28, { from: { x: 60, y: 30, rotate: 6 }, dur: 0.50, floatAmp: 0 });
+      tl.to('#s18-pb', { rotate: 2.2, duration: 0.01 }, t + 0.78);
+      label('#s18-src-b', t + 0.55);
+      label('#s18-tag', t + 0.20);
+      fly('#s18-quote', t + 0.35, { from: { y: 40 }, dur: 0.50, floatAmp: 0 });
+      docHighlight('#s18-hl', t + 0.88, 0.38);
+      say('#s18-line', t + 0.55, { dur: 0.34, st: 0.045 });
+    }
+
+    // 15 / #19. Recap Web (54 - 57s)
+    {
+      const t = enterSlot(18);
+      label('#s19-tag', t + 0.12);
+      say('#s19-line', t + 0.18, { dur: 0.34, st: 0.04 });
+      clusterPop(['#s19-n1', '#s19-n2', '#s19-n3', '#s19-n4'], t + 0.30, { st: 0.08, dur: 0.36 });
+      drawPath('#s19-w1', t + 0.65, { dur: 0.45 });
+      drawPath('#s19-w2', t + 0.72, { dur: 0.45 });
+      drawPath('#s19-w3', t + 0.79, { dur: 0.45 });
+      drawPath('#s19-w4', t + 0.86, { dur: 0.45 });
+      fly('#s19-anchor', t + 0.95, { from: { y: 40, scale: 0.94 }, dur: 0.46, floatAmp: 0 });
     }
 
     kit.finalize();
