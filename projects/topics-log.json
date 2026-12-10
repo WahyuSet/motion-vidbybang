@@ -41,15 +41,15 @@
       "slug": "quipu-inca",
       "title": "Komputer Tali Tanpa Aksara: Rahasia Quipu Inca",
       "format": "9x16",
-      "ttsProvider": "elevenlabs",
-      "durationSec": 56.5,
+      "ttsProvider": "cartesia",
+      "durationSec": 47.8,
       "status": "SUCCESS_SCHEDULED",
       "scheduledAt": "2026-12-11 19:00 WIB",
       "bufferPosts": [
         {
           "channelId": "6b1a53a65ead0a865d7d66a2",
           "service": "youtube",
-          "postId": "6b1abde9b7365a90c6bebab7",
+          "postId": "6b1ac8b94657cc04eb4cbaf6",
           "dueAt": "2026-12-11T12:00:00.000Z"
         }
       ]
