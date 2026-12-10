@@ -1,0 +1,40 @@
+{
+  "episodes": [
+    {
+      "date": "2026-12-01",
+      "slug": "krakatau-1883",
+      "title": "Krakatau 1883",
+      "format": "16x9",
+      "status": "DONE"
+    },
+    {
+      "date": "2026-12-01",
+      "slug": "chernobyl-1986",
+      "title": "Chernobyl 1986",
+      "format": "16x9",
+      "status": "DONE"
+    },
+    {
+      "date": "2026-12-01",
+      "slug": "kamikaze-1944",
+      "title": "Kamikaze 1944",
+      "format": "16x9",
+      "status": "DONE"
+    },
+    {
+      "date": "2026-12-10",
+      "slug": "great-zimbabwe",
+      "title": "Tembok Batu 11 Meter Tanpa Semen: Misteri Great Zimbabwe",
+      "format": "9x16",
+      "ttsProvider": "elevenlabs",
+      "durationSec": 56.6,
+      "status": "SUCCESS_DRAFT",
+      "bufferDrafts": [
+        {
+          "channelId": "6b1a53a65ead0a865d7d66a2",
+          "postId": "6b1aa85d10743a008f02684a"
+        }
+      ]
+    }
+  ]
+}

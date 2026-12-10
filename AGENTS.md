@@ -30,3 +30,10 @@ Setiap episode baru wajib mengikuti urutan ini tanpa melompati checkpoint:
 6. **Tahap 6 · Paket Metadata (`studio-paket-metadata` + `render-thumb.mjs`):**
    - Hasilkan `thumbnail-16x9.png`, `cover-short-9x16.png`, `metadata.md` (3 opsi judul A/B, deskripsi + chapter otomatis + kredit lisensi otomatis, caption Shorts/Reels/TikTok, hashtag, pinned comment), dan salin `.srt` final ke `projects/<slug>/dist/`.
    - **CHECKPOINT 3 (Final Upload Package):** Serahkan seluruh daftar berkas siap upload di `projects/<slug>/dist/`.
+
+## Mode Autonomous Harian (Khusus Short 9:16)
+
+Alur interaktif 6 tahap + 3 Checkpoint di atas tetap merupakan **default mutlak** untuk semua sesi manual. Pengecualian hanya berlaku bila prompt secara eksplisit diawali `MODE: AUTONOMOUS SHORT` (dipicu oleh scheduled automation harian):
+- Jalankan protokol penuh di `.agents/skills/studio-auto-short/SKILL.md` (khusus Short 9:16, 1 episode/hari, cakupan sejarah Nusantara & Dunia bebas, wajib **NO RASIS / NO SARA**).
+- Checkpoint 1 & 2 berubah menjadi **Self-Audit Gate** (inspeksi `assets-sheet.png` & `contact-sheet.png` via `read_file`, maks 2x perbaikan otomatis; jika tetap gagal, wajib berhenti dengan status `NEEDS_REVIEW` tanpa upload ke Buffer).
+- Output akhir yang lolos QA otomatis dijadwalkan tayang pukul **19:00 WIB** di **Buffer** (`BUFFER_POST_MODE=scheduled`, bisa diganti ke `draft` lewat `.env`) dan mengirim laporan monitoring + `contact-sheet.png` ke **Telegram Bot**.

@@ -12,6 +12,15 @@ import path from 'node:path';
 export function findBrowser() {
   const candidates = [
     process.env.CHROME_PATH,
+    // Linux (Antigravity Remote Agents / Docker / Ubuntu)
+    '/usr/bin/google-chrome',
+    '/usr/bin/google-chrome-stable',
+    '/usr/bin/chromium',
+    '/usr/bin/chromium-browser',
+    '/snap/bin/chromium',
+    // macOS
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    // Windows
     'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
     'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
     path.join(process.env.LOCALAPPDATA || '', 'Google\\Chrome\\Application\\chrome.exe'),
@@ -21,7 +30,7 @@ export function findBrowser() {
   for (const bin of candidates) {
     if (existsSync(bin)) return bin;
   }
-  throw new Error('Chrome/Edge tidak ditemukan. Set env CHROME_PATH ke lokasi chrome.exe.');
+  throw new Error('Chrome/Chromium/Edge tidak ditemukan. Set env CHROME_PATH ke lokasi binary browser.');
 }
 
 function getFreePort() {
@@ -49,6 +58,9 @@ export async function launchCdp({ width = 1920, height = 1080, gpu = false } = {
     '--autoplay-policy=no-user-gesture-required',
     '--no-first-run',
     '--no-default-browser-check',
+    ...(process.platform !== 'win32'
+      ? ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage']
+      : []),
     `--user-data-dir=${profileDir}`,
     'about:blank'
   ];

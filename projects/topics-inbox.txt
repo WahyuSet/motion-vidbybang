@@ -1,0 +1,5 @@
+# Antrean Ide Topik Manual (Opsional) untuk Daily Short 9:16 Jejakala
+# Tulis 1 topik per baris di bawah ini. Baris berawalan # diabaikan.
+# Jika file ini kosong (hanya komentar), automation akan mencari topik sejarah Nusantara/Dunia otomatis via web.
+# Contoh:
+# Great Zimbabwe: Kota Batu Misterius Afrika Abad ke-11

@@ -7,14 +7,19 @@ projects/*/
 !projects/_template/
 perang-ember/
 
-# Koleksi audio sound-pack lokal (isi manual sesuai studio/sound-pack/README.md)
-studio/sound-pack/*.mp3
-studio/sound-pack/*.wav
-studio/sound-pack/*.ogg
-studio/sound-pack/*.m4a
+# Izinkan koleksi audio sound-pack ikut ke private repo (untuk Antigravity Remote Agents cloud)
+!studio/sound-pack/*.mp3
+!studio/sound-pack/*.wav
+!studio/sound-pack/*.ogg
+!studio/sound-pack/*.m4a
 
 # Cache Python & temporary browser profiles
 **/__pycache__/
 *.pyc
 .tmp/
 .cache/
+
+# Kredensial API lokal (TTS, Buffer, Telegram)
+.env
+.env.local
+.env.*.local
