@@ -34,40 +34,51 @@ function parseArgs(argv) {
 
 function getProviderReadiness() {
   return {
-    elevenlabs: Boolean(process.env.ELEVENLABS_API_KEY && process.env.ELEVENLABS_VOICE_ID),
+    elevenlabs: Boolean((process.env.ELEVENLABS_RAW_KEY || process.env.ELEVENLABS_API_KEY) && process.env.ELEVENLABS_VOICE_ID),
     cartesia: Boolean(process.env.CARTESIA_API_KEY && process.env.CARTESIA_VOICE_ID),
     google: Boolean(process.env.GOOGLE_TTS_API_KEY),
   };
 }
 
 async function synthElevenLabs(text) {
-  const apiKey = process.env.ELEVENLABS_API_KEY;
-  const voiceId = process.env.ELEVENLABS_VOICE_ID;
+  const apiKey = process.env.ELEVENLABS_RAW_KEY || process.env.ELEVENLABS_API_KEY;
+  const configuredVoice = process.env.ELEVENLABS_VOICE_ID;
   const modelId = process.env.ELEVENLABS_MODEL_ID || 'eleven_multilingual_v2';
-  if (!apiKey || !voiceId) throw new Error('ELEVENLABS_API_KEY / ELEVENLABS_VOICE_ID belum diisi.');
+  if (!apiKey || !configuredVoice) throw new Error('ELEVENLABS_API_KEY / ELEVENLABS_VOICE_ID belum diisi.');
 
-  const url = `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}?output_format=mp3_44100_128`;
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: {
-      'xi-api-key': apiKey,
-      'Content-Type': 'application/json',
-      Accept: 'audio/mpeg',
-    },
-    body: JSON.stringify({
-      text,
-      model_id: modelId,
-      voice_settings: { stability: 0.5, similarity_boost: 0.75 },
-    }),
-    signal: AbortSignal.timeout(60000),
-  });
-  if (!res.ok) {
+  const voicesToTry = [...new Set([configuredVoice, 'JBFqnCBsd6RMkjVDRZzb'])];
+  let lastErr = null;
+  for (let i = 0; i < voicesToTry.length; i++) {
+    const voiceId = voicesToTry[i];
+    const url = `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}?output_format=mp3_44100_128`;
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'xi-api-key': apiKey,
+        'Content-Type': 'application/json',
+        Accept: 'audio/mpeg',
+      },
+      body: JSON.stringify({
+        text,
+        model_id: modelId,
+        voice_settings: { stability: 0.5, similarity_boost: 0.75 },
+      }),
+      signal: AbortSignal.timeout(60000),
+    });
+    if (res.ok) {
+      const buf = Buffer.from(await res.arrayBuffer());
+      if (buf.length < 512) throw new Error(`Audio terlalu kecil (${buf.length} bytes).`);
+      return { buf, ext: 'mp3', rawPcm: false };
+    }
     const body = await res.text().catch(() => '');
-    throw new Error(`HTTP ${res.status}: ${body.slice(0, 300)}`);
+    lastErr = new Error(`HTTP ${res.status}: ${body.slice(0, 300)}`);
+    if (res.status === 402 && /paid_plan_required|library voices/i.test(body) && i + 1 < voicesToTry.length) {
+      console.warn(`[tts] ElevenLabs voice ${voiceId} butuh paket berbayar, fallback ke premade voice ${voicesToTry[i + 1]}...`);
+      continue;
+    }
+    break;
   }
-  const buf = Buffer.from(await res.arrayBuffer());
-  if (buf.length < 512) throw new Error(`Audio terlalu kecil (${buf.length} bytes).`);
-  return { buf, ext: 'mp3', rawPcm: false };
+  throw lastErr;
 }
 
 async function synthCartesia(text) {

@@ -113,7 +113,7 @@ async function sendPhoto(token, chatId, photoPath, htmlCaption) {
 }
 
 const opts = parseArgs(process.argv.slice(2));
-const token = process.env.TELEGRAM_BOT_TOKEN || '';
+const token = process.env.TELEGRAM_RAW_TOKEN || process.env.TELEGRAM_BOT_TOKEN || '';
 const chatId = process.env.TELEGRAM_CHAT_ID || '';
 const message = buildMessage(opts);
 

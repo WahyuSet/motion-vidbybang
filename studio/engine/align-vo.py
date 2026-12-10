@@ -93,6 +93,16 @@ def reconcile_word(word: str, proper_vocab: list[str]) -> str:
     return word
 
 
+def decode_audio_16k(audio_path: str):
+    import numpy as np
+    cmd = [
+        "ffmpeg", "-nostdin", "-threads", "0", "-i", audio_path,
+        "-f", "f32le", "-ac", "1", "-acodec", "pcm_f32le", "-ar", "16000", "-"
+    ]
+    out = subprocess.check_output(cmd, stderr=subprocess.DEVNULL)
+    return np.frombuffer(out, np.float32).copy()
+
+
 def align_with_whisper(audio_path: str, model_name: str, lang: str, initial_prompt: str, proper_vocab: list[str]):
     import ctranslate2
     from faster_whisper import WhisperModel
@@ -106,13 +116,14 @@ def align_with_whisper(audio_path: str, model_name: str, lang: str, initial_prom
     attempts = [("cuda", "float16"), ("cpu", "int8")] if has_cuda else [("cpu", "int8")]
     last_err = None
     raw_segs = None
+    audio_input = decode_audio_16k(audio_path)
 
     for device, compute in attempts:
         try:
             print(f"[align-vo] faster_whisper model={model_name} device={device} compute={compute}")
             model = WhisperModel(model_name, device=device, compute_type=compute)
             segs_iter, _info = model.transcribe(
-                audio_path,
+                audio_input,
                 language=lang,
                 word_timestamps=True,
                 initial_prompt=initial_prompt or None,

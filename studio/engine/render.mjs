@@ -22,6 +22,8 @@ function parseArgs(argv) {
     else if (a === '--crf') opts.crf = Number(argv[++i]);
     else if (a === '--vo') opts.vo = argv[++i];
     else if (a === '--frames') opts.frames = Number(argv[++i]);
+    else if (a === '--start-frame') opts.startFrame = Number(argv[++i]);
+    else if (a === '--end-frame') opts.endFrame = Number(argv[++i]);
     else if (a === '--jobs') opts.jobs = Math.max(1, Math.floor(Number(argv[++i]) || 1));
     else if (a === '--gpu') opts.gpu = true;
     else if (a === '--lossless-png') opts.losslessPng = true;
@@ -30,7 +32,7 @@ function parseArgs(argv) {
   return opts;
 }
 
-async function renderOne({ htmlPath, outMp4, fps, crf, voPath, exactFrames, losslessPng, gpu }) {
+async function renderOne({ htmlPath, outMp4, fps, crf, voPath, exactFrames, startFrame = 0, endFrame = null, losslessPng, gpu }) {
   const absHtml = path.resolve(htmlPath);
   const absOut = path.resolve(outMp4);
   const tag = path.basename(absHtml, '.html');
@@ -47,9 +49,12 @@ async function renderOne({ htmlPath, outMp4, fps, crf, voPath, exactFrames, loss
     await cdp.setViewport(info.W, info.H);
 
     const totalFrames = exactFrames ? Math.round(exactFrames) : Math.round(info.DUR * fps);
-    const exactDur = (totalFrames / fps).toFixed(6);
+    const fStart = Math.max(0, Math.min(totalFrames, Math.floor(Number(startFrame) || 0)));
+    const fEnd = endFrame != null ? Math.max(fStart, Math.min(totalFrames, Math.floor(Number(endFrame)))) : totalFrames;
+    const renderCount = fEnd - fStart;
+    const exactDur = (renderCount / fps).toFixed(6);
     const inCodec = losslessPng ? 'png' : 'mjpeg';
-    console.log(`Rendering ${path.basename(absHtml)} -> ${absOut} (${info.W}x${info.H}, ${totalFrames} frames @ ${fps}fps = ${exactDur}s, ${inCodec})`);
+    console.log(`Rendering ${path.basename(absHtml)} -> ${absOut} (${info.W}x${info.H}, frames ${fStart}..${fEnd} (${renderCount}) @ ${fps}fps = ${exactDur}s, ${inCodec})`);
 
     const ffArgs = [
       '-y',
@@ -79,7 +84,7 @@ async function renderOne({ htmlPath, outMp4, fps, crf, voPath, exactFrames, loss
       '-color_primaries', 'bt709',
       '-color_trc', 'bt709',
       '-r', String(fps),
-      '-frames:v', String(totalFrames)
+      '-frames:v', String(renderCount)
     );
     if (voPath) {
       ffArgs.push('-c:a', 'aac', '-b:a', '192k', '-af', 'apad', '-t', exactDur);
@@ -94,7 +99,7 @@ async function renderOne({ htmlPath, outMp4, fps, crf, voPath, exactFrames, loss
     });
 
     const t0 = Date.now();
-    for (let i = 0; i < totalFrames; i++) {
+    for (let i = fStart; i < fEnd; i++) {
       const t = i / fps;
       await cdp.evalJs(
         `(async()=>{ if (window.OPENER.seekFrame) { await window.OPENER.seekFrame(${t}); window.OPENER.seek(${t}); } else { window.OPENER.seek(${t}); } await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))); })()`,
@@ -104,9 +109,10 @@ async function renderOne({ htmlPath, outMp4, fps, crf, voPath, exactFrames, loss
       if (!ff.stdin.write(buf)) {
         await new Promise(r => ff.stdin.once('drain', r));
       }
-      if ((i + 1) % (fps * 5) === 0 || i + 1 === totalFrames) {
+      const doneCount = i - fStart + 1;
+      if (doneCount % (fps * 5) === 0 || i + 1 === fEnd) {
         const elapsed = ((Date.now() - t0) / 1000).toFixed(1);
-        console.log(`  [${tag}] ${i + 1}/${totalFrames} frames (${t.toFixed(2)}s) [${elapsed}s]`);
+        console.log(`  [${tag}] ${doneCount}/${renderCount} frames (${t.toFixed(2)}s) [${elapsed}s]`);
       }
     }
 
@@ -163,6 +169,8 @@ if (opts.chapters) {
     crf: opts.crf,
     voPath: opts.vo,
     exactFrames: opts.frames,
+    startFrame: opts.startFrame,
+    endFrame: opts.endFrame,
     losslessPng: opts.losslessPng,
     gpu: opts.gpu
   });

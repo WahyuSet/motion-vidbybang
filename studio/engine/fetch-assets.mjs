@@ -124,20 +124,40 @@ async function downloadBatch(specPath, assetsDir) {
 
   const summary = { downloaded: [], failed: [] };
 
-  for (const item of items) {
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+  for (let idx = 0; idx < items.length; idx++) {
+    const item = items[idx];
     const safeName = path.basename(String(item.file || '')).replace(/[^a-zA-Z0-9._-]/g, '-');
     if (!safeName || !item.url) {
       summary.failed.push({ file: item.file, error: 'file atau url kosong' });
       continue;
     }
     const target = path.join(absDir, safeName);
+    if (existsSync(target) && byFile.has(safeName)) {
+      const existingDims = probeMediaSize(target);
+      if (existingDims && Math.max(existingDims.width, existingDims.height) >= MIN_LONG_SIDE) {
+        summary.downloaded.push(byFile.get(safeName));
+        continue;
+      }
+    }
     try {
-      const res = await fetch(item.url, {
-        headers: { 'User-Agent': USER_AGENT },
-        redirect: 'follow',
-        signal: AbortSignal.timeout(45000),
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (idx > 0) await sleep(1800);
+      let res = null;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        res = await fetch(item.url, {
+          headers: { 'User-Agent': USER_AGENT },
+          redirect: 'follow',
+          signal: AbortSignal.timeout(45000),
+        });
+        if (res.status === 429 || res.status === 503) {
+          const retryAfter = Number(res.headers.get('retry-after')) || (attempt + 1) * 4;
+          await sleep(Math.min(retryAfter, 12) * 1000);
+          continue;
+        }
+        break;
+      }
+      if (!res || !res.ok) throw new Error(`HTTP ${res?.status || 'ERR'}`);
       const ctype = String(res.headers.get('content-type') || '').toLowerCase();
       if (!ctype.startsWith('image/') && !ctype.startsWith('video/') && !ctype.includes('octet-stream')) {
         throw new Error(`Content-Type tidak valid: ${ctype}`);
