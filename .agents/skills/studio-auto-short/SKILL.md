@@ -87,18 +87,22 @@ Pastikan `width=1080`, `height=1920`, `pix_fmt=yuv420p`, `color_space=bt709`, ad
 
 ### Langkah 7 · Metadata, Auto-Schedule Buffer (19:00 WIB), Log, & Monitoring Telegram
 1. Tulis `projects/<slug>/dist/metadata.md` (judul Short <= 65 karakter, caption 3-4 kalimat + pertanyaan diskusi + kredit lisensi dari `assets-manifest.json` + hashtag `#Shorts #Sejarah #Jejakala`, tanpa em dash), salin `short/subtitles.srt` ke `dist/subtitles-short.srt`, dan tulis teks siap kirim ke `projects/<slug>/dist/buffer-caption.txt` (judul + caption singkat + `#Shorts` + 5 hashtag).
-2. Upload & jadwalkan otomatis tayang pukul **19:00 WIB** ke **Buffer**:
+2. Buat `projects/<slug>/thumb.json` (pakai foto hero terbaik & judul 3-5 kata besar sesuai `.agents/skills/studio-paket-metadata/SKILL.md`), lalu render cover 9:16 untuk lampiran Telegram:
+   ```bash
+   node studio/engine/render-thumb.mjs projects/<slug>/thumb.json
+   ```
+3. Upload & jadwalkan otomatis tayang pukul **19:00 WIB** ke **Buffer**:
    ```powershell
    node studio/engine/upload-buffer.mjs --video projects/<slug>/dist/<slug>-9x16.mp4 --title "<Judul Short>" --caption-file projects/<slug>/dist/buffer-caption.txt --thumb-ms 1200
    ```
-3. Tambahkan entri baru ke `projects/topics-log.json` (`{ date, slug, title, format: "9x16", ttsProvider, durationSec, status: "SUCCESS_SCHEDULED", scheduledAt, bufferPosts }`) dan hapus baris dari `topics-inbox.txt` bila topik berasal dari inbox.
+4. Tambahkan entri baru ke `projects/topics-log.json` (`{ date, slug, title, format: "9x16", ttsProvider, durationSec, status: "SUCCESS_SCHEDULED", scheduledAt, bufferPosts }`) dan hapus baris dari `topics-inbox.txt` bila topik berasal dari inbox.
    - **Khusus lingkungan Cloud (Antigravity Remote Agents):** Sinkronkan log topik ringan ke remote git agar run esok hari tidak mengulang topik yang sama (jangan pernah commit `.env` atau file `.mp4`/`.wav`):
      ```bash
      git add projects/topics-log.json projects/topics-inbox.txt && git commit -m "chore(short): log <slug>" && git push || true
      ```
-4. Kirim notifikasi sukses beserta lembar kontak Visual Gate ke Telegram:
+5. Kirim notifikasi sukses beserta `contact-sheet.png` dan lampiran cover `dist/cover-short-9x16.png` ke Telegram:
    ```powershell
-   node studio/engine/notify-telegram.mjs --status SUCCESS_SCHEDULED --slug "<slug>" --title "<Judul>" --duration "<dur>s" --provider "<ttsProvider>" --post-id "<id1,id2>" --scheduled-at "<scheduledLabel>" --photo "projects/<slug>/qa/short/contact-sheet.png" --note "Otomatis dijadwalkan tayang 19:00 WIB via Buffer. Jika sudah oke, tidak perlu tindakan apa pun."
+   node studio/engine/notify-telegram.mjs --status SUCCESS_SCHEDULED --slug "<slug>" --title "<Judul>" --duration "<dur>s" --provider "<ttsProvider>" --post-id "<id1,id2>" --scheduled-at "<scheduledLabel>" --photo "projects/<slug>/qa/short/contact-sheet.png" --cover "projects/<slug>/dist/cover-short-9x16.png" --note "Otomatis dijadwalkan tayang 19:00 WIB via Buffer. Jika sempat, cover 9:16 terlampir bisa dipasang manual."
    ```
 
 ### Penanganan Kegagalan Fatal

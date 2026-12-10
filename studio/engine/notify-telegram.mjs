@@ -27,6 +27,7 @@ function parseArgs(argv) {
     else if (a === '--draft-id' || a === '--post-id') opts.draftId = argv[++i];
     else if (a === '--scheduled-at') opts.scheduledAt = argv[++i];
     else if (a === '--photo') opts.photo = argv[++i];
+    else if (a === '--cover') opts.cover = argv[++i];
     else if (a === '--note') opts.note = argv[++i];
     else if (a === '--dry-run') opts.dryRun = true;
     else if (a === '--strict') opts.strict = true;
@@ -124,6 +125,7 @@ if (opts.dryRun) {
         hasToken: Boolean(token),
         hasChatId: Boolean(chatId),
         hasPhoto: Boolean(opts.photo && existsSync(path.resolve(opts.photo))),
+        hasCover: Boolean(opts.cover && existsSync(path.resolve(opts.cover))),
         preview: message,
       },
       null,
@@ -150,7 +152,16 @@ try {
   } else {
     messageId = await sendText(token, chatId, message);
   }
-  console.log('TELEGRAM_OK', JSON.stringify({ chatId, messageId, status: opts.status }));
+  let coverMessageId = null;
+  if (opts.cover && existsSync(path.resolve(opts.cover))) {
+    coverMessageId = await sendPhoto(
+      token,
+      chatId,
+      opts.cover,
+      `🖼️ <b>Cover 9:16</b> · <code>${escHtml(opts.slug || 'short')}</code>\nSimpan gambar ini jika ingin set thumbnail custom secara manual.`
+    );
+  }
+  console.log('TELEGRAM_OK', JSON.stringify({ chatId, messageId, coverMessageId, status: opts.status }));
 } catch (err) {
   console.warn('TELEGRAM_WARN:', err instanceof Error ? err.message : String(err));
   if (opts.strict) process.exit(1);
