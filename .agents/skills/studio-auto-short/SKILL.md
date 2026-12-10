@@ -1,6 +1,6 @@
 ---
 name: studio-auto-short
-description: Orkestrator automation harian (unattended) khusus Short 9:16 (35-60 dtk) untuk channel Jejakala. Hanya aktif saat prompt diawali "MODE: AUTONOMOUS SHORT". Tidak mengubah alur manual interaktif.
+description: Orkestrator automation harian (unattended) khusus Short 9:16 (80-110 dtk) untuk channel Jejakala. Hanya aktif saat prompt diawali "MODE: AUTONOMOUS SHORT". Tidak mengubah alur manual interaktif.
 ---
 
 # Skill Autonomous: Daily Short 9:16 (Jejakala)
@@ -8,7 +8,7 @@ description: Orkestrator automation harian (unattended) khusus Short 9:16 (35-60
 Skill ini **hanya** berjalan ketika prompt secara eksplisit memuat header `MODE: AUTONOMOUS SHORT` (dipicu oleh Antigravity Scheduled Automation harian pukul 15:00 WIB untuk target tayang 19:00 WIB). Pada sesi manual tanpa header ini, **tetap ikuti alur interaktif 6 tahap + 3 Checkpoint wajib di `AGENTS.md`**.
 
 ## Guardrail Mutlak
-1. **Format Terkunci:** Khusus **Short 9:16 (`1080x1920`, 35-60 detik, 75-130 kata)**. Jangan membuat Long Form 16:9 pada run ini.
+1. **Format Terkunci:** Khusus **Short 9:16 (`1080x1920`, target 80-110 detik, 175-240 kata)**. Jangan membuat Long Form 16:9 pada run ini.
 2. **NO RASIS / NO SARA:** Dilarang keras memilih topik atau menulis kalimat yang menyinggung ras, agama, suku, antargolongan, ujaran kebencian, klaim sejarah tak terverifikasi, atau provokasi sektarian. Seluruh narasi wajib berbasis fakta arsip/sejarah yang netral dan edukatif.
 3. **Anti-Duplikat:** Selalu periksa `projects/topics-log.json` dan daftar folder `projects/*` sebelum menetapkan slug/topik.
 4. **Hukum Visual Bang Motion Tetap Berlaku:** Palet 3 *Midnight Archival* (`#0D1117 -> #151D28`, `#F0ECE2`, `#E2A83B`, `#D94632`), watermark `JEJAKALA`, tanpa em dash (`—`), tanpa `<section>` slide, tanpa `Date.now()` / `Math.random()`, safe zone bawah `400px`, subtitle Karaoke Pop di `bottom: 430px`.
@@ -21,14 +21,14 @@ Skill ini **hanya** berjalan ketika prompt secara eksplisit memuat header `MODE:
 ### Langkah 0 · Kurasi Topik Harian
 1. Baca `projects/topics-inbox.txt` dan `projects/topics-log.json`.
 2. Jika `topics-inbox.txt` memiliki baris non-komentar (`#`) pertama, ambil baris itu sebagai topik utama (dan hapus baris tersebut dari `topics-inbox.txt` hanya setelah tahap akhir selesai).
-3. Jika `topics-inbox.txt` kosong, gunakan `search_web` untuk mencari **1 topik sejarah unik & jarang diketahui** (bebas rotasi: Sejarah Nusantara, Asia, Eropa, Afrika termasuk peradaban seperti Zimbabwe, Amerika, Prasejarah, Perang, Sains/Arsip).
-4. Verifikasi fakta inti (tahun, lokasi, tokoh, angka) lewat minimal 2 sumber kredibel via `search_web`, pastikan lulus filter **NO RASIS / NO SARA**, dan pastikan slug (`kebab-case`) belum pernah ada di `projects/topics-log.json` maupun folder `projects/`.
+3. Jika `topics-inbox.txt` kosong, gunakan `search_web` untuk mencari **1 topik sejarah unik & jarang diketahui** dengan **rotasi wilayah & tema** (hindari mengulang wilayah/era yang sama dengan 2 episode terakhir di `topics-log.json`): Sejarah Nusantara terlupakan, peradaban dunia non-mainstream (Afrika, Amerika Pra-Kolumbus, Jalur Sutra, Timur Tengah klasik, Oseania), prasejarah/arkeologi/teknologi kuno, taktik perang & insiden diplomasi unik, atau debunking mitos populer berbasis arsip.
+4. Verifikasi fakta inti (tahun, lokasi, tokoh, angka) lewat minimal 2 sumber kredibel via `search_web`, pastikan punya minimal 3 foto arsip berlisensi (Visual-First), pastikan lulus filter **NO RASIS / NO SARA**, dan pastikan slug (`kebab-case`) belum pernah ada di `projects/topics-log.json` maupun folder `projects/`.
 
-### Langkah 1 · Naskah Short Lisan (`studio-narasi`)
-Terapkan gaya bahasa lisan anti-AI slop dari `.agents/skills/studio-narasi/SKILL.md` (5 ketukan cerita, 8-15 kata/kalimat, tanpa em dash):
+### Langkah 1 · Naskah Short Lisan Mengalir (`studio-narasi`)
+Terapkan seluruh aturan bahasa lisan mengalir anti-AI & anti-kalke di `.agents/skills/studio-narasi/SKILL.md` (5 ketukan cerita, variasi ritme pendek + mengalir 15-22 kata, pelaku aktif jelas, ramah lidah TTS tanpa istilah asing berbelit, nol em dash, dan jalankan loop **Draft -> Audit -> Final**):
 - Buat folder `projects/<slug>/` (`assets/`, `short/`, `qa/short/`, `dist/`).
-- Tulis `projects/<slug>/vo-script.md` (berisi `## Daftar Ejaan Resmi` untuk Whisper `--script` + naskah Short 75-130 kata).
-- Tulis `projects/<slug>/vo-short-clean.txt` (murni teks lisan bersih tanpa heading, nomor, atau markdown).
+- Tulis `projects/<slug>/vo-script.md` (berisi `## Daftar Ejaan Resmi` untuk Whisper `--script` + naskah Short **175-240 kata**).
+- Tulis `projects/<slug>/vo-short-clean.txt` (murni teks lisan bersih hasil revisi Final tanpa heading, nomor, atau markdown).
 
 ### Langkah 2 · TTS Otomatis & Auto-Sync Whisper
 ```bash
@@ -36,10 +36,11 @@ node studio/engine/tts.mjs projects/<slug>/vo-short-clean.txt projects/<slug>/as
 # Pakai python3 di Linux cloud (Remote Agents) atau python di Windows
 python3 studio/engine/align-vo.py projects/<slug>/assets/vo-short.wav --out-dir projects/<slug>/short --script projects/<slug>/vo-script.md --fps 30
 ```
-- Catat `provider` dan `durationSec` dari output `TTS_OK`. Jika `durationSec < 28` atau `> 65`, perbaiki panjang `vo-short-clean.txt` sekali lalu ulangi Langkah 2.
+- Catat `provider` dan `durationSec` dari output `TTS_OK`. Jika `durationSec < 75` atau `> 115`, perbaiki panjang `vo-short-clean.txt` sekali lalu ulangi Langkah 2.
+- Periksa `short/subtitles.srt` dan perbaiki ejaan nama asing/istilah yang salah dengar Whisper di `subtitles.srt`, `vo-align.json`, dan `vo-align.js`.
 
 ### Langkah 3 · Beat Sheet & Audio Plan (`studio-see-what-you-say`)
-- Susun `projects/<slug>/short/beats.json` (minimal **3 layout berbeda** dari katalog 19 layout + dilarang layout sama berurutan; pastikan **frame `0.0-1.5s`** memiliki headline singkat + foto hero kuat karena menjadi frame cover otomatis di Buffer).
+- Susun `projects/<slug>/short/beats.json` berisi **7-10 adegan** (minimal **5 layout berbeda** dari katalog 19 layout, dilarang layout sama berurutan, selipkan 1-2 adegan kertas arsip `.ly-surface-paper` agar mata penonton segar di durasi ~95 detik, jaga *Tempo Sub-Beat Anti-Diam* maks 4-6 detik tanpa elemen/gerak baru, dan pastikan **frame `0.0-1.5s`** memiliki headline singkat + foto hero kuat sebagai cover).
 - Susun `projects/<slug>/short/audio.json` memakai BGM & SFX yang benar-benar ada di `studio/sound-pack/` (BGM volume `0.10-0.14`, SFX `0.18-0.28`, `chapters: ["../dist/<slug>-9x16-video.mp4"]`, `vo: "../assets/vo-short.wav"`).
 
 ### Langkah 4 · Aset Berlisensi & Self-Audit Gate 1 (Asset Triage)
@@ -47,7 +48,7 @@ python3 studio/engine/align-vo.py projects/<slug>/assets/vo-short.wav --out-dir 
    ```powershell
    node studio/engine/fetch-assets.mjs search "<kata kunci arsip bahasa Inggris/lokal>" --limit 8
    ```
-2. Pilih 3-5 foto terbaik (hindari watermark, plakat teks, foto terlalu gelap/kecil), simpan spesifikasi ke `projects/<slug>/assets/fetch-spec.json`, lalu unduh:
+2. Pilih 5-7 foto terbaik (hindari watermark, plakat teks, foto terlalu gelap/kecil), simpan spesifikasi ke `projects/<slug>/assets/fetch-spec.json`, lalu unduh:
    ```powershell
    node studio/engine/fetch-assets.mjs download projects/<slug>/assets/fetch-spec.json projects/<slug>/assets
    ```
