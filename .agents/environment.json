@@ -1,0 +1,3 @@
+{
+  "install": "DEBIAN_FRONTEND=noninteractive bash studio/engine/setup-remote.sh"
+}
