@@ -12,16 +12,17 @@ Buat `projects/<slug>/thumb.json` memakai foto hero/peta terbaik dari `assets/` 
 
 | `layout` | Kapan Paling Efektif | Field Utama |
 |---|---|---|
-| `split-focus` *(default)* | Artefak tunggal, bangunan/lokasi ikonik, atau objek spesifik | `heroImage`, `bgLeftImage`, `tag`, `titleLines`, `highlightLine`, `stamp`, `bracket16`/`bracket9` |
+| `full-hero` | **Full foto objek bersih 100% tanpa bracket/lingkaran** + scrim + judul raksasa *(sangat cocok untuk cover Short 9:16 maupun 16:9)* | `heroImage`, `heroPosition`, `tag`, `titleLines`, `highlightLine`, `stamp` *(opsional)* |
+| `split-focus` *(default)* | Artefak tunggal, bangunan/lokasi ikonik, atau objek spesifik *(set `showBracket: false` bila tidak butuh kotak bidik)* | `heroImage`, `bgLeftImage`, `tag`, `titleLines`, `highlightLine`, `stamp`, `bracket16`/`bracket9`, `showBracket` |
 | `versus-clash` | Debunking mitos vs fakta, dua kubu/tokoh bertikai, sebelum vs sesudah | `leftImage`, `rightImage`, `leftTag`, `rightTag`, `vsText`, `titleLines`, `highlightLine` |
-| `portrait-stat` | Biografi tokoh sejarah, skala korban/pasukan, atau angka besar mencolok | `heroImage`, `portraitName`, `statBig`, `tag`, `titleLines`, `highlightLine` |
-| `doc-evidence` | Bongkar surat rahasia, pasal perjanjian, kasus hukum, atau dokumen arsip | `docHeader`, `redactedLabel`, `titleLines`, `highlightLine`, `stamp`, `heroImage` *(opsional)* |
+| `portrait-stat` | Biografi tokoh sejarah, skala korban/pasukan, atau angka besar mencolok *(di 9:16 otomatis full-bleed potret penuh; set `fullBleed: false` untuk bingkai kotak)* | `heroImage`, `portraitName`, `statBig`, `tag`, `titleLines`, `highlightLine`, `fullBleed` |
+| `doc-evidence` | Bongkar surat rahasia, pasal perjanjian, kasus hukum, atau dokumen arsip *(di 9:16 otomatis foto latar penuh atmosferik bila `heroImage` diisi; set `fullBleed: false` untuk foto mini)* | `docHeader`, `redactedLabel`, `titleLines`, `highlightLine`, `stamp`, `heroImage`, `fullBleed` |
 | `map-mystery` | Ekspedisi laut, perebutan wilayah/pulau, perbatasan, atau rute konflik | `heroImage` *(default peta Nusantara)*, `targetPoint16`/`targetPoint9`, `routeFrom16`/`routeFrom9`, `tag`, `titleLines`, `highlightLine` |
 | `spotlight-red` | Foto penuh dengan 1 detail kecil yang janggal atau mengejutkan | `heroImage`, `spotPoint16`/`spotPoint9` `{ x, y, r }`, `titleLines`, `highlightLine` |
-| `custom` | **Komposisi khusus topik** bila 6 preset di atas tidak cocok | `customHtml16`/`customHtml9` + `customCss` *(pakai token `{{asset:heroImage}}` / `{{url:assets/...}}`)*, atau `customFile16`/`customFile9` |
+| `custom` | **Komposisi khusus topik** bila 7 preset di atas tidak cocok | `customHtml16`/`customHtml9` + `customCss` *(pakai token `{{asset:heroImage}}` / `{{url:assets/...}}`)*, atau `customFile16`/`customFile9` |
 
 ### Kebebasan Kreasi (`layout: "custom"`) Bila Template Tidak Cocok
-6 preset di atas adalah **titik awal cepat, bukan aturan kaku**. Jika topik episode menuntut komposisi unik yang lebih menjual klik (misalnya halaman koran abad ke-19, pohon silsilah kerajaan, 3 artefak berjajar, skema kapal/benteng, atau kolase investigasi khusus), AI agent **bebas merancang layout thumbnail sendiri** lewat `"layout": "custom"` (`customHtml16`/`customHtml9` atau file terpisah `customFile16`/`customFile9`).
+7 preset di atas adalah **titik awal cepat, bukan aturan kaku**. Jika topik episode menuntut komposisi unik yang lebih menjual klik (misalnya halaman koran abad ke-19, pohon silsilah kerajaan, 3 artefak berjajar, skema kapal/benteng, atau kolase investigasi khusus), AI agent **bebas merancang layout thumbnail sendiri** lewat `"layout": "custom"` (`customHtml16`/`customHtml9` atau file terpisah `customFile16`/`customFile9`).
 
 ### Multi-Varian A/B Test (Opsional)
 Untuk fitur *Test & Compare* YouTube Studio, satu `thumb.json` boleh berisi array `"variants": [ ... ]` untuk mencetak 2-3 opsi layout sekaligus (mis. `dist/thumbnail-A-16x9.png` dan `dist/thumbnail-B-16x9.png`). Field umum di root (`heroImage`, `tag`, dll.) otomatis diwarisi setiap varian.

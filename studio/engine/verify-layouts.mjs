@@ -40,6 +40,21 @@ const EXPECTED_LAYOUTS = [
   'recap-web'
 ];
 
+const EXPECTED_SHORT_FULL_LAYOUTS = [
+  'dossier-split',
+  'split-vs',
+  'doc-redact',
+  'timeline-track',
+  'map-tactical',
+  'stat-compare',
+  'scale-grid',
+  'quote-profile',
+  'clip-editorial-split',
+  'clip-dual-compare',
+  'line-chart',
+  'cutout-hero'
+];
+
 const SNAP_TIMES = [2.2, 5.2, 8.2, 11.2, 14.2, 17.2, 20.2, 23.2, 26.2, 29.2, 32.2, 35.2, 38.2, 41.2, 44.2, 47.2, 50.2, 53.2, 56.2];
 
 function assert(cond, msg) {
@@ -80,8 +95,15 @@ async function checkStaticHygiene() {
     for (const id of EXPECTED_LAYOUTS) {
       assert(html.includes(`ly-${id}`), `${cat} kehilangan layout ly-${id}`);
     }
+    if (cat === 'catalog-9x16.html') {
+      for (const id of EXPECTED_SHORT_FULL_LAYOUTS) {
+        assert(html.includes(`ly-${id} is-full`), `${cat} belum memakai mode full-bleed pada ly-${id}`);
+      }
+    }
   }
-  console.log('STATIC_HYGIENE_OK: 9 berkas bersih, 19 layout lengkap di 16x9 & 9x16');
+  const starter9 = await readFile(path.join(STYLE_DIR, 'starter-9x16.html'), 'utf8');
+  assert(starter9.includes('is-full'), 'starter-9x16.html belum memakai mode full-bleed (.is-full)');
+  console.log('STATIC_HYGIENE_OK: 9 berkas bersih, 19 layout lengkap di 16x9 & 9x16 (12 layout .is-full + 3 bleed bawaan di Short)');
 }
 
 async function auditCatalogRuntime(htmlFile, expectW, expectH) {
@@ -198,9 +220,10 @@ async function auditCatalogRuntime(htmlFile, expectW, expectH) {
       assert(report.issues.length === 0, `${path.basename(htmlFile)} @ ${t}s (${slotId}):\n  - ${report.issues.join('\n  - ')}`);
       assert(Math.abs(report.rectLeft) <= 2 && Math.abs(report.rectTop) <= 2, `${path.basename(htmlFile)} @ ${t}s (${slotId}) kamera meleset: (${report.rectLeft}, ${report.rectTop})`);
 
-      if (t === 11.2 || t === 20.2 || t === 23.2 || t === 44.2 || t === 47.2 || t === 56.2) {
+      if (t === 2.2 || t === 11.2 || t === 20.2 || t === 23.2 || t === 44.2 || t === 47.2 || t === 56.2) {
         forwardSnapshots[t] = await cdp.evalJs(`JSON.stringify({
           worldTx: getComputedStyle(document.getElementById('world')).transform,
+          s1PhotoOp: getComputedStyle(document.getElementById('s1-photo')).opacity,
           s4Red: getComputedStyle(document.querySelector('#s4-red1 i')).transform,
           s7Head: document.getElementById('s7-head').getAttribute('transform'),
           s8Bar: getComputedStyle(document.getElementById('s8-bar2')).transform,
@@ -213,12 +236,13 @@ async function auditCatalogRuntime(htmlFile, expectW, expectH) {
       }
     }
 
-    // Uji scrub deterministik acak: lompat ke 56.2 -> 0.5 -> cek kembali 11.2, 20.2, 23.2, 44.2, 47.2, 56.2
+    // Uji scrub deterministik acak: lompat ke 56.2 -> 0.5 -> cek kembali 2.2, 11.2, 20.2, 23.2, 44.2, 47.2, 56.2
     await cdp.evalJs(`window.OPENER.seek(56.2); window.OPENER.seek(0.5);`);
-    for (const t of [56.2, 47.2, 44.2, 20.2, 11.2, 23.2]) {
+    for (const t of [56.2, 47.2, 44.2, 20.2, 11.2, 23.2, 2.2]) {
       await cdp.evalJs(`(async()=>{ window.OPENER.seek(${t}); await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))); })()`, true);
       const back = await cdp.evalJs(`JSON.stringify({
         worldTx: getComputedStyle(document.getElementById('world')).transform,
+        s1PhotoOp: getComputedStyle(document.getElementById('s1-photo')).opacity,
         s4Red: getComputedStyle(document.querySelector('#s4-red1 i')).transform,
         s7Head: document.getElementById('s7-head').getAttribute('transform'),
         s8Bar: getComputedStyle(document.getElementById('s8-bar2')).transform,

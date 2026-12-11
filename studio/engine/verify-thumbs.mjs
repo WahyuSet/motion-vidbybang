@@ -69,11 +69,21 @@ const customFile9 = path.join(workDir, 'custom-9.html');
 await writeFile(customFile16, `<!doctype html><html><body style="margin:0;width:1280px;height:720px;background:linear-gradient(135deg,#0D1117,#1A2535);color:#F0ECE2;font-family:sans-serif;display:grid;place-items:center"><div style="border:6px solid #E2A83B;padding:40px 64px;text-align:center"><div style="font-size:28px;color:#E2A83B;letter-spacing:.15em">CUSTOM FILE 16:9</div><div style="font-size:96px;font-weight:900;margin-top:12px">DIAGRAM TOPIK</div></div></body></html>`, 'utf8');
 await writeFile(customFile9, `<!doctype html><html><body style="margin:0;width:1080px;height:1920px;background:linear-gradient(180deg,#0D1117,#1A2535);color:#F0ECE2;font-family:sans-serif;display:grid;place-items:center"><div style="border:6px solid #E2A83B;padding:56px 48px;text-align:center;width:820px"><div style="font-size:34px;color:#E2A83B;letter-spacing:.15em">CUSTOM FILE 9:16</div><div style="font-size:108px;font-weight:900;margin-top:18px">DIAGRAM TOPIK</div></div></body></html>`, 'utf8');
 
-// 3. Uji seluruh 6 preset + 2 mode custom via variants[] (dengan --safezone untuk QA visual)
+// 3. Uji seluruh 7 preset + 2 mode custom via variants[] (dengan --safezone untuk QA visual)
 const allCfg = {
   heroImage: mapNusantara,
   tag: 'ARSIP SEJARAH',
   variants: [
+    {
+      layout: 'full-hero',
+      heroImage: mapEropa,
+      tag: 'ARSIP 1938 · FULL HERO',
+      titleLines: ['BERLAYAR', '3 PEKAN KE'],
+      highlightLine: 'PRANCIS',
+      stamp: 'TANPA KUALIFIKASI',
+      out16: 'out/00-full-hero-16.png',
+      out9: 'out/00-full-hero-9.png'
+    },
     {
       layout: 'split-focus',
       heroImage: mapEropa,
@@ -159,7 +169,7 @@ for (const v of allCfg.variants) {
   await assertPng(path.join(workDir, v.out16), 1280, 720);
   await assertPng(path.join(workDir, v.out9), 1080, 1920);
 }
-console.log('PASS [2/4] All 6 presets + 2 custom modes (16 files verified exact 1280x720 & 1080x1920)');
+console.log('PASS [2/4] All 7 presets + 2 custom modes (18 files verified exact 1280x720 & 1080x1920)');
 
 // 4. Uji penolakan layout tidak valid
 const badPath = path.join(workDir, 'bad-layout.json');
@@ -202,7 +212,7 @@ const items9 = allCfg.variants.map((v, i) => ({
   file: path.join(workDir, v.out9)
 }));
 
-await buildSheet(items16, 2, 1400, 1650, path.join(workDir, 'sheet-16x9.png'));
-await buildSheet(items9, 4, 1500, 1500, path.join(workDir, 'sheet-9x16.png'));
+await buildSheet(items16, 3, 1650, 1400, path.join(workDir, 'sheet-16x9.png'));
+await buildSheet(items9, 3, 1320, 2100, path.join(workDir, 'sheet-9x16.png'));
 console.log('PASS [4/4] Contact sheets generated in .tmp/verify-thumbs/');
 console.log('ALL_VERIFY_THUMBS_PASSED');

@@ -2,8 +2,9 @@
    Thumbnail 16:9 & Cover Short 9:16 Generator (render-thumb.mjs)
    Palet 3: Tengah Malam & Amber (Midnight Archival)
    Mendukung:
-     - 6 Layout Preset: split-focus (default), versus-clash, portrait-stat,
-       doc-evidence, map-mystery, spotlight-red
+     - 7 Layout Preset: full-hero, split-focus (default), versus-clash,
+       portrait-stat (9:16 full-bleed default), doc-evidence (9:16 full-bleed
+       atmosferik bila ada heroImage), map-mystery, spotlight-red
      - Mode Bebas: custom (customHtml16/9 + customCss atau customFile16/9)
      - Multi-Varian A/B: array variants[] di dalam satu thumb.json
      - Flag Opsional QA: --safezone (badge durasi YT 16:9 & zona crop 9:16)
@@ -19,6 +20,7 @@ import { launchCdp } from './lib/cdp.mjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_MAP_PATH = path.resolve(__dirname, '../assets/maps/nusantara-archival.jpg');
 const VALID_LAYOUTS = new Set([
+  'full-hero',
   'split-focus',
   'versus-clash',
   'portrait-stat',
@@ -69,30 +71,64 @@ function safezoneHtml(mode) {
 }
 
 /* =========================================================================
-   6 Preset Builders (16x9: 1280x720 | 9x16: 1080x1920)
+   7 Preset Builders (16x9: 1280x720 | 9x16: 1080x1920)
    ========================================================================= */
+function buildFullHero(v, mode) {
+  const heroUrl = relUrl(v.heroImage);
+  const tag = mode === '9x16' ? (v.tag9 || v.tag || '') : (v.tag16 || v.tag || '');
+  const heroPos = v.heroPosition || (mode === '9x16' ? '50% 40%' : '62% 48%');
+  const tagHtml = tag ? `<div class="tag ${mode === '9x16' ? 'fh-tag-9' : 'fh-tag-16'}">${esc(tag)}</div>` : '';
+  const stampHtml = v.stamp ? `<div class="stamp fx-stamp ${mode === '9x16' ? 'fh-stamp-9' : 'fh-stamp-16'}">${esc(v.stamp)}</div>` : '';
+  const titleHtml = titleBlock(v, 'hl');
+
+  if (mode === '9x16') {
+    return `
+      <img class="fh-img" src="${heroUrl}" alt="" style="object-position:${esc(heroPos)}">
+      <div class="fh-grad-9"></div>
+      ${tagHtml}
+      <div class="title fh-title-9">${titleHtml}</div>
+      ${stampHtml}`;
+  }
+
+  return `
+    <img class="fh-img" src="${heroUrl}" alt="" style="object-position:${esc(heroPos)}">
+    <div class="fh-grad-16"></div>
+    ${tagHtml}
+    <div class="title fh-title-16">${titleHtml}</div>
+    ${stampHtml}`;
+}
+
 function buildSplitFocus(v, mode) {
   const heroUrl = relUrl(v.heroImage);
   const bgLeftUrl = v.bgLeftImage ? relUrl(v.bgLeftImage) : heroUrl;
   const tag = mode === '9x16' ? (v.tag9 || v.tag || 'SEJARAH') : (v.tag16 || v.tag || 'SEJARAH');
   const heroPos = v.heroPosition || '48% 36%';
+  const showBracket = v.showBracket !== false;
   const stampHtml = v.stamp ? `<div class="stamp fx-stamp">${esc(v.stamp)}</div>` : '';
   const titleHtml = titleBlock(v, 'hl');
 
   if (mode === '9x16') {
     const b9 = v.bracket9 || { left: 290, top: 495, width: 455, height: 485 };
+    const bracketSvg9 = showBracket ? `
+      <svg class="sf-bracket" style="left:${b9.left}px;top:${b9.top}px;width:${b9.width}px;height:${b9.height}px" viewBox="0 0 360 390" fill="none">
+        <path d="M12 85 L12 12 L85 12 M275 12 L348 12 L348 85 M348 305 L348 378 L275 378 M85 378 L12 378 L12 305" stroke="#E2A83B" stroke-width="10" stroke-linecap="round"/>
+      </svg>` : '';
     return `
       <img class="sf-bg-top" src="${heroUrl}" alt="" style="object-position:${esc(heroPos)}">
       <div class="sf-grad-9"></div>
       <div class="tag sf-tag-9">${esc(tag)}</div>
-      <svg class="sf-bracket" style="left:${b9.left}px;top:${b9.top}px;width:${b9.width}px;height:${b9.height}px" viewBox="0 0 360 390" fill="none">
-        <path d="M12 85 L12 12 L85 12 M275 12 L348 12 L348 85 M348 305 L348 378 L275 378 M85 378 L12 378 L12 305" stroke="#E2A83B" stroke-width="10" stroke-linecap="round"/>
-      </svg>
+      ${bracketSvg9}
       <div class="title sf-title-9">${titleHtml}</div>
       ${stampHtml ? stampHtml.replace('class="stamp', 'class="stamp sf-stamp-9') : ''}`;
   }
 
   const b16 = v.bracket16 || { left: 762, top: 162, width: 270, height: 290 };
+  const bracketSvg16 = showBracket ? `
+    <svg class="sf-bracket" style="left:${b16.left}px;top:${b16.top}px;width:${b16.width}px;height:${b16.height}px;overflow:visible" viewBox="0 0 270 290" fill="none">
+      <path d="M10 68 L10 10 L68 10 M202 10 L260 10 L260 68 M260 222 L260 280 L202 280 M68 280 L10 280 L10 222" stroke="#E2A83B" stroke-width="8" stroke-linecap="round"/>
+      <path d="M-190 270 Q-85 245 -20 175" stroke="#E2A83B" stroke-width="7" stroke-dasharray="14 10" stroke-linecap="round"/>
+      <path d="M-46 176 L-16 170 L-22 199" stroke="#E2A83B" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>` : '';
   return `
     <img class="sf-bg-left" src="${bgLeftUrl}" alt="">
     <img class="sf-bg-right" src="${heroUrl}" alt="" style="object-position:${esc(heroPos)}">
@@ -100,11 +136,7 @@ function buildSplitFocus(v, mode) {
     <div class="tag sf-tag-16">${esc(tag)}</div>
     <div class="title sf-title-16">${titleHtml}</div>
     ${stampHtml ? stampHtml.replace('class="stamp', 'class="stamp sf-stamp-16') : ''}
-    <svg class="sf-bracket" style="left:${b16.left}px;top:${b16.top}px;width:${b16.width}px;height:${b16.height}px;overflow:visible" viewBox="0 0 270 290" fill="none">
-      <path d="M10 68 L10 10 L68 10 M202 10 L260 10 L260 68 M260 222 L260 280 L202 280 M68 280 L10 280 L10 222" stroke="#E2A83B" stroke-width="8" stroke-linecap="round"/>
-      <path d="M-190 270 Q-85 245 -20 175" stroke="#E2A83B" stroke-width="7" stroke-dasharray="14 10" stroke-linecap="round"/>
-      <path d="M-46 176 L-16 170 L-22 199" stroke="#E2A83B" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>`;
+    ${bracketSvg16}`;
 }
 
 function buildVersusClash(v, mode) {
@@ -164,6 +196,16 @@ function buildPortraitStat(v, mode) {
   const titleHtml = titleBlock(v, 'hl-red');
 
   if (mode === '9x16') {
+    if (v.fullBleed !== false) {
+      return `
+        <img class="psf-img" src="${heroUrl}" alt="" style="object-position:${esc(heroPos)}">
+        <div class="psf-grad-9"></div>
+        ${pName ? `<div class="psf-name-9">${esc(pName)}</div>` : ''}
+        <div class="psf-copy-9">
+          <div class="psf-stat-9">${esc(statBig)}</div>
+          <div class="title psf-title-9">${titleHtml}</div>
+        </div>`;
+    }
     return `
       <div class="ps-bg"></div>
       <div class="ps-frame-9">
@@ -200,6 +242,24 @@ function buildDocEvidence(v, mode) {
   const titleHtml = titleBlock(v, 'hl');
 
   if (mode === '9x16') {
+    if (heroUrl && v.fullBleed !== false) {
+      return `
+        <img class="def-img" src="${heroUrl}" alt="" style="object-position:${esc(heroPos)}">
+        <div class="def-grad-9"></div>
+        <div class="def-card-9">
+          <div class="de-head">${esc(docHeader)}</div>
+          <div class="de-mid">
+            <div class="de-redact-row">
+              <span class="de-redact-bar"></span>
+              <span class="de-redact-lbl">${esc(redactedLabel)}</span>
+            </div>
+            <div class="title de-title-9">${titleHtml}</div>
+          </div>
+          <div class="de-foot-9">
+            <div class="stamp fx-stamp de-stamp-flow">${esc(stamp)}</div>
+          </div>
+        </div>`;
+    }
     return `
       <div class="de-bg"></div>
       <div class="de-card-9">
@@ -340,6 +400,8 @@ function buildHtml(v, mode) {
       throw new Error(`Layout "custom" (${mode}) wajib mengisi customHtml${mode === '9x16' ? '9' : '16'} atau customFile${mode === '9x16' ? '9' : '16'}.`);
     }
     inner = resolveTokens(rawHtml, v);
+  } else if (layout === 'full-hero') {
+    inner = buildFullHero(v, mode);
   } else if (layout === 'split-focus') {
     inner = buildSplitFocus(v, mode);
   } else if (layout === 'versus-clash') {
@@ -377,6 +439,17 @@ function buildHtml(v, mode) {
     .hl{display:inline-block;background:#E2A83B;color:#0D1117;padding:4px 20px 8px;margin-top:8px;text-shadow:none;box-shadow:0 12px 32px rgba(0,0,0,.6)}
     .hl-red{display:inline-block;background:#D94632;color:#F0ECE2;padding:4px 20px 8px;margin-top:8px;text-shadow:none;box-shadow:0 12px 32px rgba(0,0,0,.6)}
     .stamp{position:absolute;z-index:20;border:6px solid #D94632;color:#D94632;background:rgba(13,17,23,.90);font-weight:900;letter-spacing:.06em;text-transform:uppercase;transform:rotate(-3deg);box-shadow:0 10px 28px rgba(0,0,0,.65);white-space:nowrap;line-height:1}
+
+    /* 00. FULL HERO (FULL-BLEED BERSIH TANPA BRACKET) */
+    .fh-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:contrast(1.12) saturate(1.04) brightness(.88)}
+    .fh-grad-16{position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,11,16,.94) 0%,rgba(8,11,16,.66) 44%,rgba(8,11,16,.14) 76%,rgba(8,11,16,.38) 100%),linear-gradient(180deg,rgba(8,11,16,.32) 0%,transparent 35%,rgba(8,11,16,.70) 100%)}
+    .fh-tag-16{left:56px;top:52px;font-size:26px;padding:8px 18px}
+    .fh-title-16{left:56px;top:138px;font-size:140px;line-height:.88}
+    .fh-stamp-16{left:58px;bottom:48px;font-size:44px;padding:10px 22px}
+    .fh-grad-9{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,11,16,.84) 0%,rgba(8,11,16,.14) 26%,rgba(8,11,16,.12) 48%,rgba(8,11,16,.86) 70%,rgba(8,11,16,.96) 100%)}
+    .fh-tag-9{left:50%;top:412px;transform:translateX(-50%);font-size:34px;padding:12px 28px}
+    .fh-title-9{left:60px;right:60px;top:990px;text-align:center;font-size:144px;line-height:.88}
+    .fh-stamp-9{left:50%;top:1430px;transform:translateX(-50%) rotate(-3deg);border-width:7px;font-size:50px;padding:12px 28px}
 
     /* 01. SPLIT FOCUS */
     .sf-bg-left{position:absolute;left:0;top:0;width:54%;height:100%;object-fit:cover;object-position:50% 35%;filter:brightness(.34) contrast(1.16) saturate(.55)}
@@ -427,6 +500,12 @@ function buildHtml(v, mode) {
     .ps-copy-9{position:absolute;left:60px;right:60px;top:978px;text-align:center;z-index:20}
     .ps-stat-9{font-size:186px;font-weight:900;line-height:.86;color:#E2A83B;letter-spacing:-.02em;text-shadow:0 14px 36px rgba(0,0,0,.9)}
     .ps-title-9{position:relative;font-size:112px;line-height:.92;margin-top:16px}
+    .psf-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.22) sepia(.22) brightness(.86)}
+    .psf-grad-9{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,11,16,.58) 0%,rgba(8,11,16,.10) 24%,rgba(8,11,16,.18) 46%,rgba(8,11,16,.88) 64%,rgba(8,11,16,.97) 100%)}
+    .psf-name-9{position:absolute;left:64px;top:920px;z-index:20;padding:10px 22px;background:rgba(13,17,23,.90);border-left:8px solid #E2A83B;font-family:"IBM Plex Mono",monospace;font-size:32px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+    .psf-copy-9{position:absolute;left:64px;right:64px;top:1000px;z-index:20;text-align:left}
+    .psf-stat-9{font-size:196px;font-weight:900;line-height:.84;color:#E2A83B;letter-spacing:-.025em;text-shadow:0 12px 36px rgba(0,0,0,.92)}
+    .psf-title-9{position:relative;font-size:112px;line-height:.90;margin-top:16px}
 
     /* 04. DOC EVIDENCE */
     .de-bg{position:absolute;inset:0;background:radial-gradient(60% 60% at 30% 30%,rgba(226,168,59,.09),transparent 70%),linear-gradient(145deg,#0B0F15 0%,#151D28 60%,#080B10 100%)}
@@ -448,6 +527,9 @@ function buildHtml(v, mode) {
     .de-foot-9{display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
     .de-mini-photo-9{width:280px;height:240px;padding:14px;background:#111722;border:4px solid rgba(240,236,226,.34);display:flex;flex-direction:column;gap:8px;transform:rotate(3deg);flex-shrink:0}
     .de-mini-photo-9 img{flex:1;min-height:0}
+    .def-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:contrast(1.12) saturate(.65) brightness(.44)}
+    .def-grad-9{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,11,16,.82) 0%,rgba(8,11,16,.52) 48%,rgba(8,11,16,.92) 100%)}
+    .def-card-9{position:absolute;left:64px;right:64px;top:430px;height:1050px;padding:44px 48px;background:rgba(18,24,34,.88);border:4px solid rgba(240,236,226,.24);border-top:14px solid #E2A83B;transform:rotate(-1deg);display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 28px 70px rgba(0,0,0,.78);z-index:12}
 
     /* 05. MAP MYSTERY */
     .mm-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:contrast(1.12) brightness(.86)}

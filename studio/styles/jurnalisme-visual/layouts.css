@@ -1325,3 +1325,323 @@
 #stage.ratio-9x16 .rn-3{left:0;top:248px;width:456px;height:172px}
 #stage.ratio-9x16 .rn-4{left:496px;top:248px;width:456px;height:172px}
 #stage.ratio-9x16 .rw-anchor{left:116px;top:636px;width:720px;height:196px}
+
+/* =========================================================================
+   FULL-BLEED SHORT 9:16 (.is-full) + CHAPTER POSTER PURE
+   - Media/peta/video memenuhi 1080x1920 via .bleed-wrap (z-index:1)
+   - Konten teks, kartu, & data melayang aman di dalam .ly-pad (z-index:4)
+   - Kompatibel mundur 100% dengan 16:9 Long Form & episode Short lama
+   ========================================================================= */
+.bleed-scrim.is-window{
+  background:linear-gradient(180deg,
+    rgba(8,11,16,.88) 0%,
+    rgba(8,11,16,.22) 24%,
+    rgba(8,11,16,.14) 48%,
+    rgba(8,11,16,.78) 65%,
+    rgba(8,11,16,.95) 100%);
+}
+.bleed-scrim.is-portrait{
+  background:linear-gradient(180deg,
+    rgba(8,11,16,.38) 0%,
+    rgba(8,11,16,.10) 18%,
+    rgba(8,11,16,.20) 42%,
+    rgba(8,11,16,.84) 58%,
+    rgba(8,11,16,.96) 100%);
+}
+.bleed-scrim.is-map{
+  background:linear-gradient(180deg,
+    rgba(8,11,16,.84) 0%,
+    rgba(8,11,16,.26) 20%,
+    rgba(8,11,16,.22) 56%,
+    rgba(8,11,16,.86) 76%,
+    rgba(8,11,16,.95) 100%);
+}
+.bleed-scrim.is-atmos{
+  background:linear-gradient(180deg,
+    rgba(8,11,16,.82) 0%,
+    rgba(8,11,16,.76) 48%,
+    rgba(8,11,16,.94) 100%);
+}
+.bleed-scrim.is-cutout{
+  background:linear-gradient(180deg,
+    rgba(8,11,16,.74) 0%,
+    rgba(8,11,16,.44) 40%,
+    rgba(8,11,16,.88) 80%,
+    rgba(8,11,16,.96) 100%);
+}
+
+/* Belahan Full-Bleed 50/50 tepat di titik tengah .ly-pad (y=698px) */
+.bleed-half{
+  position:absolute;
+  left:0;
+  right:0;
+  overflow:hidden;
+}
+.bleed-half.is-top{
+  top:0;
+  height:698px;
+  border-bottom:3px solid rgba(240,236,226,.34);
+}
+.bleed-half.is-bottom{
+  top:698px;
+  bottom:0;
+}
+.bleed-half .bleed-media{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+.bleed-half.is-bottom .bleed-media{object-position:center 28%}
+.bleed-half.is-top .bleed-media.ph-box{
+  align-content:center;
+  padding-top:88px;
+  padding-bottom:0;
+}
+.bleed-half.is-bottom .bleed-media.ph-box{
+  align-content:center;
+  padding-top:0;
+  padding-bottom:520px;
+}
+.bleed-half-scrim{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+}
+.bleed-half.is-top .bleed-half-scrim{
+  background:linear-gradient(180deg,
+    rgba(8,11,16,.76) 0%,
+    rgba(8,11,16,.22) 48%,
+    rgba(8,11,16,.84) 100%);
+}
+.bleed-half.is-bottom .bleed-half-scrim{
+  background:linear-gradient(180deg,
+    rgba(8,11,16,.68) 0%,
+    rgba(8,11,16,.24) 36%,
+    rgba(8,11,16,.88) 64%,
+    rgba(8,11,16,.96) 100%);
+}
+.bleed-half.is-danger .bleed-half-scrim{
+  background:
+    linear-gradient(180deg,rgba(217,70,50,.20) 0%,transparent 45%),
+    linear-gradient(180deg,rgba(8,11,16,.76) 0%,rgba(8,11,16,.24) 48%,rgba(8,11,16,.86) 100%);
+}
+.bleed-half.is-accent .bleed-half-scrim{
+  background:
+    linear-gradient(180deg,rgba(226,168,59,.16) 0%,transparent 42%),
+    linear-gradient(180deg,rgba(8,11,16,.66) 0%,rgba(8,11,16,.24) 36%,rgba(8,11,16,.88) 64%,rgba(8,11,16,.96) 100%);
+}
+
+/* 01. Dossier Split Full-Bleed */
+#stage.ratio-9x16 .ly-dossier-split.is-full .bleed-media.ph-box{
+  align-content:center;
+  padding-top:0;
+  padding-bottom:680px;
+}
+#stage.ratio-9x16 .ly-dossier-split.is-full .ds-grid{
+  justify-content:space-between;
+  gap:22px;
+}
+#stage.ratio-9x16 .ly-dossier-split.is-full .ds-head{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:14px;
+}
+#stage.ratio-9x16 .ly-dossier-split.is-full .ds-headline{order:0}
+#stage.ratio-9x16 .ly-dossier-split.is-full .ds-side{
+  gap:20px;
+}
+#stage.ratio-9x16 .ly-dossier-split.is-full .dossier,
+#stage.ratio-9x16 .ly-dossier-split.is-full .counter-box{
+  background:rgba(13,17,23,.88);
+}
+
+/* 03. Split VS Full-Bleed 50/50 */
+#stage.ratio-9x16 .ly-split-vs.is-full .vs-grid{
+  grid-template-columns:1fr;
+  grid-template-rows:1fr 1fr;
+  gap:36px;
+}
+#stage.ratio-9x16 .ly-split-vs.is-full .vs-pane,
+#stage.ratio-9x16 .ly-split-vs.is-full .vs-pane.is-danger,
+#stage.ratio-9x16 .ly-split-vs.is-full .vs-pane.is-accent{
+  background:transparent;
+  border:0;
+  box-shadow:none;
+  padding:12px 0;
+  justify-content:space-between;
+  align-items:flex-start;
+}
+#stage.ratio-9x16 .ly-split-vs.is-full .vs-pane .line.in-flow{
+  font-size:62px;
+  line-height:1.04;
+}
+
+/* 07. Map Tactical Full-Bleed */
+#stage.ratio-9x16 .ly-map-tactical.is-full .map-plate{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  filter:contrast(1.08) brightness(.90) saturate(.92);
+}
+#stage.ratio-9x16 .ly-map-tactical.is-full .map-grid{
+  justify-content:space-between;
+  gap:20px;
+  height:100%;
+}
+#stage.ratio-9x16 .ly-map-tactical.is-full .map-box.in-flow{
+  order:2;
+  flex:1;
+  height:auto;
+  min-height:500px;
+  background:transparent;
+  border:0;
+  box-shadow:none;
+}
+#stage.ratio-9x16 .ly-map-tactical.is-full .map-inset .dossier,
+#stage.ratio-9x16 .ly-map-tactical.is-full .map-inset .counter-box{
+  background:rgba(13,17,23,.88);
+}
+
+/* 10. Quote Profile Full-Bleed */
+#stage.ratio-9x16 .ly-quote-profile.is-full .bleed-media{object-position:center 18%}
+#stage.ratio-9x16 .ly-quote-profile.is-full .bleed-media.ph-box{
+  align-content:start;
+  padding-top:260px;
+  padding-bottom:0;
+}
+#stage.ratio-9x16 .ly-quote-profile.is-full .qp-grid{
+  justify-content:flex-end;
+  gap:22px;
+  height:100%;
+}
+#stage.ratio-9x16 .ly-quote-profile.is-full .profile-meta{
+  align-self:flex-start;
+  padding:16px 24px;
+  background:rgba(13,17,23,.88);
+  border-left:6px solid var(--accent);
+}
+#stage.ratio-9x16 .ly-quote-profile.is-full .quote-block{
+  padding:22px 26px 22px 32px;
+  background:rgba(13,17,23,.78);
+  border-left:8px solid var(--accent);
+  gap:18px;
+}
+#stage.ratio-9x16 .ly-quote-profile.is-full .quote-block .line.in-flow{
+  font-size:64px;
+  line-height:1.06;
+}
+
+/* 12. Cutout Hero Full-Bleed (Depth 3 Lapis) */
+#stage.ratio-9x16 .ly-cutout-hero.is-full .bleed-media.ph-box{
+  align-content:center;
+  padding-top:0;
+  padding-bottom:620px;
+}
+#stage.ratio-9x16 .ly-cutout-hero.is-full .ch-type-back{z-index:2}
+#stage.ratio-9x16 .ly-cutout-hero.is-full .ch-word{
+  text-shadow:0 10px 34px rgba(0,0,0,.86);
+}
+#stage.ratio-9x16 .ly-cutout-hero.is-full .ch-cutout{
+  z-index:3;
+  filter:drop-shadow(0 26px 38px rgba(0,0,0,.74));
+}
+
+/* 13. Chapter Poster Pure Full-Bleed (tanpa .cp-card bawah) */
+#stage.ratio-9x16 .ly-chapter-poster .cp-grid:not(:has(.cp-card)){
+  justify-content:center;
+  gap:0;
+}
+#stage.ratio-9x16 .ly-chapter-poster .cp-grid:not(:has(.cp-card)) .cp-title{
+  font-size:104px;
+  line-height:.96;
+}
+#stage.ratio-9x16 .ly-chapter-poster .cp-grid:not(:has(.cp-card)) .cp-sub{
+  max-width:860px;
+}
+
+/* V2. Clip Editorial Split Full-Bleed */
+#stage.ratio-9x16 .ly-clip-editorial-split.is-full .bleed-media.ph-box{
+  align-content:center;
+  padding-top:0;
+  padding-bottom:680px;
+}
+#stage.ratio-9x16 .ly-clip-editorial-split.is-full .ces-grid{
+  justify-content:space-between;
+  gap:22px;
+  height:100%;
+}
+#stage.ratio-9x16 .ly-clip-editorial-split.is-full .ces-hud{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:16px;
+}
+#stage.ratio-9x16 .ly-clip-editorial-split.is-full .ces-bottom{
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+}
+#stage.ratio-9x16 .ly-clip-editorial-split.is-full .ces-bottom .dossier{
+  background:rgba(13,17,23,.88);
+}
+#stage.ratio-9x16 .ly-clip-editorial-split.is-full .ces-headline{
+  font-size:70px;
+  line-height:1.02;
+}
+
+/* V4. Clip Dual Compare Full-Bleed 50/50 */
+#stage.ratio-9x16 .ly-clip-dual-compare.is-full .cdc-grid{
+  display:grid;
+  grid-template-columns:1fr;
+  grid-template-rows:1fr 1fr;
+  gap:36px;
+  height:100%;
+}
+#stage.ratio-9x16 .ly-clip-dual-compare.is-full .cdc-half{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:14px;
+  padding:10px 0;
+}
+#stage.ratio-9x16 .ly-clip-dual-compare.is-full .cdc-half-bar{
+  width:100%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:14px;
+}
+#stage.ratio-9x16 .ly-clip-dual-compare.is-full .dual-arrow{
+  left:50%;
+  top:50%;
+}
+#stage.ratio-9x16 .ly-clip-dual-compare.is-full .cdc-headline{
+  font-size:62px;
+  line-height:1.02;
+}
+
+/* 5 Layout Data/Dokumen dengan Latar Foto Atmosferik Full-Bleed */
+#stage.ratio-9x16 .ly-doc-redact.is-full .doc-sheet{background:rgba(18,24,34,.92)}
+#stage.ratio-9x16 .ly-timeline-track.is-full .tl-card{background:rgba(13,17,23,.88)}
+#stage.ratio-9x16 .ly-stat-compare.is-full .stat-track{background:rgba(13,17,23,.82)}
+#stage.ratio-9x16 .ly-scale-grid.is-full .scale-unit{background:rgba(13,17,23,.80)}
+#stage.ratio-9x16 .ly-scale-grid.is-full .dossier,
+#stage.ratio-9x16 .ly-scale-grid.is-full .counter-box{background:rgba(13,17,23,.88)}
+#stage.ratio-9x16 .ly-line-chart.is-full .lc-box{
+  background:rgba(13,17,23,.58);
+  border-color:rgba(240,236,226,.18);
+  box-shadow:none;
+}
+#stage.ratio-9x16 .ly.is-full .bleed-media.is-atmos-ph{
+  align-content:center;
+  padding-top:0;
+  padding-bottom:680px;
+  color:rgba(184,192,204,.20);
+}

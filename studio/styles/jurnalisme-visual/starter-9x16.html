@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Starter Short 9:16 - Jurnalisme Visual (Midnight Archival)</title>
+<title>Starter Short 9:16 Full-Bleed - Jurnalisme Visual (Midnight Archival)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,600;1,6..72,700&display=swap" rel="stylesheet">
@@ -18,55 +18,85 @@
     <div id="world">
       <div class="paper"></div>
 
-      <!-- ADEGAN 1 (pusat 540, 960): Judul atas, media tengah, subtitle Kinetic di bottom:430px -->
-      <div class="ghost" id="s1-ghost" style="left:110px;top:60px;font-size:280px">1325</div>
-
-      <div class="line t" id="line1" style="left:64px;top:110px;width:952px;font-size:96px">
-        Judul tegas <span class="hl"><i></i>Short 9:16</span>
-      </div>
-
-      <div class="cut" id="s1-photo" style="left:64px;top:330px;width:952px;height:620px">
-        <div style="display:grid;place-items:center;height:100%;font-family:'IBM Plex Mono',monospace;font-size:32px;color:var(--mute);text-align:center;padding:32px">
-          GANTI: FOTO ARSIP BERLISENSI<br>(Safe Zone Bawah 400px)
+      <!-- ADEGAN 1: DOSSIER SPLIT FULL-BLEED (0.0 - 6.0s) · Slot (0, 0) -->
+      <div class="ly ly-dossier-split is-full" id="s1" style="left:0px;top:0px">
+        <div class="bleed-wrap">
+          <div class="bleed-media ph-box" id="s1-photo">GANTI: FOTO ARSIP FULL-BLEED 9:16<br>(Safe Zone Bawah 400px)</div>
+          <div class="bleed-scrim is-window"></div>
+        </div>
+        <div class="ly-pad">
+          <div class="ds-grid">
+            <div class="ds-head">
+              <div class="line in-flow ds-headline" id="line1">
+                Judul tegas <span class="hl"><i></i>Short 9:16</span>
+              </div>
+              <div class="credit in-flow" id="s1-src">SUMBER: ARSIP / LISENSI</div>
+            </div>
+            <div class="ds-side">
+              <div class="dossier in-flow" id="s1-card">
+                <div class="k">ARSIP SEJARAH · FULL-BLEED</div>
+                <div class="v" style="font-size:48px">FAKTA RINGKAS DI ATAS FOTO</div>
+                <div class="s">Elemen bukti berada <span class="doc-hl" id="s1-hl"><i></i>jauh di atas</span> zona UI bawah Shorts.</div>
+              </div>
+              <div class="ds-metrics">
+                <div class="counter-box in-flow" id="s1-count">
+                  <span class="counter-val" id="s1-num" style="font-size:84px">0</span>
+                  <div class="counter-lbl">TAHUN ARSIP</div>
+                </div>
+                <div class="stamp in-flow fx-stamp-ink" id="s1-stamp">TERVERIFIKASI</div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div class="credit" id="s1-src" style="left:82px;top:892px">SUMBER: ARSIP / LISENSI</div>
-
-      <div class="dossier" id="s1-card" style="left:64px;top:980px;width:952px">
-        <div class="k">ARSIP SEJARAH · MIDNIGHT ARCHIVAL</div>
-        <div class="v" style="font-size:48px">FAKTA RINGKAS DI TENGAH</div>
-        <div class="s">Elemen bukti berada <span class="doc-hl" id="s1-hl"><i></i>jauh di atas</span> zona UI bawah Shorts.</div>
+      <!-- ADEGAN 2: MAP TACTICAL FULL-BLEED (6.0 - 12.0s) · Slot (1800, 0) -->
+      <div class="ly ly-map-tactical is-full" id="s2" style="left:1800px;top:0px">
+        <div class="bleed-wrap">
+          <img class="bleed-media map-plate" id="s2-bg" src="../../assets/maps/nusantara-archival.jpg" alt="Peta sejarah Nusantara penuh">
+          <div class="bleed-scrim is-map"></div>
+        </div>
+        <div class="ly-pad">
+          <div class="map-grid">
+            <div class="line in-flow map-headline" id="line2">
+              Peta penuh &amp; <span class="hl r"><i></i>rute taktis</span>
+            </div>
+            <div class="map-box in-flow" id="s2-map">
+              <svg class="map-overlay" viewBox="0 0 952 560" aria-label="Peta taktis vertikal full-bleed">
+                <text x="28" y="50" fill="#E2A83B" font-family="IBM Plex Mono, monospace" font-size="30" font-weight="600" letter-spacing="2">PETA TAKTIS · FULL-BLEED</text>
+                <path id="s2-route" d="M 220 390 Q 470 250 740 310" fill="none" stroke="#E2A83B" stroke-width="8" stroke-linecap="round" filter="url(#jk-wire-shadow)"/>
+                <g id="s2-pin-a" filter="url(#jk-wire-shadow)">
+                  <circle cx="220" cy="390" r="13" fill="#E2A83B" stroke="#0D1117" stroke-width="3"/>
+                  <rect x="132" y="414" width="176" height="44" fill="rgba(13,17,23,0.92)" stroke="#E2A83B" stroke-width="2"/>
+                  <text x="220" y="446" text-anchor="middle" fill="#F0ECE2" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="30">KOTA A</text>
+                </g>
+                <g id="s2-pin-b" opacity="0" filter="url(#jk-wire-shadow)">
+                  <circle id="s2-pulse" cx="740" cy="310" r="28" fill="none" stroke="#D94632" stroke-width="4"/>
+                  <circle cx="740" cy="310" r="14" fill="#D94632" stroke="#F0ECE2" stroke-width="3"/>
+                  <rect x="646" y="226" width="188" height="46" fill="rgba(13,17,23,0.94)" stroke="#D94632" stroke-width="2"/>
+                  <text x="740" y="260" text-anchor="middle" fill="#FF735E" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="30">KOTA B</text>
+                </g>
+                <g id="s2-head" opacity="0" filter="url(#jk-wire-shadow)">
+                  <path d="M -14 -10 L 18 0 L -14 10 L -7 0 Z" fill="#F5C451" stroke="#0D1117" stroke-width="2"/>
+                </g>
+              </svg>
+              <div class="credit" id="s2-src">ILUSTRASI KARTOGRAFI</div>
+              <div class="map-compass" id="s2-compass"></div>
+            </div>
+            <div class="map-inset">
+              <div class="dossier red in-flow" id="s2-card1">
+                <div class="k">TITIK KONFLIK</div>
+                <div class="v" style="font-size:38px">KOTA A - KOTA B</div>
+              </div>
+              <div class="counter-box in-flow" id="s2-card2">
+                <span class="counter-val" id="s2-dist" style="font-size:74px">0 KM</span>
+                <div class="counter-lbl">JARAK RUTE</div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <!-- ADEGAN 2 (pusat 2740, 960) -->
-      <div class="line t" id="line2" style="left:2264px;top:110px;width:952px;font-size:96px">
-        Peta &amp; <span class="hl r"><i></i>stempel bantahan</span>
-      </div>
-
-      <div class="map-box" id="s2-map" style="left:2264px;top:330px;width:952px;height:620px">
-        <svg width="952" height="620" viewBox="0 0 952 620" aria-label="Peta taktis vertikal">
-          <defs>
-            <pattern id="mg9" width="80" height="80" patternUnits="userSpaceOnUse">
-              <path d="M 80 0 L 0 0 0 80" fill="none" stroke="rgba(240,236,226,0.06)" stroke-width="1"/>
-            </pattern>
-          </defs>
-          <rect width="952" height="620" fill="url(#mg9)"/>
-          <text x="32" y="50" fill="rgba(240,236,226,0.56)" font-family="IBM Plex Mono, monospace" font-size="30" letter-spacing="2">PETA TAKTIS · 9:16</text>
-          <path id="s2-route" d="M180 410 Q460 220 760 320" fill="none" stroke="#E2A83B" stroke-width="8" stroke-dasharray="16 12" stroke-linecap="round"/>
-          <g id="s2-pin-a">
-            <circle cx="180" cy="410" r="14" fill="#E2A83B"/>
-            <text x="180" y="368" text-anchor="middle" fill="#F0ECE2" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="42">KOTA A</text>
-          </g>
-          <g id="s2-pin-b" opacity="0">
-            <circle id="s2-pulse" cx="760" cy="320" r="28" fill="none" stroke="#D94632" stroke-width="4"/>
-            <circle cx="760" cy="320" r="16" fill="#D94632"/>
-            <text x="760" y="266" text-anchor="middle" fill="#D94632" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="46">KOTA B</text>
-          </g>
-        </svg>
-      </div>
-
-      <div class="stamp" id="s2-stamp" style="left:2375px;top:1025px;font-size:74px">BUKAN PENYEBAB</div>
     </div>
   </div>
 
@@ -118,6 +148,11 @@ const VO_DEMO = window.VO_ALIGN || {
   ]
 };
 
+if (window.SvgKit) {
+  const cmp = document.getElementById('s2-compass');
+  if (cmp) cmp.innerHTML = window.SvgKit.compassSvg({ size: 84 });
+}
+
 const kit = StudioKit.createStage({
   W: 1080,
   H: 1920,
@@ -129,35 +164,35 @@ const kit = StudioKit.createStage({
   maxWords: 4
 });
 
-const { tl, cam, fly, say, unsay, label, unlabel, stampSlam, docHighlight, mapRoute } = kit;
+const { tl, cam, slotOf, bleed, fly, say, label, counter, stampSlam, docHighlight, mapRoute } = kit;
+const s1 = slotOf('#s1');
+const s2 = slotOf('#s2');
 
-// Adegan 1 (0.0 - 6.0s)
-tl.set(cam.state, { x: 540, y: 640, z: 1.55, onUpdate: cam.apply }, 0);
-tl.set('#s1-photo', { opacity: 1 }, 0);
-tl.fromTo('#s1-ghost', { opacity: 0, x: 35 }, { opacity: 1, x: -30, duration: 5.5, ease: 'none' }, .1);
-cam.settle(0, 540, 640, 1.55, .85);
+// Adegan 1 (0.0 - 6.0s): Dossier Split Full-Bleed
+tl.set(cam.state, { x: s1.x, y: s1.y - 40, z: 1.12, onUpdate: cam.apply }, 0);
+bleed('#s1-photo', 0, { dur: 0.70, fromScale: 1.07 });
+cam.home(0.60, s1.x, s1.y, 0.85);
+say('#line1', 0.35);
+label('#s1-src', 0.60);
+fly('#s1-card', 1.25, { from: { x: 0, y: 60 }, floatAmp: 0 });
+docHighlight('#s1-hl', 2.0, 0.45);
+fly('#s1-count', 2.2, { from: { x: 0, y: 40 }, floatAmp: 0 });
+counter('#s1-num', 2.3, { from: 1300, to: 1325, dur: 0.9, useGrouping: false });
+stampSlam('#s1-stamp', 3.4, { rot: -5, shakeAmp: 10, tintSel: '#tintRed' });
+cam.breath(1.6, 5.2, 1.025);
+cam.into(6.0, s2.x, s2.y - 40, 1.16, 0.75);
 
-cam.look(1.2, 540, 1080, 1.24, .85);
-fly('#s1-card', 1.25, { from: { x: 0, y: 90, scale: .96 }, floatAmp: 8, floatEnd: 5.4 });
-docHighlight('#s1-hl', 2.0, .45);
-
-cam.home(2.3, 540, 960, .85);
-say('#line1', 3.20);
-label('#s1-src', 3.25);
-cam.breath(3.15, 5.2, 1.025);
-
-unsay('#line1', 5.15);
-unlabel('#s1-src', 5.15);
-cam.into(6.0, 2600, 640, 1.48, .80);
-
-// Adegan 2 (6.0 - 12.0s)
-cam.settle(6.0, 2640, 640, 1.50, .80);
-tl.fromTo('#s2-map', { opacity: 0 }, { opacity: 1, duration: .45 }, 5.9);
-mapRoute('#s2-route', '#s2-pin-b', 6.3, .95, { pulseSel: '#s2-pulse', cx: 760, cy: 320, start: 7.2, end: 12.0 });
-cam.home(7.4, 2740, 960, .85);
-say('#line2', 8.30);
-stampSlam('#s2-stamp', 9.0, { rot: -5, shakeAmp: 12, tintSel: '#tintRed' });
-cam.breath(8.25, 12.0, 1.025);
+// Adegan 2 (6.0 - 12.0s): Map Tactical Full-Bleed
+bleed('#s2-bg', 5.85, { dur: 0.65, fromScale: 1.06 });
+tl.fromTo('#s2-map', { opacity: 0 }, { opacity: 1, duration: 0.45, immediateRender: false }, 5.9);
+cam.home(6.5, s2.x, s2.y, 0.85);
+say('#line2', 6.45);
+mapRoute('#s2-route', '#s2-pin-b', 6.6, 0.95, { headSel: '#s2-head', pulseSel: '#s2-pulse', cx: 740, cy: 310, start: 7.5, end: 12.0 });
+label('#s2-src', 7.0);
+fly('#s2-card1', 7.3, { from: { y: 40 }, floatAmp: 0 });
+fly('#s2-card2', 7.6, { from: { y: 40 }, floatAmp: 0 });
+counter('#s2-dist', 7.7, { from: 0, to: 1850, dur: 0.85, suffix: ' KM' });
+cam.breath(7.8, 12.0, 1.025);
 
 kit.finalize();
 </script>

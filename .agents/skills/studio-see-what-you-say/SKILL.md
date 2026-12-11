@@ -43,7 +43,7 @@ Prinsip inti: **penonton harus MELIHAT apa yang baru saja mereka DENGAR pada det
 
 4. **Aturan Rotasi Komposisi, Tempo Sub-Beat, & Polarity Shift Wajib:**
    - **Dilarang memakai `layout` yang sama di 2 adegan berurutan.**
-   - Satu bab Long Form (6-8 adegan) minimal memakai **4 `layout` berbeda**; satu Short 9:16 minimal **3 `layout` berbeda**.
+   - Satu bab Long Form (6-8 adegan) minimal memakai **4 `layout` berbeda**; satu Short 9:16 minimal **3 `layout` berbeda** (dan di Short 9:16, utamakan varian **full-bleed `.is-full`** sesuai `catalog-9x16.html` agar visual layar penuh tanpa kotak sepotong-potong, sambil menyelipkan layout klasik seperti `collage-spread` atau `recap-web` untuk variasi ritme).
    - Maksimal **2 adegan berbasis foto/video beruntun** sebelum menyelipkan instrumen non-foto (`doc-redact`, `timeline-track`, `map-tactical`, `stat-compare`, `scale-grid`, `line-chart`, `recap-web`).
    - **Tempo Sub-Beat Anti-Diam:** Di 20-30 detik pembuka (*Hook*), rencanakan 1 aksi visual/geser fokus kamera setiap **2,5-3,5 detik**. Di isi bab, rencanakan minimal 1 sub-beat akresi atau pergeseran fokus tiap **4-6 detik** (dilarang membiarkan visual statis > 6 detik tanpa elemen/gerak baru).
    - **Polarity Shift Terkendali (Khusus Long Form 5-10 menit):** Pertahankan latar *Midnight Archival* gelap sebagai basis **70-75%** durasi. Sisipkan 1-2 adegan **Kertas Arsip Hangat (`.ly-surface-paper`, 15-20% durasi)** saat memakai `cutout-hero` atau `collage-spread` agar mata penonton tetap segar, serta gunakan `chapter-poster` (`.ly-surface-crimson`) di awal bab besar atau momen *plot twist*.

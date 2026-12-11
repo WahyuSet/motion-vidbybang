@@ -55,7 +55,8 @@
       }
       const cutSvg = document.getElementById('s16-cutout-svg');
       if (cutSvg && global.SvgKit.cutoutPlaceholderSvg) {
-        cutSvg.innerHTML = global.SvgKit.cutoutPlaceholderSvg({ tone: 'light' });
+        const s16Paper = document.getElementById('s16')?.classList.contains('ly-surface-paper');
+        cutSvg.innerHTML = global.SvgKit.cutoutPlaceholderSvg({ tone: s16Paper ? 'light' : 'dark' });
       }
     }
 
@@ -71,7 +72,7 @@
     });
 
     const {
-      tl, cam, slotOf, parallax, fly, say, drawPath, label,
+      tl, cam, slotOf, parallax, fly, bleed, say, drawPath, label,
       splitAround, clusterPop, spliceFlash,
       stampSlam, docHighlight, counter, mapRoute, chartReveal,
       barGrow, redactReveal, reticleLock, gridPop, clip
@@ -79,6 +80,7 @@
 
     const slots = [];
     for (let i = 1; i <= 19; i++) slots.push(slotOf(`#s${i}`));
+    const isFull = idx => Boolean(document.getElementById(`s${idx + 1}`)?.classList.contains('is-full'));
 
     function enterSlot(idx) {
       const t0 = idx * 3.0;
@@ -98,8 +100,12 @@
     // 01. Dossier Split (0 - 3s)
     {
       const t = enterSlot(0);
-      fly('#s1-photo', t + 0.05, { from: { x: -70, y: 0 }, dur: 0.55, floatAmp: 0 });
-      fly('#s1-card', t + 0.25, { from: { x: 70, y: 0 }, dur: 0.55, floatAmp: 0 });
+      if (isFull(0)) {
+        bleed('#s1-photo', t, { dur: 0.65, fromScale: 1.07 });
+      } else {
+        fly('#s1-photo', t + 0.05, { from: { x: -70, y: 0 }, dur: 0.55, floatAmp: 0 });
+      }
+      fly('#s1-card', t + 0.25, { from: { x: isFull(0) ? 0 : 70, y: isFull(0) ? 45 : 0 }, dur: 0.55, floatAmp: 0 });
       docHighlight('#s1-hl', t + 0.75, 0.35);
       fly('#s1-count', t + 0.45, { from: { x: 0, y: 40 }, dur: 0.50, floatAmp: 0 });
       counter('#s1-num', t + 0.55, { from: 1300, to: 1325, dur: 0.85, useGrouping: false });
@@ -111,7 +117,7 @@
     // 02. Hero Bleed + Reticle Pro (3 - 6s)
     {
       const t = enterSlot(1);
-      tl.fromTo('#s2-media', { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.65, ease: 'power2.out', immediateRender: false }, t - 0.15);
+      bleed('#s2-media', t - 0.15, { dur: 0.65, fromScale: 1.08 });
       reticleLock('#s2-reticle', t + 0.40, { pulseSel: '#s2-ret-pulse', start: t + 0.90, end: t + 2.95 });
       label('#s2-kicker', t + 0.35);
       say('#s2-line', t + 0.55, { dur: 0.36, st: 0.045 });
@@ -121,10 +127,16 @@
     // 03. Split VS (6 - 9s)
     {
       const t = enterSlot(2);
-      fly('#s3-left', t + 0.05, { from: { x: isVert ? 0 : -80, y: isVert ? -40 : 0 }, dur: 0.55, floatAmp: 0 });
-      fly('#s3-right', t + 0.25, { from: { x: isVert ? 0 : 80, y: isVert ? 40 : 0 }, dur: 0.55, floatAmp: 0 });
-      fly('#s3-left-media', t + 0.15, { from: { scale: 0.94 }, dur: 0.45, floatAmp: 0 });
-      fly('#s3-right-media', t + 0.35, { from: { scale: 0.94 }, dur: 0.45, floatAmp: 0 });
+      if (isFull(2)) {
+        bleed('#s3-left-media', t - 0.10, { dur: 0.55, fromScale: 1.06 });
+        bleed('#s3-right-media', t + 0.10, { dur: 0.55, fromScale: 1.06 });
+        tl.set(['#s3-left', '#s3-right'], { opacity: 1 }, t);
+      } else {
+        fly('#s3-left', t + 0.05, { from: { x: isVert ? 0 : -80, y: isVert ? -40 : 0 }, dur: 0.55, floatAmp: 0 });
+        fly('#s3-right', t + 0.25, { from: { x: isVert ? 0 : 80, y: isVert ? 40 : 0 }, dur: 0.55, floatAmp: 0 });
+        fly('#s3-left-media', t + 0.15, { from: { scale: 0.94 }, dur: 0.45, floatAmp: 0 });
+        fly('#s3-right-media', t + 0.35, { from: { scale: 0.94 }, dur: 0.45, floatAmp: 0 });
+      }
       label('#s3-tag-l', t + 0.20);
       label('#s3-tag-r', t + 0.40);
       say('#s3-line-l', t + 0.40, { dur: 0.32, st: 0.04 });
@@ -135,6 +147,7 @@
     // 04. Doc Redact (9 - 12s)
     {
       const t = enterSlot(3);
+      if (isFull(3)) bleed('#s4-bg', t - 0.10, { dur: 0.60, fromScale: 1.05 });
       fly('#s4-sheet', t + 0.05, { from: { y: 60, scale: 0.96 }, dur: 0.60, floatAmp: 0 });
       redactReveal('#s4-red1', t + 0.65, { dur: 0.42 });
       redactReveal('#s4-red2', t + 0.95, { dur: 0.42 });
@@ -161,6 +174,7 @@
     // 06. Timeline Track (15 - 18s)
     {
       const t = enterSlot(5);
+      if (isFull(5)) bleed('#s6-bg', t - 0.10, { dur: 0.60, fromScale: 1.05 });
       say('#s6-line', t + 0.10, { dur: 0.34, st: 0.04 });
       barGrow('#s6-prog', t + 0.25, { pct: 100, dur: 1.05, axis: isVert ? 'y' : 'x' });
       fly('#s6-c1', t + 0.35, { from: { y: 36 }, dur: 0.45, floatAmp: 0 });
@@ -171,6 +185,7 @@
     // 07. Map Tactical Hybrid (Baseplate Peta Sejarah Nusantara + drawPath + panah) (18 - 21s)
     {
       const t = enterSlot(6);
+      if (isFull(6)) bleed('#s7-bg', t - 0.15, { dur: 0.65, fromScale: 1.06 });
       tl.fromTo('#s7-map', { opacity: 0 }, { opacity: 1, duration: 0.45, immediateRender: false }, t - 0.10);
       mapRoute('#s7-route', '#s7-pin-b', t + 0.25, 0.90, {
         headSel: '#s7-head',
@@ -190,6 +205,7 @@
     // 08. Stat Compare (21 - 24s)
     {
       const t = enterSlot(7);
+      if (isFull(7)) bleed('#s8-bg', t - 0.10, { dur: 0.60, fromScale: 1.05 });
       label('#s8-tag', t + 0.10);
       say('#s8-line', t + 0.20, { dur: 0.34, st: 0.04 });
       fly('#s8-row1', t + 0.35, { from: { x: -40 }, dur: 0.40, floatAmp: 0 });
@@ -204,6 +220,7 @@
     // 09. Scale Grid (SvgKit icons) (24 - 27s)
     {
       const t = enterSlot(8);
+      if (isFull(8)) bleed('#s9-bg', t - 0.10, { dur: 0.60, fromScale: 1.05 });
       gridPop('#s9-matrix', t + 0.15, { st: 0.035, dimOthersAt: t + 1.05 });
       fly('#s9-card', t + 0.55, { from: { x: 40 }, dur: 0.48, floatAmp: 0 });
       fly('#s9-count', t + 0.75, { from: { y: 30 }, dur: 0.45, floatAmp: 0 });
@@ -214,7 +231,11 @@
     // 10. Quote Profile (27 - 30s)
     {
       const t = enterSlot(9);
-      fly('#s10-photo', t + 0.05, { from: { x: -50 }, dur: 0.55, floatAmp: 0 });
+      if (isFull(9)) {
+        bleed('#s10-photo', t - 0.15, { dur: 0.65, fromScale: 1.07 });
+      } else {
+        fly('#s10-photo', t + 0.05, { from: { x: -50 }, dur: 0.55, floatAmp: 0 });
+      }
       label('#s10-meta', t + 0.35);
       label('#s10-qmark', t + 0.45);
       say('#s10-line', t + 0.55, { dur: 0.34, st: 0.04 });
@@ -236,10 +257,14 @@
     // V2. Clip Editorial Split (33 - 36s)
     {
       const t = enterSlot(11);
-      fly('#s12-vidbox', t + 0.05, { from: { x: -50 }, dur: 0.55, floatAmp: 0 });
+      if (isFull(11)) {
+        bleed('#s12-vid', t - 0.15, { dur: 0.60, fromScale: 1.06 });
+      } else {
+        fly('#s12-vidbox', t + 0.05, { from: { x: -50 }, dur: 0.55, floatAmp: 0 });
+      }
       label('#s12-tc', t + 0.25);
       label('#s12-src', t + 0.45);
-      fly('#s12-card', t + 0.30, { from: { x: 50 }, dur: 0.55, floatAmp: 0 });
+      fly('#s12-card', t + 0.30, { from: { x: isFull(11) ? 0 : 50, y: isFull(11) ? 40 : 0 }, dur: 0.55, floatAmp: 0 });
       docHighlight('#s12-hl', t + 0.85, 0.36);
       if (!isVert) {
         fly('#s12-count', t + 0.55, { from: { y: 30 }, dur: 0.45, floatAmp: 0 });
@@ -252,7 +277,7 @@
     // V3. Clip Annotated (36 - 39s)
     {
       const t = enterSlot(12);
-      tl.fromTo('#s13-media', { opacity: 0, scale: 1.06 }, { opacity: 1, scale: 1, duration: 0.60, ease: 'power2.out', immediateRender: false }, t - 0.15);
+      bleed('#s13-media', t - 0.15, { dur: 0.60, fromScale: 1.06 });
       reticleLock('#s13-reticle', t + 0.35, { pulseSel: '#s13-ret-pulse', start: t + 0.85, end: t + 2.95 });
       fly('#s13-callout', t + 0.45, { from: { x: -40 }, dur: 0.50, floatAmp: 0 });
       label('#s13-loc', t + 0.25);
@@ -265,10 +290,15 @@
     // V4. Clip Dual Compare (39 - 42s)
     {
       const t = enterSlot(13);
-      fly('#s14-left', t + 0.05, { from: { x: isVert ? 0 : -50, y: isVert ? -30 : 0 }, dur: 0.50, floatAmp: 0 });
+      if (isFull(13)) {
+        bleed('#s14-left', t - 0.10, { dur: 0.55, fromScale: 1.06 });
+        bleed('#s14-vid', t + 0.10, { dur: 0.55, fromScale: 1.06 });
+      } else {
+        fly('#s14-left', t + 0.05, { from: { x: isVert ? 0 : -50, y: isVert ? -30 : 0 }, dur: 0.50, floatAmp: 0 });
+        fly('#s14-right', t + 0.25, { from: { x: isVert ? 0 : 50, y: isVert ? 30 : 0 }, dur: 0.50, floatAmp: 0 });
+      }
       label('#s14-tag-l', t + 0.25);
       label('#s14-src-l', t + 0.40);
-      fly('#s14-right', t + 0.25, { from: { x: isVert ? 0 : 50, y: isVert ? 30 : 0 }, dur: 0.50, floatAmp: 0 });
       label('#s14-tag-r', t + 0.45);
       label('#s14-tc', t + 0.50);
       label('#s14-src-r', t + 0.60);
@@ -280,6 +310,7 @@
     // 11 / #15. Line Chart (42 - 45s)
     {
       const t = enterSlot(14);
+      if (isFull(14)) bleed('#s15-bg', t - 0.10, { dur: 0.60, fromScale: 1.05 });
       label('#s15-tag', t + 0.10);
       say('#s15-line', t + 0.18, { dur: 0.34, st: 0.04 });
       fly('#s15-box', t + 0.20, { from: { y: 40 }, dur: 0.48, floatAmp: 0 });
@@ -296,6 +327,7 @@
     {
       const t = 45.0, s = slots[15];
       cam.whip(t, s.x, s.y, 1.0, 0.48, { blur: 18, axis: 'y' });
+      if (isFull(15)) bleed('#s16-bg', t - 0.10, { dur: 0.60, fromScale: 1.06 });
       parallax('#s16-cutout', { dx: 0.14, dy: 0.06, anchor: s });
       label('#s16-kicker', t + 0.15);
       fly('#s16-cutout', t + 0.18, { from: { y: 64, scale: 0.96 }, dur: 0.52, floatAmp: 0 });
@@ -309,11 +341,13 @@
       const t = 48.0, s = slots[16];
       spliceFlash(t - 0.12, { dur: 0.32, tone: 'crimson' });
       cam.whip(t, s.x, s.y, 1.0, 0.46, { blur: 20, axis: 'x' });
-      tl.fromTo('#s17-bg', { opacity: 0, scale: 1.06 }, { opacity: 0.38, scale: 1, duration: 0.55, ease: 'power2.out', immediateRender: false }, t - 0.08);
+      bleed('#s17-bg', t - 0.08, { dur: 0.55, fromScale: 1.06, opacity: 0.38 });
       label('#s17-tag', t + 0.18);
       say('#s17-line', t + 0.30, { dur: 0.36, st: 0.045 });
       label('#s17-sub', t + 0.70);
-      fly('#s17-photo', t + 0.25, { from: { x: isVert ? 0 : 60, y: isVert ? 50 : 0 }, dur: 0.52, floatAmp: 0 });
+      if (document.getElementById('s17-photo')) {
+        fly('#s17-photo', t + 0.25, { from: { x: isVert ? 0 : 60, y: isVert ? 50 : 0 }, dur: 0.52, floatAmp: 0 });
+      }
       label('#s17-src', t + 0.95);
     }
 

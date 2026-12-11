@@ -308,6 +308,17 @@
     const label = (sel, at, dur = 0.36) =>
       tl.fromTo($(sel), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: dur, ease: 'power3.out', immediateRender: false }, at);
     const unlabel = (sel, at) => tl.to($(sel), { opacity: 0, duration: 0.24 }, at);
+    function bleed(sel, at, { dur = 0.65, fromScale = 1.07, toScale = 1.0, opacity = 1, ease = 'power2.out' } = {}) {
+      const el = typeof sel === 'string' ? $(sel) : sel;
+      if (!el) return;
+      tl.set(el, { opacity: 0, scale: fromScale }, 0);
+      tl.fromTo(
+        el,
+        { opacity: 0, scale: fromScale },
+        { opacity, scale: toScale, duration: dur, ease, immediateRender: false },
+        Math.max(0, at)
+      );
+    }
 
     /* --- Efek Deterministik per Frame (Shakes, Pulses, Flashes, Clips, Grain, Subtitles) --- */
     const shakes = [];
@@ -892,7 +903,7 @@
     return {
       W, H, DUR, OFFSET, tl, cam, slotOf, parallax,
       blurTween, VERT, HORZ,
-      fly, say, unsay, draw, drawPath, label, unlabel,
+      fly, bleed, say, unsay, draw, drawPath, label, unlabel,
       splitAround, clusterPop, spliceFlash, muteSub,
       addShake, stampSlam, docHighlight, counter, mapRoute, chartReveal, clip,
       barGrow, redactReveal, reticleLock, gridPop,

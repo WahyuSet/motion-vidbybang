@@ -59,7 +59,7 @@ python3 studio/engine/align-vo.py projects/<slug>/assets/vo-short.wav --out-dir 
    Buka `projects/<slug>/qa/assets-sheet.png` dengan `read_file`. Jika ada foto salah/terbalik/watermark/pecah, ganti aset tersebut sebelum menulis HTML.
 
 ### Langkah 5 · Bangun Short HTML & Self-Audit Gate 2 (Visual Gate)
-1. Bangun `projects/<slug>/short/index.html` berbasis `studio/styles/jurnalisme-visual/starter-9x16.html` (`1080x1920`, `safeBottom: 400`, `subMode: 'kinetic'`, `maxWords: 4`, muat `vo-align.js`, `dur` tepat mengikuti `durationSec` VO + `0.4s` nafas akhir).
+1. Bangun `projects/<slug>/short/index.html` berbasis `studio/styles/jurnalisme-visual/starter-9x16.html` dan blueprint full-bleed `.is-full` di `catalog-9x16.html` (`1080x1920`, `safeBottom: 400`, `subMode: 'kinetic'`, `maxWords: 4`, muat `vo-align.js`, gunakan `kit.bleed()` untuk foto/peta latar penuh, `dur` tepat mengikuti `durationSec` VO + `0.4s` nafas akhir).
 2. Jalankan **Self-Audit Gate 2** (ambil 6-8 titik waktu mewakili setiap adegan termasuk `1.2s` untuk cover):
    ```powershell
    node studio/engine/snap.mjs projects/<slug>/short/index.html projects/<slug>/qa/short 1.2 <t2> <t3> <t4> <t5> <t6> --safezone --sheet
@@ -88,7 +88,7 @@ Pastikan `width=1080`, `height=1920`, `pix_fmt=yuv420p`, `color_space=bt709`, ad
 
 ### Langkah 7 · Metadata, Auto-Schedule Buffer (19:00 WIB), Log, & Monitoring Telegram
 1. Tulis `projects/<slug>/dist/metadata.md` (judul Short <= 65 karakter, caption 3-4 kalimat + pertanyaan diskusi + kredit lisensi dari `assets-manifest.json` + hashtag `#Shorts #Sejarah #Jejakala`, tanpa em dash), salin `short/subtitles.srt` ke `dist/subtitles-short.srt`, dan tulis teks siap kirim ke `projects/<slug>/dist/buffer-caption.txt` (judul + caption singkat + `#Shorts` + 5 hashtag).
-2. Buat `projects/<slug>/thumb.json` (pakai foto hero terbaik & judul 3-5 kata besar sesuai `.agents/skills/studio-paket-metadata/SKILL.md`), lalu render cover 9:16 untuk lampiran Telegram:
+2. Buat `projects/<slug>/thumb.json` (pakai foto hero terbaik & judul 3-5 kata besar sesuai `.agents/skills/studio-paket-metadata/SKILL.md`, utamakan preset full-bleed seperti `full-hero`, `portrait-stat`, `versus-clash`, `map-mystery`, `doc-evidence`, atau `spotlight-red`), lalu render cover 9:16 untuk lampiran Telegram:
    ```bash
    node studio/engine/render-thumb.mjs projects/<slug>/thumb.json
    ```
