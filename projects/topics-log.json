@@ -53,6 +53,24 @@
           "dueAt": "2026-12-11T12:00:00.000Z"
         }
       ]
+    },
+    {
+      "date": "2026-12-11",
+      "slug": "jong-jawa-1511",
+      "title": "Kapal Jawa Ini Kebal Meriam Portugis Tanpa Paku Besi! (1511)",
+      "format": "9x16",
+      "ttsProvider": "elevenlabs",
+      "durationSec": 58.3,
+      "status": "SUCCESS_SCHEDULED",
+      "scheduledAt": "2026-12-11 19:00 WIB",
+      "bufferPosts": [
+        {
+          "channelId": "6b1a53a65ead0a865d7d66a2",
+          "service": "youtube",
+          "postId": "6b1b5fa5ac1d802c2be91d5e",
+          "dueAt": "2026-12-11T12:00:00.000Z"
+        }
+      ]
     }
   ]
 }
