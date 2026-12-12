@@ -188,6 +188,7 @@ async function auditCatalogRuntime(htmlFile, expectW, expectH, {
         const issues = [];
         if (subOp < 0.95) issues.push('Subtitle tidak tampil penuh (opacity=' + subOp + ')');
         if (subR && szR && subR.bottom > szR.top + 1) issues.push('Subtitle masuk safezone: ' + Math.round(subR.bottom) + ' > ' + Math.round(szR.top));
+        if (sub && sub.classList.contains('sub-editorial') && getComputedStyle(sub).fontSize !== '44px') issues.push('Subtitle editorial Long harus 44px, dapat ' + getComputedStyle(sub).fontSize);
 
         const stageW = ${expectW};
         const stageH = ${expectH};
