@@ -17,8 +17,10 @@ const LONG = { sceneMax: 15, hookEnd: 20, hookMax: 3.5, bodyMax: 6, headlineMax:
 const SHORT = { hookEnd: 10, hookMax: 2.5, bodyMax: 4, headlineMax: 3 };
 
 /* Waktu episode tiap adegan. Long multi-bab boleh menulis waktu lokal per bab
-   (tiap bab mulai dari 0): bab yang dimulai sebelum akhir bab sebelumnya
-   digeser sebesar akhir bab sebelumnya. Waktu yang sudah absolut tidak digeser. */
+   (tiap bab mulai dari 0): bab yang dimulai dekat 0 setelah bab sebelumnya
+   digeser sebesar akhir bab sebelumnya. Waktu absolut (termasuk tumpang-tindih
+   kecil di batas bab) tidak digeser. */
+const LOCAL_START_MAX = 1;
 function episodeTimes(scenes) {
   const groups = [];
   for (const sc of scenes) {
@@ -31,17 +33,25 @@ function episodeTimes(scenes) {
   let running = 0;
   for (const g of groups) {
     const minStart = Math.min(...g.scenes.map(s => Number(s.start) || 0));
-    const off = minStart < running - 0.01 ? running : 0;
+    const off = running > LOCAL_START_MAX && minStart < LOCAL_START_MAX ? running : 0;
     for (const s of g.scenes) out.set(s, { start: (Number(s.start) || 0) + off, end: (Number(s.end) || 0) + off });
     running = Math.max(running, ...g.scenes.map(s => (Number(s.end) || 0) + off));
   }
   return { times: out, total: running };
 }
 
-export function lintBeats(beats) {
+/* Format dari beats.format; bila kosong pakai hint (mis. dari folder short/ di CLI),
+   lalu layout v-* sebagai tanda Short. Tanpa tanda apa pun dianggap Long. */
+function resolveFormat(beats, scenes, hint) {
+  if (beats?.format) return beats.format;
+  if (hint) return hint;
+  return scenes.some(s => String(s.layout || '').startsWith('v-')) ? '9x16' : '16x9';
+}
+
+export function lintBeats(beats, { format: formatHint = null } = {}) {
   const issues = [];
   const scenes = Array.isArray(beats?.scenes) ? beats.scenes : [];
-  const isShort = beats?.format === '9x16';
+  const isShort = resolveFormat(beats, scenes, formatHint) === '9x16';
   const R = isShort ? SHORT : LONG;
   const add = (rule, scene, match) => issues.push({ rule, scene, match });
 

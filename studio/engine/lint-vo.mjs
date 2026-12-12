@@ -37,7 +37,9 @@ for (const f of files) {
       if (!sc.headline) continue;
       for (const i of lintText(sc.headline, { kind: 'headline' }).issues) issues.push({ scene: sc.id, ...i });
     }
-    issues.push(...lintBeats(data).issues);
+    // beats.json tanpa field format di folder short/ tetap dinilai dengan aturan Short
+    const inShort = path.resolve(f).split(path.sep).map(x => x.toLowerCase()).includes('short');
+    issues.push(...lintBeats(data, { format: inShort ? '9x16' : null }).issues);
   } else {
     const kind = /vo-short/i.test(path.basename(f)) ? 'vo-short' : 'vo-long';
     issues.push(...lintText(txt, { kind, twists }).issues);

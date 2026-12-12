@@ -114,3 +114,24 @@ test('short beats get only short rules', () => {
   const r = lintBeats(short([scene('s1', 0, 20, { shots: dense(0, 20), headline: 'Pala' })]));
   assert.deepEqual(r.issues, []);
 });
+
+test('absolute times with small overlap at chapter boundary are not shifted', () => {
+  const scenes = [];
+  for (const [ch, a, b] of [['ch01', 0, 90], ['ch02', 89.5, 180], ['ch03', 179.5, 270], ['ch04', 269.5, 356]]) {
+    for (let t = a; t < b - 1; t += 12) scenes.push(scene(`${ch}-${t}`, t, Math.min(t + 12, b), { chapter: ch }));
+  }
+  for (const s of scenes) if ([24, 113.5, 191.5, 293.5].includes(s.start)) s.layout = 'clip-annotated';
+  const r = lintBeats(long(scenes));
+  assert.equal(count(r, 'broll-gap'), 0, JSON.stringify(r.issues.filter(i => i.rule === 'broll-gap')));
+});
+
+test('beats without format but with v-* layouts use short rules', () => {
+  const r = lintBeats({ scenes: [scene('s1', 0, 6, { layout: 'v-fullbleed', shots: [{ at: 0, type: 'cut' }, { at: 3, type: 'fly' }, { at: 5, type: 'cut' }] })] });
+  assert.equal(count(r, 'shot-gap'), 1);
+});
+
+test('format hint applies when beats has no format', () => {
+  const b = { scenes: [scene('s1', 0, 6, { shots: [{ at: 0, type: 'cut' }, { at: 3, type: 'fly' }, { at: 5, type: 'cut' }] })] };
+  assert.equal(count(lintBeats(b, { format: '9x16' }), 'shot-gap'), 1);
+  assert.equal(count(lintBeats({ ...b, format: '16x9' }, { format: '9x16' }), 'shot-gap'), 0);
+});
