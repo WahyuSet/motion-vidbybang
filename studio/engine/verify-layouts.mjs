@@ -55,6 +55,39 @@ const EXPECTED_SHORT_FULL_LAYOUTS = [
   'cutout-hero'
 ];
 
+const EXPECTED_V_LAYOUTS = [
+  'v-fullbleed',
+  'v-bignum',
+  'v-detail-punch',
+  'v-stack',
+  'v-word-slam',
+  'v-map-zoom'
+];
+
+const V_SNAP_TIMES = [1.8, 5.8, 9.8, 13.8, 17.8, 21.8];
+
+const CATALOG_PROBE = `JSON.stringify({
+  worldTx: getComputedStyle(document.getElementById('world')).transform,
+  s1PhotoOp: getComputedStyle(document.getElementById('s1-photo')).opacity,
+  s4Red: getComputedStyle(document.querySelector('#s4-red1 i')).transform,
+  s7Head: document.getElementById('s7-head').getAttribute('transform'),
+  s8Bar: getComputedStyle(document.getElementById('s8-bar2')).transform,
+  s15ClipW: document.getElementById('s15-clip').getAttribute('width'),
+  s15PeakOp: getComputedStyle(document.getElementById('s15-peak')).opacity,
+  s16LeftTx: getComputedStyle(document.getElementById('s16-txt-l')).transform,
+  s16CutTr: document.getElementById('s16-cutout').style.translate,
+  s19W1Off: document.getElementById('s19-w1').style.strokeDashoffset
+})`;
+
+const V_CATALOG_PROBE = `JSON.stringify({
+  worldTx: getComputedStyle(document.getElementById('world')).transform,
+  s1Media: getComputedStyle(document.getElementById('s1-media')).transform,
+  s2Num: document.getElementById('s2-num').textContent,
+  s4PaneB: getComputedStyle(document.getElementById('s4-pane-b')).clipPath,
+  s5SlamOp: getComputedStyle(document.getElementById('s5-slam')).opacity,
+  s6Route: document.getElementById('s6-route').style.strokeDashoffset
+})`;
+
 const SNAP_TIMES = [2.2, 5.2, 8.2, 11.2, 14.2, 17.2, 20.2, 23.2, 26.2, 29.2, 32.2, 35.2, 38.2, 41.2, 44.2, 47.2, 50.2, 53.2, 56.2];
 
 function assert(cond, msg) {
@@ -70,10 +103,13 @@ async function checkStaticHygiene() {
     path.join(STYLE_DIR, 'catalog-9x16.html'),
     path.join(STYLE_DIR, 'starter-16x9.html'),
     path.join(STYLE_DIR, 'starter-9x16.html'),
+    path.join(STYLE_DIR, 'layouts-v.css'),
+    path.join(STYLE_DIR, 'catalog-9x16-v.html'),
+    path.join(STYLE_DIR, 'catalog-v-timeline.js'),
     path.join(ROOT, 'studio', 'engine', 'svg-kit.js'),
     path.join(ROOT, 'studio', 'engine', 'motion-kit.js')
   ];
-  const strictEmDashFiles = new Set(['layouts.css', 'catalog-timeline.js', 'catalog-16x9.html', 'catalog-9x16.html', 'starter-16x9.html', 'starter-9x16.html', 'svg-kit.js']);
+  const strictEmDashFiles = new Set(['layouts.css', 'catalog-timeline.js', 'catalog-16x9.html', 'catalog-9x16.html', 'starter-16x9.html', 'starter-9x16.html', 'svg-kit.js', 'layouts-v.css', 'catalog-9x16-v.html', 'catalog-v-timeline.js']);
 
   for (const fp of files) {
     const txt = await readFile(fp, 'utf8');
@@ -102,11 +138,20 @@ async function checkStaticHygiene() {
     }
   }
   const starter9 = await readFile(path.join(STYLE_DIR, 'starter-9x16.html'), 'utf8');
-  assert(starter9.includes('is-full'), 'starter-9x16.html belum memakai mode full-bleed (.is-full)');
-  console.log('STATIC_HYGIENE_OK: 9 berkas bersih, 19 layout lengkap di 16x9 & 9x16 (12 layout .is-full + 3 bleed bawaan di Short)');
+  assert(starter9.includes('layouts-v.css') && starter9.includes('ly-v-'), 'starter-9x16.html belum memakai layout native v-* (layouts-v.css)');
+  const vHtml = await readFile(path.join(STYLE_DIR, 'catalog-9x16-v.html'), 'utf8');
+  for (const id of EXPECTED_V_LAYOUTS) {
+    assert(vHtml.includes(`ly-${id}`), `catalog-9x16-v.html kehilangan layout ly-${id}`);
+  }
+  console.log('STATIC_HYGIENE_OK: 12 berkas bersih, 19 layout lengkap di 16x9 & 9x16 (12 layout .is-full + 3 bleed bawaan di Short), 6 layout v-* lengkap, starter memakai v-*');
 }
 
-async function auditCatalogRuntime(htmlFile, expectW, expectH) {
+async function auditCatalogRuntime(htmlFile, expectW, expectH, {
+  snapTimes = SNAP_TIMES,
+  probeExpr = CATALOG_PROBE,
+  probeTimes = [56.2, 47.2, 44.2, 20.2, 11.2, 23.2, 2.2],
+  label = '19/19 layout + peta baseplate + SVG Pro + 2.5D'
+} = {}) {
   const absHtml = path.resolve(htmlFile);
   const cdp = await launchCdp({ width: expectW, height: expectH, gpu: false });
   try {
@@ -120,8 +165,8 @@ async function auditCatalogRuntime(htmlFile, expectW, expectH) {
 
     const forwardSnapshots = {};
 
-    for (let i = 0; i < SNAP_TIMES.length; i++) {
-      const t = SNAP_TIMES[i];
+    for (let i = 0; i < snapTimes.length; i++) {
+      const t = snapTimes[i];
       const slotId = `s${i + 1}`;
       await cdp.evalJs(`(async()=>{ window.OPENER.seek(${t}); await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))); })()`, true);
 
@@ -176,7 +221,11 @@ async function auditCatalogRuntime(htmlFile, expectW, expectH) {
             el.classList.contains('reticle') || el.classList.contains('lc-box') ||
             el.classList.contains('ch-cutout') || el.classList.contains('ch-badge') ||
             el.classList.contains('cp-sub') || el.classList.contains('cs-quote') ||
-            el.classList.contains('rw-node') || el.classList.contains('rw-anchor');
+            el.classList.contains('rw-node') || el.classList.contains('rw-anchor') ||
+            el.classList.contains('v-key') || el.classList.contains('v-num') ||
+            el.classList.contains('v-num-label') || el.classList.contains('v-credit') ||
+            el.classList.contains('v-tag') || el.classList.contains('v-pane') ||
+            el.classList.contains('v-label') || el.classList.contains('v-slam');
 
           if (isLeafBox) {
             if (wmR && hits(r, wmR, 0)) issues.push('Menabrak watermark (' + (el.id || el.className) + ')');
@@ -220,43 +269,21 @@ async function auditCatalogRuntime(htmlFile, expectW, expectH) {
       assert(report.issues.length === 0, `${path.basename(htmlFile)} @ ${t}s (${slotId}):\n  - ${report.issues.join('\n  - ')}`);
       assert(Math.abs(report.rectLeft) <= 2 && Math.abs(report.rectTop) <= 2, `${path.basename(htmlFile)} @ ${t}s (${slotId}) kamera meleset: (${report.rectLeft}, ${report.rectTop})`);
 
-      if (t === 2.2 || t === 11.2 || t === 20.2 || t === 23.2 || t === 44.2 || t === 47.2 || t === 56.2) {
-        forwardSnapshots[t] = await cdp.evalJs(`JSON.stringify({
-          worldTx: getComputedStyle(document.getElementById('world')).transform,
-          s1PhotoOp: getComputedStyle(document.getElementById('s1-photo')).opacity,
-          s4Red: getComputedStyle(document.querySelector('#s4-red1 i')).transform,
-          s7Head: document.getElementById('s7-head').getAttribute('transform'),
-          s8Bar: getComputedStyle(document.getElementById('s8-bar2')).transform,
-          s15ClipW: document.getElementById('s15-clip').getAttribute('width'),
-          s15PeakOp: getComputedStyle(document.getElementById('s15-peak')).opacity,
-          s16LeftTx: getComputedStyle(document.getElementById('s16-txt-l')).transform,
-          s16CutTr: document.getElementById('s16-cutout').style.translate,
-          s19W1Off: document.getElementById('s19-w1').style.strokeDashoffset
-        })`);
+      if (probeTimes.includes(t)) {
+        forwardSnapshots[t] = await cdp.evalJs(probeExpr);
       }
     }
 
-    // Uji scrub deterministik acak: lompat ke 56.2 -> 0.5 -> cek kembali 2.2, 11.2, 20.2, 23.2, 44.2, 47.2, 56.2
-    await cdp.evalJs(`window.OPENER.seek(56.2); window.OPENER.seek(0.5);`);
-    for (const t of [56.2, 47.2, 44.2, 20.2, 11.2, 23.2, 2.2]) {
+    // Uji scrub deterministik acak: lompat ke 56.2 -> 0.5 -> cek kembali 11.2, 20.2, 23.2, 44.2, 47.2, 56.2
+    await cdp.evalJs(`window.OPENER.seek(${Math.max(...probeTimes)}); window.OPENER.seek(0.5);`);
+    for (const t of probeTimes) {
       await cdp.evalJs(`(async()=>{ window.OPENER.seek(${t}); await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))); })()`, true);
-      const back = await cdp.evalJs(`JSON.stringify({
-        worldTx: getComputedStyle(document.getElementById('world')).transform,
-        s1PhotoOp: getComputedStyle(document.getElementById('s1-photo')).opacity,
-        s4Red: getComputedStyle(document.querySelector('#s4-red1 i')).transform,
-        s7Head: document.getElementById('s7-head').getAttribute('transform'),
-        s8Bar: getComputedStyle(document.getElementById('s8-bar2')).transform,
-        s15ClipW: document.getElementById('s15-clip').getAttribute('width'),
-        s15PeakOp: getComputedStyle(document.getElementById('s15-peak')).opacity,
-        s16LeftTx: getComputedStyle(document.getElementById('s16-txt-l')).transform,
-        s16CutTr: document.getElementById('s16-cutout').style.translate,
-        s19W1Off: document.getElementById('s19-w1').style.strokeDashoffset
-      })`);
+      const back = await cdp.evalJs(probeExpr);
       assert(back === forwardSnapshots[t], `${path.basename(htmlFile)} non-deterministik saat scrub mundur ke ${t}s:\n  fwd=${forwardSnapshots[t]}\n  bak=${back}`);
     }
 
     assert(cdp.errors.length === 0, `${path.basename(htmlFile)} console errors: ${JSON.stringify(cdp.errors)}`);
-    console.log(`CATALOG_OK (${path.basename(htmlFile)}, ${meta.W}x${meta.H}): 19/19 layout + peta baseplate + SVG Pro + 2.5D lulus geometri, font>=30px, safezone, watermark, & scrub deterministik`);
+    console.log(`CATALOG_OK (${path.basename(htmlFile)}, ${meta.W}x${meta.H}): ${label} lulus geometri, font>=30px, safezone, watermark, & scrub deterministik`);
   } finally {
     await cdp.close();
   }
@@ -387,9 +414,129 @@ async function testNewMotionPrimitives() {
   }
 }
 
+async function testShortPrimitives() {
+  const tmpDir = await mkdtemp(path.join(os.tmpdir(), 'jk-short-test-'));
+  try {
+    const htmlPath = path.join(tmpDir, 'short-test.html');
+    const tokensUrl = pathToFileURL(path.join(STYLE_DIR, 'tokens.css')).href;
+    const layoutsUrl = pathToFileURL(path.join(STYLE_DIR, 'layouts.css')).href;
+    const brandUrl = pathToFileURL(path.join(ROOT, 'studio', 'brand', 'brand.js')).href;
+    const kitUrl = pathToFileURL(path.join(ROOT, 'studio', 'engine', 'motion-kit.js')).href;
+    const gsapUrl = 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js';
+
+    const testHtml = `<!doctype html><html lang="id"><head><meta charset="utf-8">
+<link rel="stylesheet" href="${tokensUrl}">
+<link rel="stylesheet" href="${layoutsUrl}">
+</head><body><svg id="filters"><defs></defs></svg>
+<div id="stage" style="width:1080px;height:1920px"><div id="shakeWrap"><div id="world"><div class="paper"></div>
+<div class="ly" id="s1" style="left:0;top:0"><div class="ly-pad">
+<div id="kb" style="width:300px;height:300px;background:#E2A83B"></div>
+<div id="mw" style="width:300px;height:200px;background:#D94632"></div>
+<div id="ws" style="font-size:120px">SLAM</div>
+</div></div>
+</div></div><div id="subWrap" class="mode-kinetic"><div id="sub" class="sub-kinetic"></div></div></div>
+<script src="${gsapUrl}"></script><script src="${brandUrl}"></script><script src="${kitUrl}"></script>
+<script>
+  const kit = StudioKit.createStage({
+    W: 1080, H: 1920, dur: 6.0, subMode: 'kinetic', safeBottom: 400,
+    voAlign: { segments: [{ a: 0.2, b: 5.8, t: 'Uji primitif Short deterministik.' }] }
+  });
+  kit.kenBurns('#kb', 0, 4, { to: { scale: 1.2, x: 0, y: -40 } });
+  kit.cam.punch(1.0, 540, 700, 2.0);
+  kit.cam.cut(2.0, 540, 960, 1.0);
+  kit.maskWipe('#mw', 2.5, { dir: 'up' });
+  kit.wordSlam('#ws', 3.5);
+  kit.finalize();
+</script></body></html>`;
+    await writeFile(htmlPath, testHtml, 'utf8');
+
+    const cdp = await launchCdp({ width: 1080, height: 1920, gpu: false });
+    try {
+      await cdp.navigate(pathToFileURL(htmlPath).href + '?clean=1');
+      await cdp.waitOpenerReady();
+      const snap = async (t) => JSON.parse(await cdp.evalJs(`(async()=>{ window.OPENER.seek(${t}); await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))); const g = id => document.getElementById(id); return JSON.stringify({ kbT: g('kb').style.transform, worldT: g('world').style.transform, mwClip: getComputedStyle(g('mw')).clipPath, wsOp: parseFloat(getComputedStyle(g('ws')).opacity), wsT: g('ws').style.transform }); })()`, true));
+      const scaleOf = s => { const m = /scale\(([\d.]+)\)/.exec(s || ''); return m ? Number(m[1]) : NaN; };
+
+      const a05 = await snap(0.5);
+      const a30 = await snap(3.0);
+      assert(a05.kbT && a05.kbT !== a30.kbT, `kenBurns tidak bergerak: 0.5=${a05.kbT} 3.0=${a30.kbT}`);
+      const a13 = await snap(1.3);
+      assert(scaleOf(a13.worldT) > 1.9, `cam.punch belum mencapai z=2 di 1.3s: ${a13.worldT}`);
+      const a195 = await snap(1.95);
+      const a205 = await snap(2.05);
+      assert(scaleOf(a195.worldT) > 1.9, `Sebelum cam.cut skala harus tetap 2: ${a195.worldT}`);
+      assert(scaleOf(a205.worldT) === 1, `cam.cut harus instan ke z=1 di 2.05s: ${a205.worldT}`);
+      const a24 = await snap(2.4);
+      const a32 = await snap(3.2);
+      assert(a24.mwClip === 'inset(100% 0px 0px)', `maskWipe awal salah di 2.4s: ${a24.mwClip}`);
+      assert(a32.mwClip === 'inset(0px)', `maskWipe akhir salah di 3.2s: ${a32.mwClip}`);
+      const a34 = await snap(3.4);
+      const a42 = await snap(4.2);
+      assert(a34.wsOp === 0, `wordSlam harus tersembunyi di 3.4s: ${a34.wsOp}`);
+      assert(a42.wsOp >= 0.99, `wordSlam harus tampil di 4.2s: ${a42.wsOp}`);
+
+      const b13 = await snap(1.3);
+      const b24 = await snap(2.4);
+      assert(JSON.stringify(b13) === JSON.stringify(a13), `Non-deterministik di 1.3s: fwd=${JSON.stringify(a13)} bak=${JSON.stringify(b13)}`);
+      assert(JSON.stringify(b24) === JSON.stringify(a24), `Non-deterministik di 2.4s: fwd=${JSON.stringify(a24)} bak=${JSON.stringify(b24)}`);
+      console.log('SHORT_PRIMITIVES_OK: kenBurns, cam.punch, cam.cut, maskWipe, wordSlam deterministik lulus');
+    } finally {
+      await cdp.close();
+    }
+  } finally {
+    await rm(tmpDir, { recursive: true, force: true });
+  }
+}
+
+async function testPostPunchOverlays(htmlFile, times) {
+  const cdp = await launchCdp({ width: 1080, height: 1920, gpu: false });
+  try {
+    await cdp.navigate(pathToFileURL(path.resolve(htmlFile)).href + '?clean=1&safezone=1');
+    await cdp.waitOpenerReady();
+    await cdp.setViewport(1080, 1920);
+    for (const t of times) {
+      const issues = JSON.parse(await cdp.evalJs(`(async()=>{ window.OPENER.seek(${t}); await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+        const hits = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+        const sub = document.getElementById('sub');
+        const subR = sub.getBoundingClientRect();
+        const subOp = parseFloat(getComputedStyle(sub).opacity);
+        const szR = document.querySelector('.safezone-bottom').getBoundingClientRect();
+        const out = [];
+        for (const el of document.querySelectorAll('.v-credit, .v-key, .v-tag, .v-num, .v-num-label, .v-slam')) {
+          let op = 1;
+          for (let n = el; n && n !== document.body; n = n.parentElement) op *= parseFloat(getComputedStyle(n).opacity);
+          if (op < 0.05) continue;
+          const r = el.getBoundingClientRect();
+          if (r.bottom < 0 || r.top > 1920 || r.right < 0 || r.left > 1080) continue;
+          if (r.bottom > szR.top - 1) out.push(el.id + ' masuk safezone (bottom=' + Math.round(r.bottom) + ')');
+          if (subOp > 0.1 && hits(r, subR)) out.push(el.id + ' menabrak subtitle (' + Math.round(r.top) + '..' + Math.round(r.bottom) + ' vs ' + Math.round(subR.top) + '..' + Math.round(subR.bottom) + ')');
+        }
+        return JSON.stringify(out); })()`, true));
+      assert(issues.length === 0, `${path.basename(htmlFile)} @ ${t}s setelah punch/cut:\n  - ${issues.join('\n  - ')}`);
+    }
+    console.log(`POST_PUNCH_OK (${path.basename(htmlFile)}): teks overlay bebas subtitle & safezone di ${times.join(', ')}s`);
+  } finally {
+    await cdp.close();
+  }
+}
+
 await checkStaticHygiene();
 await auditCatalogRuntime(path.join(STYLE_DIR, 'catalog-16x9.html'), 1920, 1080);
 await auditCatalogRuntime(path.join(STYLE_DIR, 'catalog-9x16.html'), 1080, 1920);
+await auditCatalogRuntime(path.join(STYLE_DIR, 'catalog-9x16-v.html'), 1080, 1920, {
+  snapTimes: V_SNAP_TIMES,
+  probeExpr: V_CATALOG_PROBE,
+  probeTimes: [21.8, 9.8, 1.8, 13.8, 17.8],
+  label: '6/6 layout v-* 9:16-native'
+});
+{
+  const r = spawnSync(process.execPath, [path.join(ROOT, 'studio', 'engine', 'tempo-check.mjs'), path.join(STYLE_DIR, 'catalog-9x16-v.html')], { encoding: 'utf8' });
+  assert(r.status === 0, `catalog-9x16-v.html gagal tempo-check:\n${r.stdout}${r.stderr}`);
+  console.log(`V_TEMPO_OK: ${r.stdout.trim()}`);
+}
 await testRealVideoClipIntegration();
 await testNewMotionPrimitives();
+await testShortPrimitives();
+await testPostPunchOverlays(path.join(STYLE_DIR, 'starter-9x16.html'), [2.6, 3.6, 7.0, 10.6]);
+await testPostPunchOverlays(path.join(STYLE_DIR, 'catalog-9x16-v.html'), [2.8, 7.0, 10.6, 15.0, 18.6, 22.6]);
 console.log('ALL_VERIFY_LAYOUTS_PASSED');

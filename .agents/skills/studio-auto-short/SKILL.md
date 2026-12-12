@@ -1,6 +1,6 @@
 ---
 name: studio-auto-short
-description: Orkestrator automation harian (unattended) khusus Short 9:16 (80-110 dtk) untuk channel Jejakala. Hanya aktif saat prompt diawali "MODE: AUTONOMOUS SHORT". Tidak mengubah alur manual interaktif.
+description: Orkestrator automation harian (unattended) khusus Short 9:16 (55-75 dtk, atau 80-110 dtk bila >= 2 twist) untuk channel Jejakala. Hanya aktif saat prompt diawali "MODE: AUTONOMOUS SHORT". Tidak mengubah alur manual interaktif.
 ---
 
 # Skill Autonomous: Daily Short 9:16 (Jejakala)
@@ -8,7 +8,7 @@ description: Orkestrator automation harian (unattended) khusus Short 9:16 (80-11
 Skill ini **hanya** berjalan ketika prompt secara eksplisit memuat header `MODE: AUTONOMOUS SHORT` (dipicu oleh Antigravity Scheduled Automation harian pukul 15:00 WIB untuk target tayang 19:00 WIB). Pada sesi manual tanpa header ini, **tetap ikuti alur interaktif 6 tahap + 3 Checkpoint wajib di `AGENTS.md`**.
 
 ## Guardrail Mutlak
-1. **Format Terkunci:** Khusus **Short 9:16 (`1080x1920`, target 80-110 detik, 175-240 kata)**. Jangan membuat Long Form 16:9 pada run ini.
+1. **Format Terkunci:** Khusus **Short 9:16 (`1080x1920`)**. Durasi default **55-75 detik (125-170 kata)**; **80-110 detik (175-240 kata)** hanya bila naskah punya **>= 2 twist** (lihat Struktur Short Wajib di `studio-narasi`). Jangan membuat Long Form 16:9 pada run ini.
 2. **NO RASIS / NO SARA:** Dilarang keras memilih topik atau menulis kalimat yang menyinggung ras, agama, suku, antargolongan, ujaran kebencian, klaim sejarah tak terverifikasi, atau provokasi sektarian. Seluruh narasi wajib berbasis fakta arsip/sejarah yang netral dan edukatif.
 3. **Anti-Duplikat:** Selalu periksa `projects/topics-log.json` dan daftar folder `projects/*` sebelum menetapkan slug/topik.
 4. **Hukum Visual Bang Motion Tetap Berlaku:** Palet 3 *Midnight Archival* (`#0D1117 -> #151D28`, `#F0ECE2`, `#E2A83B`, `#D94632`), watermark `JEJAKALA`, tanpa em dash (`—`), tanpa `<section>` slide, tanpa `Date.now()` / `Math.random()`, safe zone bawah `400px`, subtitle Karaoke Pop di `bottom: 430px`.
@@ -27,8 +27,10 @@ Skill ini **hanya** berjalan ketika prompt secara eksplisit memuat header `MODE:
 ### Langkah 1 · Naskah Short Lisan Mengalir (`studio-narasi`)
 Terapkan seluruh aturan bahasa lisan mengalir anti-AI & anti-kalke di `.agents/skills/studio-narasi/SKILL.md` (5 ketukan cerita, variasi ritme pendek + mengalir 15-22 kata, pelaku aktif jelas, ramah lidah TTS tanpa istilah asing berbelit, nol em dash, dan jalankan loop **Draft -> Audit -> Final**):
 - Buat folder `projects/<slug>/` (`assets/`, `short/`, `qa/short/`, `dist/`).
-- Tulis `projects/<slug>/vo-script.md` (berisi `## Daftar Ejaan Resmi` untuk Whisper `--script` + naskah Short **175-240 kata**).
+- Ikuti **Struktur Short Wajib** di `studio-narasi`: 3 kandidat hook, Pertanyaan Utama yang baru terjawab di ±80% durasi, re-hook tiap 15-20 dtk, penutup loop ke kalimat pertama.
+- Tulis `projects/<slug>/vo-script.md` (berisi `## Daftar Ejaan Resmi` untuk Whisper `--script`, `## Hook Kandidat`, `## Struktur Short`, `## Peta Visual Short`, + naskah Short **125-170 kata**, atau **175-240 kata** bila >= 2 twist).
 - Tulis `projects/<slug>/vo-short-clean.txt` (murni teks lisan bersih hasil revisi Final tanpa heading, nomor, atau markdown).
+- Jalankan `node studio/engine/lint-vo.mjs projects/<slug>/vo-short-clean.txt`. Jika `LINT_FAIL`, perbaiki naskah lalu ulangi lint sebelum TTS (maks 2x; jika tetap gagal, ikuti Fail-Safe `NEEDS_REVIEW`).
 
 ### Langkah 2 · TTS Otomatis & Auto-Sync Whisper
 ```bash
@@ -36,11 +38,12 @@ node studio/engine/tts.mjs projects/<slug>/vo-short-clean.txt projects/<slug>/as
 # Pakai python3 di Linux cloud (Remote Agents) atau python di Windows
 python3 studio/engine/align-vo.py projects/<slug>/assets/vo-short.wav --out-dir projects/<slug>/short --script projects/<slug>/vo-script.md --fps 30
 ```
-- Catat `provider` dan `durationSec` dari output `TTS_OK`. Jika `durationSec < 75` atau `> 115`, perbaiki panjang `vo-short-clean.txt` sekali lalu ulangi Langkah 2.
+- Catat `provider` dan `durationSec` dari output `TTS_OK`. Batas wajar `durationSec`: **50-80** (default 1 twist) atau **75-115** (mode >= 2 twist). Di luar batas itu, perbaiki panjang `vo-short-clean.txt` sekali lalu ulangi Langkah 2.
 - Periksa `short/subtitles.srt` dan perbaiki ejaan nama asing/istilah yang salah dengar Whisper di `subtitles.srt`, `vo-align.json`, dan `vo-align.js`.
 
 ### Langkah 3 · Beat Sheet & Audio Plan (`studio-see-what-you-say`)
-- Susun `projects/<slug>/short/beats.json` berisi **7-10 adegan** (minimal **5 layout berbeda** dari katalog 19 layout, dilarang layout sama berurutan, selipkan 1-2 adegan kertas arsip `.ly-surface-paper` agar mata penonton segar di durasi ~95 detik, jaga *Tempo Sub-Beat Anti-Diam* maks 4-6 detik tanpa elemen/gerak baru, dan pastikan **frame `0.0-1.5s`** memiliki headline singkat + foto hero kuat sebagai cover).
+- Susun `projects/<slug>/short/beats.json` berisi **7-10 adegan** mengikuti **Aturan Khusus Short 9:16** (`studio-see-what-you-say` bagian 3b): minimal 60% durasi memakai layout native `v-*`, minimal 4 layout berbeda, dilarang layout sama berurutan, setiap adegan punya `shots` (satu framing maks 2,5 dtk di 10 dtk pertama dan maks 4 dtk setelahnya), headline 1-3 kata, 1-2 adegan kertas arsip `.ly-surface-paper` boleh dipakai, dan **frame `1.2s`** memakai `v-fullbleed` atau `v-word-slam` dengan foto kontras tinggi sebagai cover.
+- Jalankan `node studio/engine/lint-vo.mjs projects/<slug>/short/beats.json` dan perbaiki headline sampai `LINT_OK`.
 - Susun `projects/<slug>/short/audio.json` memakai BGM & SFX yang benar-benar ada di `studio/sound-pack/` (BGM volume `0.10-0.14`, SFX `0.18-0.28`, `chapters: ["../dist/<slug>-9x16-video.mp4"]`, `vo: "../assets/vo-short.wav"`).
 
 ### Langkah 4 · Aset Berlisensi & Self-Audit Gate 1 (Asset Triage)
@@ -59,18 +62,20 @@ python3 studio/engine/align-vo.py projects/<slug>/assets/vo-short.wav --out-dir 
    Buka `projects/<slug>/qa/assets-sheet.png` dengan `read_file`. Jika ada foto salah/terbalik/watermark/pecah, ganti aset tersebut sebelum menulis HTML.
 
 ### Langkah 5 · Bangun Short HTML & Self-Audit Gate 2 (Visual Gate)
-1. Bangun `projects/<slug>/short/index.html` berbasis `studio/styles/jurnalisme-visual/starter-9x16.html` dan blueprint full-bleed `.is-full` di `catalog-9x16.html` (`1080x1920`, `safeBottom: 400`, `subMode: 'kinetic'`, `maxWords: 4`, muat `vo-align.js`, gunakan `kit.bleed()` untuk foto/peta latar penuh, `dur` tepat mengikuti `durationSec` VO + `0.4s` nafas akhir).
-2. Jalankan **Self-Audit Gate 2** (ambil 6-8 titik waktu mewakili setiap adegan termasuk `1.2s` untuk cover):
+1. Bangun `projects/<slug>/short/index.html` berbasis `studio/styles/jurnalisme-visual/starter-9x16.html` (layout native `v-*`), blueprint `catalog-9x16-v.html`, dan blueprint full-bleed `.is-full` di `catalog-9x16.html` untuk instrumen data/dokumen (`1080x1920`, `safeBottom: 400`, `subMode: 'kinetic'`, `maxWords: 4`, muat `vo-align.js`, gunakan `kit.bleed()` untuk foto/peta latar penuh pada layout `.is-full`, `dur` tepat mengikuti `durationSec` VO + `0.4s` nafas akhir).
+2. Jalankan **Self-Audit Gate 2**. Pertama cek tempo, lalu potret 6-8 titik waktu mewakili setiap adegan termasuk `1.2s` untuk cover:
    ```powershell
+   node studio/engine/tempo-check.mjs projects/<slug>/short/index.html
    node studio/engine/snap.mjs projects/<slug>/short/index.html projects/<slug>/qa/short 1.2 <t2> <t3> <t4> <t5> <t6> --safezone --sheet
    ```
-3. Periksa output CLI (`ERRORS: []`, semua `imgs` berstatus `ok: true`) **dan** baca `projects/<slug>/qa/short/contact-sheet.png` dengan `read_file`:
+3. Pastikan `tempo-check` mencetak `TEMPO_OK`. Bila `TEMPO_FAIL`, tambahkan shot (`cam.punch`, `cam.cut`, `wordSlam`, `fly`) di rentang detik yang dilaporkan; ini dihitung sebagai satu siklus perbaikan.
+4. Periksa output CLI snap (`ERRORS: []`, semua `imgs` berstatus `ok: true`) **dan** baca `projects/<slug>/qa/short/contact-sheet.png` dengan `read_file`:
    - Nol teks terpotong / keluar bingkai.
    - Nol elemen konten masuk ke bawah garis merah safe zone `400px`.
    - Subtitle Karaoke Pop (`bottom: 430px`) tidak menimpa headline atau kartu bukti.
    - Frame `1.2s` layak sebagai cover Short.
-4. Jika ada temuan, perbaiki `short/index.html` lalu jalankan `snap.mjs` ulang (**maksimal 2x siklus perbaikan**).
-5. **Fail-Safe:** Jika setelah 2x perbaikan masih ada error/pelanggaran visual:
+5. Jika ada temuan, perbaiki `short/index.html` lalu jalankan `tempo-check.mjs` dan `snap.mjs` ulang (**maksimal 2x siklus perbaikan**, gabungan tempo dan visual).
+6. **Fail-Safe:** Jika setelah 2x perbaikan masih ada error/pelanggaran visual:
    - Catat episode ke `projects/topics-log.json` dengan `"status": "NEEDS_REVIEW"`.
    - Kirim laporan Telegram:
      ```powershell

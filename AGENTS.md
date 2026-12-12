@@ -15,14 +15,14 @@ Aturan ini mengunci alur produksi video Long Form (16:9) dan Short Form (9:16) d
 
 Setiap episode baru wajib mengikuti urutan ini tanpa melompati checkpoint:
 
-1. **Tahap 1 · Narasi (`studio-narasi`):** Susun naskah lisan terstruktur di `projects/<slug>/vo-script.md` (Long multi-bab ≤ 90 dtk/bab + turunan Short 80-110 dtk) sekaligus **naskah bersih siap copy-paste TTS** tanpa heading/nomor/markdown di `vo-long-clean.txt` dan `vo-short-clean.txt` (plus tampilkan blok teks bersihnya langsung di chat).
+1. **Tahap 1 · Narasi (`studio-narasi`):** Susun naskah lisan terstruktur di `projects/<slug>/vo-script.md` (Long multi-bab ≤ 90 dtk/bab + turunan Short 55-75 dtk, atau 80-110 dtk bila naskah punya ≥ 2 twist; hook, pertanyaan utama, re-hook, dan penutup loop wajib) sekaligus **naskah bersih siap copy-paste TTS** tanpa heading/nomor/markdown di `vo-long-clean.txt` dan `vo-short-clean.txt` (plus tampilkan blok teks bersihnya langsung di chat). Naskah bersih wajib lolos `node studio/engine/lint-vo.mjs` (`LINT_OK`) sebelum Tahap 2.
 2. **Tahap 2 · VO & Auto-Sync (`studio/engine/align-vo.py`):** User generate audio VO dari luar (`assets/vo-long.wav` dan/atau `assets/vo-short.wav`), lalu jalankan `align-vo.py --script vo-script.md` untuk menghasilkan `vo-align.json`, `vo-align.js` (bebas CORS `file://`), `subtitles.srt`, dan `chapters.json` (batas bab kelipatan frame eksak).
 3. **Tahap 3 · See What You Say (`studio-see-what-you-say`):** Petakan 1-ke-1 setiap frasa VO dengan entitas visual wajib tampil, gerak kamera, dan titik SFX di `beats.json` + `audio.json`.
    - **CHECKPOINT 1 (WAJIB ACC USER):** Tunjukkan ringkasan naskah, cek ejaan `subtitles.srt`, dan tabel Beat Sheet kepada user. Dilarang download aset atau menulis kode HTML sebelum ACC.
 4. **Tahap 4 · Produksi Visual (`studio-produksi-visual`):**
    - Kumpulkan aset foto berlisensi + jalankan **Asset Triage** (`node studio/engine/snap.mjs --assets <dir> <out.png>`) dan periksa lembar kontak aset dengan mata agar tidak ada foto salah/terbalik.
    - Bangun bab HTML 16:9 (`long/ch01.html`, dst.) dan/atau 9:16 (`short/index.html`) memakai `studio/styles/<gaya>/` + `studio/engine/motion-kit.js`.
-   - Jalankan **Visual Gate** (`node studio/engine/snap.mjs <htmlFile> <qaDir> <detik...> --safezone --sheet`) dan periksa lembar kontak secara visual.
+   - Jalankan **Visual Gate** (`node studio/engine/snap.mjs <htmlFile> <qaDir> <detik...> --safezone --sheet`) dan periksa lembar kontak secara visual. Untuk Short 9:16, Visual Gate juga wajib lolos `node studio/engine/lint-vo.mjs short/beats.json` (`LINT_OK`) dan `node studio/engine/tempo-check.mjs short/index.html` (`TEMPO_OK`), serta memakai layout native `v-*` (`layouts-v.css`) sesuai aturan Short di `studio-see-what-you-say`.
    - **CHECKPOINT 2 (WAJIB ACC USER SEBELUM RENDER):** Tunjukkan lembar kontak Visual Gate (`--safezone`) ke user. Dilarang menjalankan `render.mjs` sebelum user ACC visual & posisi subtitle.
 5. **Tahap 5 · Render & Audio Mix (`render.mjs` + `mix-audio.mjs`):**
    - Render tiap bab ke MP4 `bt709 yuv420p` exact-frame via `render.mjs`.
@@ -34,6 +34,6 @@ Setiap episode baru wajib mengikuti urutan ini tanpa melompati checkpoint:
 ## Mode Autonomous Harian (Khusus Short 9:16)
 
 Alur interaktif 6 tahap + 3 Checkpoint di atas tetap merupakan **default mutlak** untuk semua sesi manual. Pengecualian hanya berlaku bila prompt secara eksplisit diawali `MODE: AUTONOMOUS SHORT` (dipicu oleh scheduled automation harian):
-- Jalankan protokol penuh di `.agents/skills/studio-auto-short/SKILL.md` (khusus Short 9:16 80-110 dtk, 1 episode/hari, cakupan sejarah Nusantara & Dunia bebas, wajib **NO RASIS / NO SARA**).
+- Jalankan protokol penuh di `.agents/skills/studio-auto-short/SKILL.md` (khusus Short 9:16 55-75 dtk, atau 80-110 dtk bila ≥ 2 twist, 1 episode/hari, cakupan sejarah Nusantara & Dunia bebas, wajib **NO RASIS / NO SARA**).
 - Checkpoint 1 & 2 berubah menjadi **Self-Audit Gate** (inspeksi `assets-sheet.png` & `contact-sheet.png` via `read_file`, maks 2x perbaikan otomatis; jika tetap gagal, wajib berhenti dengan status `NEEDS_REVIEW` tanpa upload ke Buffer).
 - Output akhir yang lolos QA otomatis dijadwalkan tayang pukul **19:00 WIB** di **Buffer** (`BUFFER_POST_MODE=scheduled`, bisa diganti ke `draft` lewat `.env`) dan mengirim laporan monitoring + `contact-sheet.png` ke **Telegram Bot**.

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Katalog 6 Layout Native Short 9:16 (v-*) Jejakala</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,600;1,6..72,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="layouts.css">
+<link rel="stylesheet" href="layouts-v.css">
+</head>
+<body>
+<svg id="filters" aria-hidden="true"><defs></defs></svg>
+
+<div id="stage" style="width:1080px;height:1920px">
+  <div id="shakeWrap">
+    <div id="world">
+      <div class="paper"></div>
+
+      <!-- V1. v-fullbleed (0 - 4s): foto penuh + kata kunci besar di zona bawah -->
+      <div class="ly ly-v-fullbleed" id="s1" style="left:0px;top:0px">
+        <div class="bleed-wrap">
+          <img class="v-media" id="s1-media" src="../../assets/maps/nusantara-archival.jpg" alt="Peta arsip Nusantara">
+          <div class="v-scrim"></div>
+        </div>
+        <div class="v-zone is-bottom">
+          <div class="v-tag" id="s1-tag">NUSANTARA · 1883</div>
+          <div class="line v-key in-flow" id="s1-key">Satu pulau <span class="hl"><i></i>lenyap</span></div>
+        </div>
+        <div class="v-credit" id="s1-src">ILUSTRASI KARTOGRAFI</div>
+      </div>
+
+      <!-- V2. v-bignum (4 - 8s): angka raksasa di tengah -->
+      <div class="ly ly-v-bignum" id="s2" style="left:1800px;top:0px">
+        <div class="bleed-wrap">
+          <img class="v-media" id="s2-media" src="../../assets/maps/eropa-mediterania-archival.jpg" alt="Peta arsip Eropa dan Mediterania">
+          <div class="v-scrim"></div>
+        </div>
+        <div class="v-zone is-center">
+          <div class="v-tag" id="s2-tag">JARAK TEMPUH</div>
+          <div class="v-num" id="s2-num">0</div>
+          <div class="v-num-label" id="s2-label">Kilometer jalur dagang</div>
+        </div>
+        <div class="v-credit" id="s2-src">ILUSTRASI KARTOGRAFI</div>
+      </div>
+
+      <!-- V3. v-detail-punch (8 - 12s): reticle mengunci detail, kamera punch-in lalu cut balik -->
+      <div class="ly ly-v-detail-punch" id="s3" style="left:3600px;top:0px">
+        <div class="bleed-wrap">
+          <img class="v-media" id="s3-media" src="../../assets/maps/dunia-archival.jpg" alt="Peta arsip dunia">
+          <div class="v-scrim"></div>
+        </div>
+        <div class="reticle" id="s3-reticle" style="left:620px;top:470px">
+          <div id="s3-reticle-svg"></div>
+          <div class="reticle-tag">TITIK DETAIL</div>
+        </div>
+        <div class="v-zone is-bottom">
+          <div class="v-tag" id="s3-tag">PERHATIKAN</div>
+          <div class="line v-key in-flow" id="s3-key">Lihat <span class="hl"><i></i>detailnya</span></div>
+        </div>
+        <div class="v-credit" id="s3-src">ILUSTRASI KARTOGRAFI</div>
+      </div>
+
+      <!-- V4. v-stack (12 - 16s): dua foto selebar layar, dulu vs kini -->
+      <div class="ly ly-v-stack" id="s4" style="left:5400px;top:0px">
+        <div class="v-pane is-a" id="s4-pane-a">
+          <div class="bleed-wrap"><img id="s4-img-a" src="../../assets/maps/nusantara-archival.jpg" alt="Arsip lama"></div>
+          <div class="v-label">DULU · 1883</div>
+        </div>
+        <div class="v-pane is-b" id="s4-pane-b">
+          <div class="bleed-wrap"><img id="s4-img-b" src="../../assets/maps/dunia-archival.jpg" alt="Kondisi kini"></div>
+          <div class="v-label">KINI</div>
+        </div>
+        <div class="stamp" id="s4-stamp">BERUBAH</div>
+        <div class="v-credit" id="s4-src">ILUSTRASI KARTOGRAFI</div>
+      </div>
+
+      <!-- V5. v-word-slam (16 - 20s): satu frasa raksasa di kertas arsip -->
+      <div class="ly ly-v-word-slam ly-surface-paper" id="s5" style="left:7200px;top:0px">
+        <div class="v-zone is-center">
+          <div class="v-tag" id="s5-tag">PLOT TWIST</div>
+          <div class="v-slam" id="s5-slam">Bukan <span class="em-red">gempa</span></div>
+        </div>
+      </div>
+
+      <!-- V6. v-map-zoom (20 - 24s): peta setinggi layar, rute + pin, kamera punch ke lokasi -->
+      <div class="ly ly-v-map-zoom" id="s6" style="left:9000px;top:0px">
+        <div class="bleed-wrap">
+          <img class="v-media" id="s6-media" src="../../assets/maps/dunia-archival.jpg" alt="Peta arsip dunia">
+          <div class="v-scrim"></div>
+          <svg class="v-map-ov" width="1080" height="1920" viewBox="0 0 1080 1920" aria-label="Rute peta">
+            <path id="s6-route" d="M260 980 Q520 640 780 720" fill="none" stroke="#E2A83B" stroke-width="10" stroke-dasharray="18 12" stroke-linecap="round"/>
+            <g id="s6-pin">
+              <circle id="s6-pulse" cx="780" cy="720" r="34" fill="none" stroke="#D94632" stroke-width="5"/>
+              <circle cx="780" cy="720" r="18" fill="#D94632"/>
+              <text x="780" y="662" text-anchor="middle" fill="#F0ECE2" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="52">LOKASI</text>
+            </g>
+          </svg>
+        </div>
+        <div class="v-zone is-bottom">
+          <div class="v-tag" id="s6-tag">JALUR DAGANG</div>
+          <div class="line v-key in-flow" id="s6-key">Rute <span class="hl"><i></i>emas</span></div>
+        </div>
+        <div class="v-credit" id="s6-src">ILUSTRASI KARTOGRAFI</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grain" id="grain"></div>
+  <div class="tint-red" id="tintRed"></div>
+  <div class="vig"></div>
+  <div id="subWrap" class="mode-kinetic"><div id="sub" class="sub-kinetic"></div></div>
+
+  <div id="dbg">
+    <button id="dPlay" type="button">Pause</button>
+    <input id="dScrub" type="range" min="0" max="1000" value="0" aria-label="Scrub timeline">
+    <span id="dClock">0.00s</span>
+  </div>
+</div>
+
+<audio id="vo" src="" preload="auto"></audio>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="../../brand/brand.js"></script>
+<script src="../../engine/svg-kit.js"></script>
+<script src="../../engine/motion-kit.js"></script>
+<script src="catalog-v-timeline.js"></script>
+<script>window.buildCatalogVStage();</script>
+</body>
+</html>

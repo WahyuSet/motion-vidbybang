@@ -198,7 +198,13 @@
       settle: (cutAt, x, y, z, dur = 0.85) =>
         tl.to(C, { x, y, z: z * 0.93, duration: dur, ease: 'power3.out', onUpdate: applyCam }, cutAt),
       breath: (a, b, z) =>
-        tl.to(C, { z, duration: Math.max(0.1, b - a), ease: 'sine.inOut', onUpdate: applyCam }, a)
+        tl.to(C, { z, duration: Math.max(0.1, b - a), ease: 'sine.inOut', onUpdate: applyCam }, a),
+      /* Hard cut ala Short: pindah instan tanpa tween */
+      cut: (at, x, y, z) =>
+        tl.set(C, { x, y, z, onUpdate: applyCam }, at),
+      /* Punch-in cepat ke detail */
+      punch: (at, x, y, z, dur = 0.22) =>
+        tl.to(C, { x, y, z, duration: dur, ease: 'expo.out', onUpdate: applyCam }, at)
     };
 
     /* --- Primitif Gerak Dasar --- */
@@ -586,6 +592,34 @@
       }
     }
 
+    /* --- Primitif Short 9:16: Ken Burns, Mask Wipe, Word Slam --- */
+    function kenBurns(sel, a, b, { from = { scale: 1.0, x: 0, y: 0 }, to = { scale: 1.12, x: 0, y: -30 } } = {}) {
+      const el = $(sel);
+      if (!el) return;
+      tl.fromTo(el, { ...from }, { ...to, duration: Math.max(0.1, b - a), ease: 'none', immediateRender: false }, a);
+    }
+    const WIPE_FROM = {
+      up: 'inset(100% 0 0 0)',
+      down: 'inset(0 0 100% 0)',
+      right: 'inset(0 100% 0 0)',
+      left: 'inset(0 0 0 100%)'
+    };
+    function maskWipe(sel, at, { dir = 'up', dur = 0.5 } = {}) {
+      const el = $(sel);
+      if (!el) return;
+      const start = WIPE_FROM[dir] || WIPE_FROM.up;
+      tl.set(el, { clipPath: start, opacity: 0 }, 0);
+      tl.set(el, { opacity: 1 }, at);
+      tl.fromTo(el, { clipPath: start }, { clipPath: 'inset(0 0 0 0)', duration: dur, ease: 'power3.inOut', immediateRender: false }, at);
+    }
+    function wordSlam(sel, at, { scaleFrom = 2.4, dur = 0.32, shakeAmp = 6 } = {}) {
+      const el = $(sel);
+      if (!el) return;
+      tl.set(el, { opacity: 0, scale: scaleFrom }, 0);
+      tl.fromTo(el, { opacity: 0, scale: scaleFrom }, { opacity: 1, scale: 1, duration: dur, ease: 'expo.out', immediateRender: false }, at);
+      if (shakeAmp > 0) addShake(at + dur * 0.6, 0.24, shakeAmp);
+    }
+
     /* --- Subtitle HUD Deterministik (Editorial Bar & Karaoke Pop / Kinetic Word-Highlight) --- */
     const rawSegs = (opts.voAlign && Array.isArray(opts.voAlign.segments)) ? opts.voAlign.segments : [];
     const subMutes = Array.isArray(opts.subSuppress)
@@ -828,6 +862,11 @@
         clipsReady() {
           return clips.every(c => c.el.readyState >= 2);
         },
+        tempoEvents() {
+          const ev = tl.getChildren(false, true, true).map(c => ({ t: c.startTime(), d: c.totalDuration() }));
+          for (const c of clips) ev.push({ t: c.at, d: 0 });
+          return ev;
+        },
         seekFrame(t) {
           global.OPENER.seek(t);
           return clips.length ? seekClips(t) : Promise.resolve();
@@ -907,6 +946,7 @@
       splitAround, clusterPop, spliceFlash, muteSub,
       addShake, stampSlam, docHighlight, counter, mapRoute, chartReveal, clip,
       barGrow, redactReveal, reticleLock, gridPop,
+      kenBurns, maskWipe, wordSlam,
       finalize
     };
   }

@@ -1,0 +1,100 @@
+/* =========================================================================
+   Style Pack #1: Jurnalisme Visual - Layout Native Short 9:16 (prefiks v-)
+   Dirancang khusus 1080x1920, bukan turunan 16:9:
+   - Media penuh layar (.bleed-wrap) sebagai default, teks overlay di atasnya
+   - Zona teks y 116..1240, baris kredit tetap y 1252, subtitle kinetic y ~1333..1490
+   - Safe zone bawah 400px tetap kosong dari teks konten
+   Katalog: catalog-9x16-v.html · Timeline: catalog-v-timeline.js
+   ========================================================================= */
+
+/* --- Komponen bersama --- */
+#stage.ratio-9x16 .ly[class*="ly-v-"]{overflow:hidden}
+
+#stage.ratio-9x16 .ly .bleed-wrap{
+  position:absolute;inset:0;overflow:hidden;z-index:1;
+}
+#stage.ratio-9x16 .v-media{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;display:block;transform-origin:50% 50%;
+  will-change:transform;
+}
+#stage.ratio-9x16 .v-scrim{
+  position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,
+    rgba(8,11,16,.70) 0%,
+    rgba(8,11,16,0) 22%,
+    rgba(8,11,16,0) 46%,
+    rgba(8,11,16,.80) 70%,
+    rgba(8,11,16,.94) 100%);
+}
+#stage.ratio-9x16 .v-zone{
+  position:absolute;left:64px;right:64px;top:116px;bottom:680px;z-index:4;
+  display:flex;flex-direction:column;gap:22px;
+}
+#stage.ratio-9x16 .v-zone.is-bottom{justify-content:flex-end}
+#stage.ratio-9x16 .v-zone.is-center{justify-content:center;align-items:center;text-align:center}
+
+#stage.ratio-9x16 .v-tag{
+  align-self:flex-start;opacity:0;
+  font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:30px;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--accent);
+  padding:6px 14px;background:rgba(13,17,23,.82);border-left:5px solid var(--accent);
+}
+#stage.ratio-9x16 .v-zone.is-center .v-tag{align-self:center}
+
+#stage.ratio-9x16 .v-key{
+  position:relative;font-size:132px;line-height:.95;letter-spacing:-.01em;
+  text-shadow:0 8px 32px rgba(0,0,0,.85);
+}
+
+#stage.ratio-9x16 .v-credit{
+  position:absolute;right:64px;top:1252px;z-index:5;opacity:0;
+  font-family:"IBM Plex Mono",monospace;font-size:30px;
+  color:rgba(240,236,226,.78);white-space:nowrap;
+  text-shadow:0 2px 10px rgba(0,0,0,.9);
+}
+
+/* --- v-bignum: angka raksasa --- */
+#stage.ratio-9x16 .ly-v-bignum .v-media{opacity:.35;filter:grayscale(.4)}
+#stage.ratio-9x16 .v-num{
+  opacity:0;font-weight:800;font-size:300px;line-height:.9;letter-spacing:-.02em;
+  color:var(--accent);font-variant-numeric:tabular-nums;
+  text-shadow:0 12px 48px rgba(0,0,0,.8);
+}
+#stage.ratio-9x16 .v-num-label{
+  opacity:0;font-weight:700;font-size:44px;line-height:1.1;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--ink);max-width:820px;
+}
+
+/* --- v-detail-punch: reticle di titik detail foto --- */
+#stage.ratio-9x16 .ly-v-detail-punch .reticle{z-index:3}
+
+/* --- v-stack: dua foto selebar layar, ditumpuk --- */
+#stage.ratio-9x16 .v-pane{
+  position:absolute;left:0;right:0;height:540px;overflow:hidden;z-index:2;
+  box-shadow:0 18px 48px rgba(0,0,0,.6);
+}
+#stage.ratio-9x16 .v-pane.is-a{top:116px}
+#stage.ratio-9x16 .v-pane.is-b{top:676px;border-top:6px solid var(--accent)}
+#stage.ratio-9x16 .v-pane img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#stage.ratio-9x16 .v-label{
+  position:absolute;left:64px;bottom:24px;z-index:3;
+  font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:32px;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--ink);
+  padding:6px 14px;background:rgba(13,17,23,.86);
+}
+#stage.ratio-9x16 .v-pane.is-b .v-label{color:var(--bg-1);background:var(--accent)}
+#stage.ratio-9x16 .ly-v-stack .stamp{right:64px;top:1020px;font-size:72px;z-index:6}
+
+/* --- v-word-slam: satu kata/frasa raksasa --- */
+#stage.ratio-9x16 .v-slam{
+  opacity:0;font-weight:800;font-size:220px;line-height:.9;letter-spacing:-.02em;
+  text-transform:uppercase;text-wrap:balance;color:var(--ink);
+  transform-origin:50% 55%;
+}
+#stage.ratio-9x16 .ly-surface-paper .v-tag{background:var(--chip-bg)}
+#stage.ratio-9x16 .ly-surface-paper .v-slam .em-red{color:var(--danger)}
+
+/* --- v-map-zoom: peta setinggi layar + pin & rute --- */
+#stage.ratio-9x16 .ly-v-map-zoom .v-media{filter:sepia(.25) saturate(.9) brightness(.82)}
+#stage.ratio-9x16 .v-map-ov{position:absolute;inset:0;z-index:3;overflow:visible}
