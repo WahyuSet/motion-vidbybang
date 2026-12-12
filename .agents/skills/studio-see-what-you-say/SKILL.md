@@ -44,7 +44,7 @@ Prinsip inti: **penonton harus MELIHAT apa yang baru saja mereka DENGAR pada det
 4. **Aturan Rotasi Komposisi, Tempo Sub-Beat, & Polarity Shift Wajib:**
    - **Dilarang memakai `layout` yang sama di 2 adegan berurutan.**
    - Satu bab Long Form (6-8 adegan) minimal memakai **4 `layout` berbeda**; satu Short 9:16 minimal **4 `layout` berbeda** (lihat 3b; di Short utamakan visual layar penuh lewat layout native `v-*` atau varian full-bleed `.is-full` di `catalog-9x16.html`, sambil menyelipkan layout klasik seperti `collage-spread` atau `recap-web` untuk variasi ritme).
-   - Maksimal **2 adegan berbasis foto/video beruntun** sebelum menyelipkan instrumen non-foto (`doc-redact`, `timeline-track`, `map-tactical`, `stat-compare`, `scale-grid`, `line-chart`, `recap-web`).
+   - Maksimal **2 adegan berbasis foto/video beruntun** sebelum menyelipkan instrumen non-foto (`doc-redact`, `timeline-track`, `map-tactical`, `stat-compare`, `scale-grid`, `line-chart`, `recap-web`; di Short juga `v-bignum`, `v-word-slam`, dan `v-map-zoom`, walau ada foto/peta redup di belakangnya, karena fokusnya angka, kata, atau rute).
    - **Tempo Sub-Beat Anti-Diam:** Di 20-30 detik pembuka (*Hook*), rencanakan 1 aksi visual/geser fokus kamera setiap **2,5-3,5 detik**. Di isi bab, rencanakan minimal 1 sub-beat akresi atau pergeseran fokus tiap **4-6 detik** (dilarang membiarkan visual statis > 6 detik tanpa elemen/gerak baru).
    - **Polarity Shift Terkendali (Long Form 5-10 menit; Short lihat 3b poin 7):** Pertahankan latar *Midnight Archival* gelap sebagai basis **70-75%** durasi. Sisipkan 1-2 adegan **Kertas Arsip Hangat (`.ly-surface-paper`, 15-20% durasi)** saat memakai `cutout-hero` atau `collage-spread` agar mata penonton tetap segar, serta gunakan `chapter-poster` (`.ly-surface-crimson`) di awal bab besar atau momen *plot twist*.
    - **Smart Subtitle Suppression (16:9 Long Form):** Catat rentang detik `"subSuppress": true` pada adegan tipografi penuh seperti `chapter-poster` agar subtitle bawah tidak ganda/bertabrakan dengan teks raksasa di layar.
@@ -57,9 +57,13 @@ Short ditonton di ponsel sambil menggulir, jadi bahasanya berbeda dari Long Form
 3. **Gambar penuh layar sebagai default:** foto mengisi 1080x1920 (`v-*`: `.bleed-wrap` + `.v-media` + `.v-scrim`; layout lama: `.is-full` + `.bleed-wrap` + `kit.bleed()`). Kartu/kotak berbingkai kecil hanya untuk dokumen dan data.
 4. **Headline = kata kunci 1-3 kata** (`.v-key`, 132px), tidak mengulang kalimat subtitle. Angka kunci tampil raksasa (`.v-num`, 300px).
 5. **Frame cover 1,2 dtk:** wajib `v-fullbleed` atau `v-word-slam` dengan foto kontras tinggi (hindari klip abu-abu pudar) dan kata kunci sudah terbaca.
-6. **Punch-in dengan teks overlay:** sebelum `cam.punch` ke detail, sembunyikan teks overlay adegan (`unsay`/`unlabel` ±0,3 dtk sebelumnya). Teks ikut membesar saat zoom dan bisa jatuh ke safe zone.
-7. **Permukaan kertas** (`.ly-surface-paper`) boleh 1-2 adegan di Short, terutama untuk `v-word-slam` saat twist.
+6. **Punch-in dengan teks overlay: pakai lapisan `#hud`.** Teks di dalam `#world` ikut membesar saat `cam.punch` dan bisa jatuh ke safe zone. Taruh teks overlay adegan punch-in (tag, kata kunci, kredit) di `<div id="hud">` di luar `#world` (lihat starter dan `catalog-9x16-v.html` adegan 3 & 6), lalu tampilkan/sembunyikan per adegan dengan `say`/`unsay`/`label`/`unlabel`. Wajib untuk `v-detail-punch`, `v-map-zoom`, dan punch z >= 1.3 di layout mana pun. Label yang tetap di dunia (mis. label reticle) letakkan di atas titik zoom, bukan di bawahnya.
+7. **Permukaan kertas** (`.ly-surface-paper`) boleh 1-2 adegan di Short, terutama untuk `v-word-slam` saat twist. Subtitle tanpa box sulit terbaca di permukaan terang: `v-word-slam` kertas sudah punya gradasi gelap otomatis di belakang zona subtitle; untuk permukaan terang lain tambahkan `<div class="v-subscrim"></div>` di dalam slot.
 8. **Kredit foto:** satu posisi tetap `.v-credit` (kanan, y 1252). Kredit lengkap tetap ditulis di `metadata.md`.
+9. **Jebakan yang perlu diingat:**
+   - Media `.bleed-media` pada layout lama `.is-full` mulai **tidak terlihat** dan baru muncul lewat `kit.bleed(sel, at)`. Lupa memanggil `bleed()` = latar hitam.
+   - `label`/`unlabel` menerima array atau NodeList (`label(['#a', '#b'], t)`) dan mengenai semua elemennya. String selector tetap hanya elemen pertama yang cocok.
+   - Kamera `cam.punch`/`cam.cut` dengan y negatif (melihat ke atas) menggeser konten dunia ke bawah, ke arah subtitle. Cek frame setelah reframe di Visual Gate.
 
 **Katalog 6 Layout Native Short (`studio/styles/jurnalisme-visual/layouts-v.css`, blueprint di `catalog-9x16-v.html`):**
 
