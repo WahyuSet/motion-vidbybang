@@ -907,6 +907,7 @@
 }
 #stage.ratio-9x16 .cdc-pane{height:430px}
 #stage.ratio-9x16 .dual-arrow{left:50%;top:443px}
+.dual-arrow svg{display:block}
 #stage.ratio-9x16 .cdc-headline{font-size:66px}
 
 /* =========================================================================
