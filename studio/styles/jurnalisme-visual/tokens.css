@@ -259,9 +259,9 @@ html,body{margin:0;height:100%;background:var(--bg-deep);overflow:hidden}
   max-width:1620px;padding:4px 12px;
   background:transparent;border:0;box-shadow:none;
   font-family:"Barlow","Barlow Condensed",system-ui,sans-serif;
-  color:var(--ink);font-weight:400;font-size:36px;line-height:1.24;letter-spacing:.01em;
+  color:var(--ink);font-weight:400;font-size:44px;line-height:1.24;letter-spacing:.01em;
   text-align:center;opacity:0;
-  -webkit-text-stroke:3.5px #070A0E;paint-order:stroke fill;
+  -webkit-text-stroke:4px #070A0E;paint-order:stroke fill;
   text-shadow:0 2px 0 #070A0E, 0 4px 14px rgba(0,0,0,.95);
   will-change:transform,opacity;
 }

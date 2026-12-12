@@ -1,0 +1,123 @@
+/* =========================================================================
+   Style Pack #1: Jurnalisme Visual - Layout Full-Bleed Long 16:9 (prefiks c-, "cinema")
+   Dirancang untuk 1920x1080: foto/peta mengisi frame, teks sedikit dan besar.
+   - Media penuh layar (.bleed-wrap) sebagai default, bukan kotak foto + kartu
+   - Zona teks x 96..1824, y 112..750; baris kredit y 770; konten berakhir <= y 812
+   - Subtitle editorial 44px di bottom:125px (2 baris ~ y 838..955), safe zone 110px kosong
+   - Satu kalimat hidup di satu tempat: kata kunci <= 6 kata, VO lengkap hanya di subtitle
+   Katalog: catalog-16x9-c.html · Timeline: catalog-c-timeline.js
+   ========================================================================= */
+
+/* --- Komponen bersama --- */
+#stage.ratio-16x9 .ly[class*="ly-c-"]{overflow:hidden}
+
+#stage.ratio-16x9 .c-media{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;display:block;transform-origin:50% 50%;
+  will-change:transform;
+}
+/* Gradasi gelap kiri (0-45%) untuk teks, dan bawah (60-100%) untuk subtitle */
+#stage.ratio-16x9 .c-scrim{
+  position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(90deg,rgba(8,11,16,.84) 0%,rgba(8,11,16,.46) 26%,rgba(8,11,16,0) 45%),
+    linear-gradient(180deg,rgba(8,11,16,.40) 0%,rgba(8,11,16,0) 14%,rgba(8,11,16,0) 60%,rgba(8,11,16,.90) 100%);
+}
+#stage.ratio-16x9 .c-zone{
+  position:absolute;left:96px;right:96px;top:112px;bottom:330px;z-index:4;
+  display:flex;flex-direction:column;gap:20px;
+}
+#stage.ratio-16x9 .c-zone.is-bottom{justify-content:flex-end}
+#stage.ratio-16x9 .c-zone.is-left{justify-content:center;max-width:1040px}
+#stage.ratio-16x9 .c-zone.is-center{justify-content:center;align-items:center;text-align:center}
+
+#stage.ratio-16x9 .c-tag{
+  align-self:flex-start;opacity:0;
+  font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:30px;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--accent);
+  padding:6px 14px;background:rgba(13,17,23,.82);border-left:5px solid var(--accent);
+}
+#stage.ratio-16x9 .c-zone.is-center .c-tag{align-self:center}
+
+#stage.ratio-16x9 .c-key{
+  position:relative;max-width:1180px;
+  font-family:"Barlow Condensed",system-ui,sans-serif;font-weight:800;
+  font-size:104px;line-height:.96;letter-spacing:-.01em;
+  text-shadow:0 8px 32px rgba(0,0,0,.85);
+}
+
+#stage.ratio-16x9 .c-credit{
+  position:absolute;right:96px;top:770px;z-index:5;opacity:0;
+  font-family:"IBM Plex Mono",monospace;font-size:30px;
+  color:rgba(240,236,226,.78);white-space:nowrap;
+  text-shadow:0 2px 10px rgba(0,0,0,.9);
+}
+
+/* --- c-bignum: angka raksasa di kiri, foto redup --- */
+#stage.ratio-16x9 .ly-c-bignum .c-media{opacity:.38;filter:grayscale(.4)}
+#stage.ratio-16x9 .c-num{
+  opacity:0;font-family:"Barlow Condensed",system-ui,sans-serif;font-weight:800;
+  font-size:260px;line-height:.88;letter-spacing:-.02em;
+  color:var(--accent);font-variant-numeric:tabular-nums;
+  text-shadow:0 12px 48px rgba(0,0,0,.8);
+}
+#stage.ratio-16x9 .c-num-label{
+  opacity:0;font-weight:700;font-size:44px;line-height:1.1;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--ink);max-width:960px;
+}
+
+/* --- c-detail-punch: reticle di titik detail foto, teks di #hud --- */
+#stage.ratio-16x9 .ly-c-detail-punch .reticle{z-index:3}
+/* Label di ATAS kotak bidik agar saat punch-in tidak jatuh ke zona subtitle */
+#stage.ratio-16x9 .ly-c-detail-punch .reticle-tag{top:auto;bottom:100%;margin-top:0;margin-bottom:12px}
+
+/* --- c-split: dua foto setinggi layar kiri/kanan (dulu-kini, mitos-fakta) --- */
+#stage.ratio-16x9 .c-pane{
+  position:absolute;top:0;bottom:0;width:960px;overflow:hidden;z-index:2;
+}
+#stage.ratio-16x9 .c-pane.is-a{left:0}
+#stage.ratio-16x9 .c-pane.is-b{left:960px;border-left:6px solid var(--accent)}
+#stage.ratio-16x9 .c-pane img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#stage.ratio-16x9 .c-pane::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(8,11,16,.34) 0%,rgba(8,11,16,0) 22%,rgba(8,11,16,0) 58%,rgba(8,11,16,.9) 100%);
+}
+#stage.ratio-16x9 .c-label{
+  position:absolute;left:96px;top:676px;z-index:3;
+  font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:34px;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--ink);
+  padding:6px 14px;background:rgba(13,17,23,.86);
+}
+#stage.ratio-16x9 .c-pane.is-b .c-label{left:72px;color:var(--bg-1);background:var(--accent)}
+#stage.ratio-16x9 .ly-c-split .stamp{left:50%;top:300px;translate:-50% 0;font-size:72px;z-index:6}
+
+/* --- c-word-slam: satu frasa raksasa --- */
+#stage.ratio-16x9 .c-slam{
+  opacity:0;font-family:"Barlow Condensed",system-ui,sans-serif;font-weight:800;
+  font-size:200px;line-height:.9;letter-spacing:-.02em;
+  text-transform:uppercase;text-wrap:balance;color:var(--ink);max-width:1600px;
+  transform-origin:50% 55%;
+}
+#stage.ratio-16x9 .ly-surface-paper .c-tag{background:var(--chip-bg)}
+#stage.ratio-16x9 .ly-surface-paper .c-slam .em-red{color:var(--danger)}
+
+/* --- c-map-zoom: baseplate peta penuh + rute & pin SVG, teks di #hud --- */
+#stage.ratio-16x9 .ly-c-map-zoom .c-media{filter:sepia(.25) saturate(.9) brightness(.82)}
+#stage.ratio-16x9 .c-map-ov{position:absolute;inset:0;z-index:3;overflow:visible}
+
+/* --- Lapisan HUD 16:9: teks overlay di luar #world ---
+   Teks di #hud tidak ikut membesar saat cam.punch / cam.cut. Wajib untuk adegan
+   punch-in (c-detail-punch, c-map-zoom, atau punch z >= 1.3 di layout mana pun).
+   Markup: <div id="hud"> setelah .vig, sebelum #subWrap. */
+#stage.ratio-16x9 #hud{position:absolute;inset:0;z-index:15;pointer-events:none}
+#stage.ratio-16x9 #hud .in-flow{
+  position:relative !important;left:auto !important;top:auto !important;right:auto !important;bottom:auto !important;
+}
+
+/* --- Subtitle di permukaan terang: gradasi gelap di belakang zona subtitle ---
+   Otomatis untuk c-word-slam kertas; pakai <div class="c-subscrim"></div> di layout terang lain. */
+#stage.ratio-16x9 .ly-c-word-slam.ly-surface-paper::after,
+#stage.ratio-16x9 .c-subscrim{
+  content:'';position:absolute;left:0;right:0;top:790px;bottom:0;z-index:3;pointer-events:none;
+  background:linear-gradient(180deg,rgba(8,11,16,0) 0%,rgba(8,11,16,.74) 32%,rgba(8,11,16,.92) 100%);
+}

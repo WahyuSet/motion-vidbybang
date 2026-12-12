@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { lintText } from './lint-vo-rules.mjs';
+import { lintText, lintChapters, lintChapterDurations } from './lint-vo-rules.mjs';
 
 const rules = r => r.issues.map(i => i.rule);
+// Uji aturan frasa pada kalimat tunggal: abaikan word-count Long (780-1400 kata).
+const phrase = r => r.issues.filter(i => i.rule !== 'word-count');
 const words = n => Array.from({ length: n }, (_, i) => `kata${i}`).join(' ') + '.';
 
 test('flags banned opener', () => {
@@ -18,7 +20,7 @@ test('flags namun and tetapi', () => {
 test('matches whole words only', () => {
   const r = lintText('Nama yang disebut itu muncul di arsip kerajaan.', { kind: 'vo-long' });
   assert.equal(r.issues.some(i => i.match.toLowerCase() === 'tersebut'), false);
-  assert.equal(r.ok, true);
+  assert.deepEqual(phrase(r), []);
 });
 
 test('flags bukan sekadar in headline', () => {
@@ -43,14 +45,12 @@ test('flags em dash', () => {
 
 test('allows flowing sentence', () => {
   const r = lintText('Pejabat Spanyol memerintahkan pembakaran quipu karena takut catatan itu menyimpan ritual lama, sehingga banyak arsip hilang selamanya.', { kind: 'vo-long' });
-  assert.deepEqual(r.issues, []);
-  assert.equal(r.ok, true);
+  assert.deepEqual(phrase(r), []);
 });
 
 test('word-count for short', () => {
   assert.ok(rules(lintText(words(100), { kind: 'vo-short' })).includes('word-count'));
   assert.equal(rules(lintText(words(150), { kind: 'vo-short' })).includes('word-count'), false);
-  assert.equal(rules(lintText(words(100), { kind: 'vo-long' })).includes('word-count'), false);
 });
 
 test('staccato ignores ordinary short sentences', () => {
@@ -68,4 +68,65 @@ test('twist2 mode allows 175-240 words', () => {
   assert.equal(rules(lintText(words(185), { kind: 'vo-short', twists: 2 })).includes('word-count'), false);
   assert.ok(rules(lintText(words(160), { kind: 'vo-short', twists: 2 })).includes('word-count'));
   assert.ok(rules(lintText(words(250), { kind: 'vo-short', twists: 2 })).includes('word-count'));
+});
+
+test('vo-long word range', () => {
+  assert.ok(rules(lintText(words(700), { kind: 'vo-long' })).includes('word-count'));
+  assert.equal(rules(lintText(words(1000), { kind: 'vo-long' })).includes('word-count'), false);
+  assert.ok(rules(lintText(words(1500), { kind: 'vo-long' })).includes('word-count'));
+});
+
+test('headline kind has no word-count', () => {
+  assert.equal(rules(lintText('Dunia tahu dari Swedia', { kind: 'headline' })).includes('word-count'), false);
+});
+
+const script = (chapters, tail = '') => [
+  '# Naskah VO: Uji', '', '## Daftar Ejaan Resmi', 'Chernobyl', '', '## Versi Long (16:9)', '',
+  ...chapters.map(([title, n], i) => `### Bab ${i + 1}: ${title} (~40 dtk)\n${words(n)}\n\n[JEDA BAB 1s]\n`),
+  tail
+].join('\n');
+
+test('chapter-length flags long chapter', () => {
+  const r = lintChapters(script([['Hook', 80], ['Uji', 100], ['Ledakan', 187], ['Penutup', 60]]));
+  const hits = r.issues.filter(i => i.rule === 'chapter-length');
+  assert.equal(hits.length, 1);
+  assert.match(hits[0].match, /Ledakan/);
+  assert.match(hits[0].match, /187/);
+  assert.equal(r.ok, false);
+});
+
+test('chapter-count', () => {
+  assert.ok(lintChapters(script([['A', 80], ['B', 80]])).issues.some(i => i.rule === 'chapter-count'));
+  assert.ok(lintChapters(script(Array.from({ length: 9 }, (_, i) => [`B${i}`, 80]))).issues.some(i => i.rule === 'chapter-count'));
+  assert.equal(lintChapters(script([['A', 80], ['B', 80], ['C', 80], ['D', 80]])).ok, true);
+});
+
+test('jeda tags are not words', () => {
+  const r = lintChapters(script([['A', 170], ['B', 80], ['C', 80], ['D', 80]]));
+  assert.equal(r.ok, true, JSON.stringify(r.issues));
+});
+
+test('planning lines are not words', () => {
+  const md = script([['A', 80], ['B', 80], ['C', 80], ['D', 80]])
+    .replace('### Bab 1: A (~40 dtk)\n', '### Bab 1: A (~40 dtk)\nPertanyaan bab: ' + words(60) + '\nPenarik: ' + words(60) + '\n');
+  assert.equal(lintChapters(md).ok, true);
+});
+
+test('long section ends at next h2 heading', () => {
+  const r = lintChapters(script([['A', 80], ['B', 80], ['C', 80], ['D', 120]], '## Versi Short (9:16)\n' + words(150) + '\n'));
+  assert.equal(r.ok, true, JSON.stringify(r.issues));
+  const r2 = lintChapters(script([['A', 80], ['B', 80], ['C', 80], ['D', 120]], '## Peta Visual Long\n' + words(150) + '\n'));
+  assert.equal(r2.ok, true, JSON.stringify(r2.issues));
+});
+
+test('script without long section has no chapter issues', () => {
+  assert.equal(lintChapters('# Naskah\n\n## Versi Short\n' + words(150)).ok, true);
+});
+
+test('chapter durations', () => {
+  const r = lintChapterDurations({ chapters: [{ id: 'ch06', durationSec: 96.6 }, { id: 'ch01', durationSec: 40.4 }] });
+  assert.equal(r.issues.length, 1);
+  assert.equal(r.issues[0].rule, 'chapter-duration');
+  assert.match(r.issues[0].match, /ch06/);
+  assert.equal(lintChapterDurations({ chapters: [{ id: 'ch01', durationSec: 90 }] }).ok, true);
 });

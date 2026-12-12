@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { findTempoGaps } from './tempo.mjs';
+import { findTempoGaps, tempoOptions } from './tempo.mjs';
 
 test('passes dense timeline', () => {
   const ev = [0, 2, 4, 6, 8, 10, 13, 16, 19].map(t => ({ t, d: 0.5 }));
@@ -33,4 +33,22 @@ test('counts clip starts (d=0)', () => {
 test('flags tail gap', () => {
   const r = findTempoGaps([0, 2, 4].map(t => ({ t, d: .3 })), 9);
   assert.equal(r.violations.at(-1).zone, 'tail');
+});
+
+test('short preset matches current defaults', () => {
+  assert.deepEqual(tempoOptions(), { hookEnd: 10, hookMax: 2.5, bodyMax: 4, ambientMin: 1.5 });
+});
+
+test('long preset', () => {
+  assert.deepEqual(tempoOptions({ long: true }), { hookEnd: 20, hookMax: 3.5, bodyMax: 6, ambientMin: 1.5 });
+});
+
+test('long preset drops hook for later chapters', () => {
+  const o = tempoOptions({ long: true, offset: 40.4 });
+  assert.equal(o.hookEnd, 0);
+  assert.equal(findTempoGaps([{ t: 0, d: .5 }, { t: 5.5, d: .5 }], 8, o).ok, true);
+});
+
+test('later chapters drop hook in short mode too', () => {
+  assert.equal(tempoOptions({ offset: 12 }).hookEnd, 0);
 });

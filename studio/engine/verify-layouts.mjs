@@ -64,6 +64,15 @@ const EXPECTED_V_LAYOUTS = [
   'v-map-zoom'
 ];
 
+const EXPECTED_C_LAYOUTS = [
+  'c-fullbleed',
+  'c-bignum',
+  'c-detail-punch',
+  'c-split',
+  'c-word-slam',
+  'c-map-zoom'
+];
+
 const V_SNAP_TIMES = [1.8, 5.8, 9.8, 13.8, 17.8, 21.8];
 
 const CATALOG_PROBE = `JSON.stringify({
@@ -88,6 +97,14 @@ const V_CATALOG_PROBE = `JSON.stringify({
   s6Route: document.getElementById('s6-route').style.strokeDashoffset
 })`;
 
+const C_CATALOG_PROBE = `JSON.stringify({
+  worldTx: getComputedStyle(document.getElementById('world')).transform,
+  s1Media: getComputedStyle(document.getElementById('s1-media')).transform,
+  s2Num: document.querySelector('#s2 .c-num').textContent,
+  s5SlamOp: getComputedStyle(document.querySelector('#s5 .c-slam')).opacity,
+  s6Route: document.getElementById('s6-route').style.strokeDashoffset
+})`;
+
 const SNAP_TIMES = [2.2, 5.2, 8.2, 11.2, 14.2, 17.2, 20.2, 23.2, 26.2, 29.2, 32.2, 35.2, 38.2, 41.2, 44.2, 47.2, 50.2, 53.2, 56.2];
 
 function assert(cond, msg) {
@@ -106,10 +123,13 @@ async function checkStaticHygiene() {
     path.join(STYLE_DIR, 'layouts-v.css'),
     path.join(STYLE_DIR, 'catalog-9x16-v.html'),
     path.join(STYLE_DIR, 'catalog-v-timeline.js'),
+    path.join(STYLE_DIR, 'layouts-c.css'),
+    path.join(STYLE_DIR, 'catalog-16x9-c.html'),
+    path.join(STYLE_DIR, 'catalog-c-timeline.js'),
     path.join(ROOT, 'studio', 'engine', 'svg-kit.js'),
     path.join(ROOT, 'studio', 'engine', 'motion-kit.js')
   ];
-  const strictEmDashFiles = new Set(['layouts.css', 'catalog-timeline.js', 'catalog-16x9.html', 'catalog-9x16.html', 'starter-16x9.html', 'starter-9x16.html', 'svg-kit.js', 'layouts-v.css', 'catalog-9x16-v.html', 'catalog-v-timeline.js']);
+  const strictEmDashFiles = new Set(['layouts.css', 'catalog-timeline.js', 'catalog-16x9.html', 'catalog-9x16.html', 'starter-16x9.html', 'starter-9x16.html', 'svg-kit.js', 'layouts-v.css', 'catalog-9x16-v.html', 'catalog-v-timeline.js', 'layouts-c.css', 'catalog-16x9-c.html', 'catalog-c-timeline.js']);
 
   for (const fp of files) {
     const txt = await readFile(fp, 'utf8');
@@ -139,11 +159,18 @@ async function checkStaticHygiene() {
   }
   const starter9 = await readFile(path.join(STYLE_DIR, 'starter-9x16.html'), 'utf8');
   assert(starter9.includes('layouts-v.css') && starter9.includes('ly-v-'), 'starter-9x16.html belum memakai layout native v-* (layouts-v.css)');
+  const starter16 = await readFile(path.join(STYLE_DIR, 'starter-16x9.html'), 'utf8');
+  assert(starter16.includes('layouts-c.css') && starter16.includes('ly-c-'), 'starter-16x9.html belum memakai layout full-bleed c-* (layouts-c.css)');
+  assert(!/\b1325\b/.test(starter16), 'starter-16x9.html masih memuat sisa demo lama (1325)');
   const vHtml = await readFile(path.join(STYLE_DIR, 'catalog-9x16-v.html'), 'utf8');
   for (const id of EXPECTED_V_LAYOUTS) {
     assert(vHtml.includes(`ly-${id}`), `catalog-9x16-v.html kehilangan layout ly-${id}`);
   }
-  console.log('STATIC_HYGIENE_OK: 12 berkas bersih, 19 layout lengkap di 16x9 & 9x16 (12 layout .is-full + 3 bleed bawaan di Short), 6 layout v-* lengkap, starter memakai v-*');
+  const cHtml = await readFile(path.join(STYLE_DIR, 'catalog-16x9-c.html'), 'utf8');
+  for (const id of EXPECTED_C_LAYOUTS) {
+    assert(cHtml.includes(`ly-${id}`), `catalog-16x9-c.html kehilangan layout ly-${id}`);
+  }
+  console.log(`STATIC_HYGIENE_OK: ${files.length} berkas bersih, 19 layout lengkap di 16x9 & 9x16 (12 layout .is-full + 3 bleed bawaan di Short), 6 layout v-* lengkap, starter memakai v-*, 6 layout c-* lengkap`);
 }
 
 async function auditCatalogRuntime(htmlFile, expectW, expectH, {
@@ -188,6 +215,7 @@ async function auditCatalogRuntime(htmlFile, expectW, expectH, {
         const issues = [];
         if (subOp < 0.95) issues.push('Subtitle tidak tampil penuh (opacity=' + subOp + ')');
         if (subR && szR && subR.bottom > szR.top + 1) issues.push('Subtitle masuk safezone: ' + Math.round(subR.bottom) + ' > ' + Math.round(szR.top));
+        if (sub && sub.classList.contains('sub-editorial') && getComputedStyle(sub).fontSize !== '44px') issues.push('Subtitle editorial Long harus 44px, dapat ' + getComputedStyle(sub).fontSize);
 
         const stageW = ${expectW};
         const stageH = ${expectH};
@@ -225,7 +253,11 @@ async function auditCatalogRuntime(htmlFile, expectW, expectH, {
             el.classList.contains('v-key') || el.classList.contains('v-num') ||
             el.classList.contains('v-num-label') || el.classList.contains('v-credit') ||
             el.classList.contains('v-tag') || el.classList.contains('v-pane') ||
-            el.classList.contains('v-label') || el.classList.contains('v-slam');
+            el.classList.contains('v-label') || el.classList.contains('v-slam') ||
+            el.classList.contains('c-key') || el.classList.contains('c-num') ||
+            el.classList.contains('c-num-label') || el.classList.contains('c-credit') ||
+            el.classList.contains('c-tag') || el.classList.contains('c-label') ||
+            el.classList.contains('c-slam');
 
           if (isLeafBox) {
             if (wmR && hits(r, wmR, 0)) issues.push('Menabrak watermark (' + (el.id || el.className) + ')');
@@ -495,12 +527,17 @@ async function testShortPrimitives() {
   }
 }
 
+const OVERLAY_TEXT = '.v-credit, .v-key, .v-tag, .v-num, .v-num-label, .v-slam, .c-credit, .c-key, .c-tag, .c-num, .c-num-label, .c-slam, .reticle-tag';
+const HUD_TEXT = '#hud .v-credit, #hud .v-key, #hud .v-tag, #hud .c-credit, #hud .c-key, #hud .c-tag, #hud .c-num, #hud .c-num-label, #hud .c-slam';
+const WORLD_TEXT = '#world .reticle-tag, #world .stamp, #world .v-label, #world .credit, #world .v-credit, #world .v-key, #world .v-tag, #world .c-label, #world .c-credit, #world .c-key, #world .c-tag, #world .c-num, #world .c-num-label, #world .c-slam';
+
 async function testPostPunchOverlays(htmlFile, times, { mustShow = {}, subscrimAt = null } = {}) {
   const cdp = await launchCdp({ width: 1080, height: 1920, gpu: false });
   try {
     await cdp.navigate(pathToFileURL(path.resolve(htmlFile)).href + '?clean=1&safezone=1');
     await cdp.waitOpenerReady();
-    await cdp.setViewport(1080, 1920);
+    const { W, H } = JSON.parse(await cdp.evalJs(`JSON.stringify({ W: window.OPENER.W, H: window.OPENER.H })`));
+    await cdp.setViewport(W, H);
     for (const t of times) {
       const issues = JSON.parse(await cdp.evalJs(`(async()=>{ window.OPENER.seek(${t}); await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
         const hits = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
@@ -509,18 +546,19 @@ async function testPostPunchOverlays(htmlFile, times, { mustShow = {}, subscrimA
         const subOp = parseFloat(getComputedStyle(sub).opacity);
         const szR = document.querySelector('.safezone-bottom').getBoundingClientRect();
         const out = [];
-        for (const el of document.querySelectorAll('.v-credit, .v-key, .v-tag, .v-num, .v-num-label, .v-slam, .reticle-tag')) {
+        for (const el of document.querySelectorAll('${OVERLAY_TEXT}')) {
           let op = 1;
           for (let n = el; n && n !== document.body; n = n.parentElement) op *= parseFloat(getComputedStyle(n).opacity);
           if (op < 0.05) continue;
           const r = el.getBoundingClientRect();
-          if (r.bottom < 0 || r.top > 1920 || r.right < 0 || r.left > 1080) continue;
+          if (r.bottom < 0 || r.top > ${H} || r.right < 0 || r.left > ${W}) continue;
+          if (r.left < -2 || r.right > ${W} + 2 || r.top < -2) out.push((el.id || el.className) + ' terpotong tepi layar (' + Math.round(r.left) + '..' + Math.round(r.right) + ')');
           if (r.bottom > szR.top - 1) out.push((el.id || el.className) + ' masuk safezone (bottom=' + Math.round(r.bottom) + ')');
           if (subOp > 0.1 && hits(r, subR)) out.push((el.id || el.className) + ' menabrak subtitle (' + Math.round(r.top) + '..' + Math.round(r.bottom) + ' vs ' + Math.round(subR.top) + '..' + Math.round(subR.bottom) + ')');
         }
-        const visible = el => { let op = 1; for (let n = el; n && n !== document.body; n = n.parentElement) op *= parseFloat(getComputedStyle(n).opacity); const r = el.getBoundingClientRect(); return op >= 0.05 && r.width > 0 && r.bottom > 0 && r.top < 1920 && r.right > 0 && r.left < 1080; };
-        const hudEls = [...document.querySelectorAll('#hud .v-credit, #hud .v-key, #hud .v-tag')].filter(visible);
-        const worldEls = [...document.querySelectorAll('#world .reticle-tag, #world .stamp, #world .v-label, #world .credit, #world .v-credit, #world .v-key, #world .v-tag')].filter(visible);
+        const visible = el => { let op = 1; for (let n = el; n && n !== document.body; n = n.parentElement) op *= parseFloat(getComputedStyle(n).opacity); const r = el.getBoundingClientRect(); return op >= 0.05 && r.width > 0 && r.bottom > 0 && r.top < ${H} && r.right > 0 && r.left < ${W}; };
+        const hudEls = [...document.querySelectorAll('${HUD_TEXT}')].filter(visible);
+        const worldEls = [...document.querySelectorAll('${WORLD_TEXT}')].filter(visible);
         for (const h of hudEls) for (const w of worldEls) {
           if (hits(h.getBoundingClientRect(), w.getBoundingClientRect())) out.push('teks HUD ' + h.id + ' menabrak teks dunia ' + (w.id || w.className));
         }
@@ -555,9 +593,27 @@ await auditCatalogRuntime(path.join(STYLE_DIR, 'catalog-9x16-v.html'), 1080, 192
   assert(r.status === 0, `catalog-9x16-v.html gagal tempo-check:\n${r.stdout}${r.stderr}`);
   console.log(`V_TEMPO_OK: ${r.stdout.trim()}`);
 }
+await auditCatalogRuntime(path.join(STYLE_DIR, 'catalog-16x9-c.html'), 1920, 1080, {
+  snapTimes: [1.8, 5.8, 9.8, 13.8, 17.8, 21.8],
+  probeExpr: C_CATALOG_PROBE,
+  probeTimes: [21.8, 9.8, 1.8, 13.8, 17.8],
+  label: '6/6 layout c-* 16:9 full-bleed'
+});
+{
+  const r = spawnSync(process.execPath, [path.join(ROOT, 'studio', 'engine', 'tempo-check.mjs'), path.join(STYLE_DIR, 'catalog-16x9-c.html'), '--long'], { encoding: 'utf8' });
+  assert(r.status === 0, `catalog-16x9-c.html gagal tempo-check --long:\n${r.stdout}${r.stderr}`);
+  console.log(`C_TEMPO_OK: ${r.stdout.trim()}`);
+}
 await testRealVideoClipIntegration();
 await testNewMotionPrimitives();
 await testShortPrimitives();
 await testPostPunchOverlays(path.join(STYLE_DIR, 'starter-9x16.html'), [2.6, 3.6, 7.0, 10.6], { mustShow: { 2.6: ['s1-key'] }, subscrimAt: '#s3' });
 await testPostPunchOverlays(path.join(STYLE_DIR, 'catalog-9x16-v.html'), [2.8, 7.0, 10.6, 15.0, 18.6, 22.6], { mustShow: { 10.6: ['s3-key', 's3-tag'], 22.6: ['s6-key', 's6-tag'] }, subscrimAt: '#s5' });
+await testPostPunchOverlays(path.join(STYLE_DIR, 'starter-16x9.html'), [2.6, 3.8, 8.0, 13.6], { mustShow: { 2.6: ['s1-key', 's1-tag'] } });
+{
+  const r = spawnSync(process.execPath, [path.join(ROOT, 'studio', 'engine', 'tempo-check.mjs'), path.join(STYLE_DIR, 'starter-16x9.html'), '--long'], { encoding: 'utf8' });
+  assert(r.status === 0, `starter-16x9.html gagal tempo-check --long:\n${r.stdout}${r.stderr}`);
+  console.log(`STARTER16_TEMPO_OK: ${r.stdout.trim()}`);
+}
+await testPostPunchOverlays(path.join(STYLE_DIR, 'catalog-16x9-c.html'), [2.8, 7.0, 10.6, 15.0, 18.6, 22.6], { mustShow: { 10.6: ['s3-key'], 22.6: ['s6-key'] }, subscrimAt: '#s5' });
 console.log('ALL_VERIFY_LAYOUTS_PASSED');
