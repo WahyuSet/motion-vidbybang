@@ -817,6 +817,11 @@
         clipsReady() {
           return clips.every(c => c.el.readyState >= 2);
         },
+        tempoEvents() {
+          const ev = tl.getChildren(false, true, true).map(c => ({ t: c.startTime(), d: c.totalDuration() }));
+          for (const c of clips) ev.push({ t: c.at, d: 0 });
+          return ev;
+        },
         seekFrame(t) {
           global.OPENER.seek(t);
           return clips.length ? seekClips(t) : Promise.resolve();
