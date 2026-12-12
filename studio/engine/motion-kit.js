@@ -311,9 +311,13 @@
         onUpdate() { renderPath(o.v); }
       }, at);
     }
+    // sel: string selector (elemen pertama), Element, atau array/NodeList keduanya (semua elemen)
+    const pick = sel => (Array.isArray(sel) || sel instanceof NodeList)
+      ? [...sel].map(x => (typeof x === 'string' ? $(x) : x)).filter(Boolean)
+      : (typeof sel === 'string' ? $(sel) : sel);
     const label = (sel, at, dur = 0.36) =>
-      tl.fromTo($(sel), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: dur, ease: 'power3.out', immediateRender: false }, at);
-    const unlabel = (sel, at) => tl.to($(sel), { opacity: 0, duration: 0.24 }, at);
+      tl.fromTo(pick(sel), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: dur, ease: 'power3.out', immediateRender: false }, at);
+    const unlabel = (sel, at) => tl.to(pick(sel), { opacity: 0, duration: 0.24 }, at);
     function bleed(sel, at, { dur = 0.65, fromScale = 1.07, toScale = 1.0, opacity = 1, ease = 'power2.out' } = {}) {
       const el = typeof sel === 'string' ? $(sel) : sel;
       if (!el) return;

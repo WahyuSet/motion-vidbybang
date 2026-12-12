@@ -433,6 +433,7 @@ async function testShortPrimitives() {
 <div id="kb" style="width:300px;height:300px;background:#E2A83B"></div>
 <div id="mw" style="width:300px;height:200px;background:#D94632"></div>
 <div id="ws" style="font-size:120px">SLAM</div>
+<div id="la1" style="font-size:40px;opacity:0">A</div><div id="la2" style="font-size:40px;opacity:0">B</div>
 </div></div>
 </div></div><div id="subWrap" class="mode-kinetic"><div id="sub" class="sub-kinetic"></div></div></div>
 <script src="${gsapUrl}"></script><script src="${brandUrl}"></script><script src="${kitUrl}"></script>
@@ -446,6 +447,8 @@ async function testShortPrimitives() {
   kit.cam.cut(2.0, 540, 960, 1.0);
   kit.maskWipe('#mw', 2.5, { dir: 'up' });
   kit.wordSlam('#ws', 3.5);
+  kit.label(['#la1', '#la2'], 4.6);
+  kit.unlabel(['#la1', '#la2'], 5.3);
   kit.finalize();
 </script></body></html>`;
     await writeFile(htmlPath, testHtml, 'utf8');
@@ -454,7 +457,7 @@ async function testShortPrimitives() {
     try {
       await cdp.navigate(pathToFileURL(htmlPath).href + '?clean=1');
       await cdp.waitOpenerReady();
-      const snap = async (t) => JSON.parse(await cdp.evalJs(`(async()=>{ window.OPENER.seek(${t}); await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))); const g = id => document.getElementById(id); return JSON.stringify({ kbT: g('kb').style.transform, worldT: g('world').style.transform, mwClip: getComputedStyle(g('mw')).clipPath, wsOp: parseFloat(getComputedStyle(g('ws')).opacity), wsT: g('ws').style.transform }); })()`, true));
+      const snap = async (t) => JSON.parse(await cdp.evalJs(`(async()=>{ window.OPENER.seek(${t}); await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))); const g = id => document.getElementById(id); return JSON.stringify({ kbT: g('kb').style.transform, worldT: g('world').style.transform, mwClip: getComputedStyle(g('mw')).clipPath, wsOp: parseFloat(getComputedStyle(g('ws')).opacity), wsT: g('ws').style.transform, la1: parseFloat(getComputedStyle(g('la1')).opacity), la2: parseFloat(getComputedStyle(g('la2')).opacity) }); })()`, true));
       const scaleOf = s => { const m = /scale\(([\d.]+)\)/.exec(s || ''); return m ? Number(m[1]) : NaN; };
 
       const a05 = await snap(0.5);
@@ -474,6 +477,10 @@ async function testShortPrimitives() {
       const a42 = await snap(4.2);
       assert(a34.wsOp === 0, `wordSlam harus tersembunyi di 3.4s: ${a34.wsOp}`);
       assert(a42.wsOp >= 0.99, `wordSlam harus tampil di 4.2s: ${a42.wsOp}`);
+      const a51 = await snap(5.1);
+      const a58 = await snap(5.8);
+      assert(a51.la1 >= 0.99 && a51.la2 >= 0.99, `label(array) harus menampilkan semua elemen di 5.1s: la1=${a51.la1} la2=${a51.la2}`);
+      assert(a58.la1 === 0 && a58.la2 === 0, `unlabel(array) harus menyembunyikan semua elemen di 5.8s: la1=${a58.la1} la2=${a58.la2}`);
 
       const b13 = await snap(1.3);
       const b24 = await snap(2.4);
