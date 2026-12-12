@@ -1,18 +1,37 @@
 ---
 name: studio-narasi
-description: Menulis naskah voiceover sejarah dan fakta investigatif berbahasa lisan Indonesia yang mengalir, padat, bebas gaya AI dan terjemahan kaku, terstruktur dalam 1 Riset -> 2 Output (Long 16:9 multi-bab <= 90 dtk/bab dan Short 9:16 80-110 dtk). Gunakan di Tahap 1 setiap episode baru.
+description: Menulis naskah voiceover sejarah dan fakta investigatif berbahasa lisan Indonesia yang mengalir, padat, bebas gaya AI dan terjemahan kaku, terstruktur dalam 1 Riset -> 2 Output (Long 16:9 multi-bab <= 90 dtk/bab dan Short 9:16 55-75 dtk, atau 80-110 dtk bila punya >= 2 twist). Gunakan di Tahap 1 setiap episode baru.
 ---
 
 # Skill 1: Narasi Lisan (Long & Short)
 
 Skill ini menghasilkan `projects/<slug>/vo-script.md` yang mengalir alami saat dibacakan narator atau TTS, memiliki retensi tinggi, bebas aroma tulisan AI maupun terjemahan kaku, dan siap dipetakan ke visual *See What You Say*.
 
-## Formula Cerita Wajib (5 Ketukan)
+## Formula Cerita Wajib Long Form (5 Ketukan)
+
+> Short 9:16 memakai **Struktur Short Wajib** di bawah, bukan 5 ketukan ini.
 1. **Hook (0-3 detik):** Buka dengan kontradiksi tajam, angka/skala tak masuk akal, atau pertanyaan tak terduga. Hindari pembuka klise ("Halo teman-teman", "Di video kali ini kita akan membahas", "Tahukah kamu").
 2. **Konteks Cepat:** Siapa, di mana, kapan, dan kenapa peristiwa itu penting.
 3. **Plot Twist / Pattern Interrupt:** Patahkan asumsi populer dengan bukti arsip ("Tapi dokumen penggalian justru mencatat hal berbeda", "Padahal kenyataannya...").
 4. **Kronologi Bukti & Dampak:** Fakta berurutan dengan entitas konkret (nama tempat, tahun, artefak, tokoh, angka terverifikasi) yang saling terhubung sebab-akibat.
 5. **Penutup Reflektif:** 1 kalimat penutup berbasis fakta konkret yang mengikat balik ke hook dengan rasa ironis atau berkesan (hindari klise motivasi kosong).
+
+## Struktur Short Wajib (9:16)
+Short ditonton sambil menggulir. Penonton memutuskan bertahan atau pergi di 2 detik pertama, dan pergi begitu rasa penasarannya terjawab. Karena itu jawaban utama ditahan sampai menjelang akhir.
+
+1. **Hook (0-3 dtk) berpasangan dengan frame pertama:** kalimat pertama menyebut gambar konkret atau angka dengan taruhan yang langsung tampil di layar. Tulis **3 kandidat hook** di `## Hook Kandidat`, lalu tandai satu yang dipilih beserta alasan satu baris. Dilarang membuka dengan *Bayangin*, *Bayangkan*, *Tahukah*, *Halo*, atau *Di video ini*.
+   - Buruk: *"Bayangin, ada tembok batu raksasa setinggi sebelas meter di Afrika..."* (pembuka klise, gambar belum spesifik).
+   - Baik: *"Tembok setinggi sebelas meter ini berdiri lima ratus tahun, dan tidak ada setetes semen pun di antara batunya."* (frame pertama: foto tembok).
+2. **Pertanyaan Utama (paling lambat detik 5):** satu pertanyaan yang membuat penonton bertahan. Jawabannya **baru boleh keluar di ±75-85% durasi**. Contoh kegagalan: Great Zimbabwe menjawab "siapa pembangunnya" di detik 22 dari 56, sisanya jadi epilog.
+3. **Bukti bertahap + re-hook tiap 15-20 dtk:** setiap bukti mendekatkan ke jawaban tanpa membukanya. Sisipkan kalimat yang membuka celah baru (*"Masalahnya, ..."*, *"Yang lebih aneh, ..."*, *"Dan catatan itu justru ..."*). Satu re-hook per 15-20 dtk.
+4. **Jawaban / twist di ±80%:** dibuka dengan fakta arsip konkret (nama, tahun, temuan), bukan opini.
+5. **Penutup loop:** kalimat terakhir menyambung ke kalimat pertama supaya tonton-ulang terasa mulus (mis. kalimat akhir berhenti di kata yang dibuka lagi oleh hook).
+
+**Durasi Short ditentukan jumlah twist** (catat di `## Struktur Short`):
+- **Default: 55-75 dtk (125-170 kata)** untuk 1 twist.
+- **80-110 dtk (175-240 kata)** hanya bila naskah punya **>= 2 twist** yang masing-masing didahului re-hook.
+
+**Peta Visual Short (wajib):** setiap kalimat harus punya gambar yang bisa ditampilkan saat kalimat itu diucapkan. Tulis tabel di `## Peta Visual Short`. Kalimat tanpa gambar (status kosong) ditulis ulang atau dibuang sebelum lanjut.
 
 ## Aturan Bahasa Lisan Mengalir (Anti-Slop & Humanizer Indonesia)
 Terapkan seluruh aturan berikut saat menulis naskah VO:
@@ -40,6 +59,7 @@ Terapkan seluruh aturan berikut saat menulis naskah VO:
    - *Cek suara:* Bacalah dalam hati dengan ritme bicara — bagian mana yang masih terdengar seperti tulisan AI, buku teks, atau terjemahan? Haluskan langsung.
    - *Cek fakta:* Pastikan nol angka, tanggal, atau nama yang dikarang tanpa sumber nyata.
    - *Cek bersih:* Pastikan nol em dash, nol kata klise AI, dan istilah asing aman dilafalkan TTS.
+   - *Cek mesin (wajib):* jalankan `node studio/engine/lint-vo.mjs projects/<slug>/vo-short-clean.txt` (dan `vo-long-clean.txt` bila ada). Hasil harus `LINT_OK` sebelum masuk Tahap 2. Lint menangkap pembuka klise, *namun/tetapi/melainkan/tersebut*, *bukan sekadar*, klausa pendek beruntun (*"Tanpa X, tanpa Y"*), em dash, dan jumlah kata Short di luar 120-240.
 
 ## Aturan 1 Riset -> 2 Output (`vo-script.md`)
 
@@ -51,9 +71,10 @@ Terapkan seluruh aturan berikut saat menulis naskah VO:
   - `Bab Terakhir (Dampak & Penutup · 30-45 dtk)`
 - Beri tanda jeda antar bab (`[JEDA BAB 1s]`) agar `align-vo.py` bisa memotong batas bab di celah sunyi tanpa memotong suara.
 
-### B. Short Form (9:16 · 80-110 detik)
-- Total **175-240 kata** (target durasi **80-110 detik** — nyaman untuk YouTube Shorts 3 menit, TikTok, dan Reels; jika khusus ingin sangat aman di batas 90 dtk Instagram, targetkan **175-195 kata ≈ 80-90 dtk**).
-- Tetap fokus pada **1 alur cerita utama yang utuh dan dalam** (Hook -> Konteks -> Twist -> 3-4 bukti konkret berurutan -> Dampak & Penutup) sehingga mengalir santai tapi padat informasi tanpa terasa terburu-buru.
+### B. Short Form (9:16 · 55-75 detik, atau 80-110 detik bila >= 2 twist)
+- Ikuti **Struktur Short Wajib** di atas: Hook berpasangan dengan frame pertama -> Pertanyaan Utama -> bukti bertahap dengan re-hook tiap 15-20 dtk -> jawaban/twist di ±80% -> penutup loop.
+- **Default 125-170 kata (55-75 dtk).** Naik ke **175-240 kata (80-110 dtk)** hanya bila ada >= 2 twist.
+- Satu alur cerita utama. Konteks (siapa, di mana, kapan) diselipkan di dalam bukti, bukan jadi blok pembuka sendiri.
 
 ## Output Wajib Tahap 1 (3 Berkas)
 
@@ -77,7 +98,25 @@ Bologna, Modena, Monteveglio, Zappolino, Secchia rapita, 1325, Guelph, Ghibellin
 ### Bab 2: <Judul Bab> (~75 dtk)
 ...
 
-## Versi Short (9:16 · Estimasi ~95 dtk)
+## Hook Kandidat (Short)
+1. <kandidat 1>
+2. <kandidat 2>
+3. <kandidat 3>
+Dipilih: 2, karena <alasan satu baris>
+
+## Struktur Short
+- Pertanyaan Utama: <pertanyaan>
+- Re-hook: ~<dtk> "<kalimat>", ~<dtk> "<kalimat>"
+- Twist: 1 (atau 2) -> target durasi 55-75 dtk (atau 80-110 dtk)
+- Jawaban di: ~<dtk> (±80%)
+- Penutup loop menyambung ke: "<kata/frasa di hook>"
+
+## Peta Visual Short
+| Kalimat | Gambar yang tampil | Status aset |
+|---|---|---|
+| <kalimat 1> | <foto/peta/angka> | ADA / CARI / ILUSTRASI |
+
+## Versi Short (9:16 · Estimasi ~65 dtk)
 ...
 ```
 

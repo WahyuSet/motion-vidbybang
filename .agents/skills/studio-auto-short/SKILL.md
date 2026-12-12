@@ -1,6 +1,6 @@
 ---
 name: studio-auto-short
-description: Orkestrator automation harian (unattended) khusus Short 9:16 (80-110 dtk) untuk channel Jejakala. Hanya aktif saat prompt diawali "MODE: AUTONOMOUS SHORT". Tidak mengubah alur manual interaktif.
+description: Orkestrator automation harian (unattended) khusus Short 9:16 (55-75 dtk, atau 80-110 dtk bila >= 2 twist) untuk channel Jejakala. Hanya aktif saat prompt diawali "MODE: AUTONOMOUS SHORT". Tidak mengubah alur manual interaktif.
 ---
 
 # Skill Autonomous: Daily Short 9:16 (Jejakala)
@@ -8,7 +8,7 @@ description: Orkestrator automation harian (unattended) khusus Short 9:16 (80-11
 Skill ini **hanya** berjalan ketika prompt secara eksplisit memuat header `MODE: AUTONOMOUS SHORT` (dipicu oleh Antigravity Scheduled Automation harian pukul 15:00 WIB untuk target tayang 19:00 WIB). Pada sesi manual tanpa header ini, **tetap ikuti alur interaktif 6 tahap + 3 Checkpoint wajib di `AGENTS.md`**.
 
 ## Guardrail Mutlak
-1. **Format Terkunci:** Khusus **Short 9:16 (`1080x1920`, target 80-110 detik, 175-240 kata)**. Jangan membuat Long Form 16:9 pada run ini.
+1. **Format Terkunci:** Khusus **Short 9:16 (`1080x1920`)**. Durasi default **55-75 detik (125-170 kata)**; **80-110 detik (175-240 kata)** hanya bila naskah punya **>= 2 twist** (lihat Struktur Short Wajib di `studio-narasi`). Jangan membuat Long Form 16:9 pada run ini.
 2. **NO RASIS / NO SARA:** Dilarang keras memilih topik atau menulis kalimat yang menyinggung ras, agama, suku, antargolongan, ujaran kebencian, klaim sejarah tak terverifikasi, atau provokasi sektarian. Seluruh narasi wajib berbasis fakta arsip/sejarah yang netral dan edukatif.
 3. **Anti-Duplikat:** Selalu periksa `projects/topics-log.json` dan daftar folder `projects/*` sebelum menetapkan slug/topik.
 4. **Hukum Visual Bang Motion Tetap Berlaku:** Palet 3 *Midnight Archival* (`#0D1117 -> #151D28`, `#F0ECE2`, `#E2A83B`, `#D94632`), watermark `JEJAKALA`, tanpa em dash (`—`), tanpa `<section>` slide, tanpa `Date.now()` / `Math.random()`, safe zone bawah `400px`, subtitle Karaoke Pop di `bottom: 430px`.
@@ -27,8 +27,10 @@ Skill ini **hanya** berjalan ketika prompt secara eksplisit memuat header `MODE:
 ### Langkah 1 · Naskah Short Lisan Mengalir (`studio-narasi`)
 Terapkan seluruh aturan bahasa lisan mengalir anti-AI & anti-kalke di `.agents/skills/studio-narasi/SKILL.md` (5 ketukan cerita, variasi ritme pendek + mengalir 15-22 kata, pelaku aktif jelas, ramah lidah TTS tanpa istilah asing berbelit, nol em dash, dan jalankan loop **Draft -> Audit -> Final**):
 - Buat folder `projects/<slug>/` (`assets/`, `short/`, `qa/short/`, `dist/`).
-- Tulis `projects/<slug>/vo-script.md` (berisi `## Daftar Ejaan Resmi` untuk Whisper `--script` + naskah Short **175-240 kata**).
+- Ikuti **Struktur Short Wajib** di `studio-narasi`: 3 kandidat hook, Pertanyaan Utama yang baru terjawab di ±80% durasi, re-hook tiap 15-20 dtk, penutup loop ke kalimat pertama.
+- Tulis `projects/<slug>/vo-script.md` (berisi `## Daftar Ejaan Resmi` untuk Whisper `--script`, `## Hook Kandidat`, `## Struktur Short`, `## Peta Visual Short`, + naskah Short **125-170 kata**, atau **175-240 kata** bila >= 2 twist).
 - Tulis `projects/<slug>/vo-short-clean.txt` (murni teks lisan bersih hasil revisi Final tanpa heading, nomor, atau markdown).
+- Jalankan `node studio/engine/lint-vo.mjs projects/<slug>/vo-short-clean.txt`. Jika `LINT_FAIL`, perbaiki naskah lalu ulangi lint sebelum TTS (maks 2x; jika tetap gagal, ikuti Fail-Safe `NEEDS_REVIEW`).
 
 ### Langkah 2 · TTS Otomatis & Auto-Sync Whisper
 ```bash
@@ -36,7 +38,7 @@ node studio/engine/tts.mjs projects/<slug>/vo-short-clean.txt projects/<slug>/as
 # Pakai python3 di Linux cloud (Remote Agents) atau python di Windows
 python3 studio/engine/align-vo.py projects/<slug>/assets/vo-short.wav --out-dir projects/<slug>/short --script projects/<slug>/vo-script.md --fps 30
 ```
-- Catat `provider` dan `durationSec` dari output `TTS_OK`. Jika `durationSec < 75` atau `> 115`, perbaiki panjang `vo-short-clean.txt` sekali lalu ulangi Langkah 2.
+- Catat `provider` dan `durationSec` dari output `TTS_OK`. Batas wajar `durationSec`: **50-80** (default 1 twist) atau **75-115** (mode >= 2 twist). Di luar batas itu, perbaiki panjang `vo-short-clean.txt` sekali lalu ulangi Langkah 2.
 - Periksa `short/subtitles.srt` dan perbaiki ejaan nama asing/istilah yang salah dengar Whisper di `subtitles.srt`, `vo-align.json`, dan `vo-align.js`.
 
 ### Langkah 3 · Beat Sheet & Audio Plan (`studio-see-what-you-say`)
