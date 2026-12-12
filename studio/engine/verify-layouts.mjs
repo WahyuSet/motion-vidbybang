@@ -191,7 +191,7 @@ async function auditCatalogRuntime(htmlFile, expectW, expectH, {
 
         const stageW = ${expectW};
         const stageH = ${expectH};
-        const items = [...slot.querySelectorAll('*')];
+        const items = [...slot.querySelectorAll('*'), ...document.querySelectorAll('#hud *')];
         for (const el of items) {
           if (el.closest('.bleed-wrap') || el.classList.contains('ly-pad')) continue;
           const st = getComputedStyle(el);
@@ -495,7 +495,7 @@ async function testShortPrimitives() {
   }
 }
 
-async function testPostPunchOverlays(htmlFile, times) {
+async function testPostPunchOverlays(htmlFile, times, { mustShow = {}, subscrimAt = null } = {}) {
   const cdp = await launchCdp({ width: 1080, height: 1920, gpu: false });
   try {
     await cdp.navigate(pathToFileURL(path.resolve(htmlFile)).href + '?clean=1&safezone=1');
@@ -509,17 +509,31 @@ async function testPostPunchOverlays(htmlFile, times) {
         const subOp = parseFloat(getComputedStyle(sub).opacity);
         const szR = document.querySelector('.safezone-bottom').getBoundingClientRect();
         const out = [];
-        for (const el of document.querySelectorAll('.v-credit, .v-key, .v-tag, .v-num, .v-num-label, .v-slam')) {
+        for (const el of document.querySelectorAll('.v-credit, .v-key, .v-tag, .v-num, .v-num-label, .v-slam, .reticle-tag')) {
           let op = 1;
           for (let n = el; n && n !== document.body; n = n.parentElement) op *= parseFloat(getComputedStyle(n).opacity);
           if (op < 0.05) continue;
           const r = el.getBoundingClientRect();
           if (r.bottom < 0 || r.top > 1920 || r.right < 0 || r.left > 1080) continue;
-          if (r.bottom > szR.top - 1) out.push(el.id + ' masuk safezone (bottom=' + Math.round(r.bottom) + ')');
-          if (subOp > 0.1 && hits(r, subR)) out.push(el.id + ' menabrak subtitle (' + Math.round(r.top) + '..' + Math.round(r.bottom) + ' vs ' + Math.round(subR.top) + '..' + Math.round(subR.bottom) + ')');
+          if (r.bottom > szR.top - 1) out.push((el.id || el.className) + ' masuk safezone (bottom=' + Math.round(r.bottom) + ')');
+          if (subOp > 0.1 && hits(r, subR)) out.push((el.id || el.className) + ' menabrak subtitle (' + Math.round(r.top) + '..' + Math.round(r.bottom) + ' vs ' + Math.round(subR.top) + '..' + Math.round(subR.bottom) + ')');
+        }
+        const visible = el => { let op = 1; for (let n = el; n && n !== document.body; n = n.parentElement) op *= parseFloat(getComputedStyle(n).opacity); const r = el.getBoundingClientRect(); return op >= 0.05 && r.width > 0 && r.bottom > 0 && r.top < 1920 && r.right > 0 && r.left < 1080; };
+        const hudEls = [...document.querySelectorAll('#hud .v-credit, #hud .v-key, #hud .v-tag')].filter(visible);
+        const worldEls = [...document.querySelectorAll('#world .reticle-tag, #world .stamp, #world .v-label, #world .credit, #world .v-credit, #world .v-key, #world .v-tag')].filter(visible);
+        for (const h of hudEls) for (const w of worldEls) {
+          if (hits(h.getBoundingClientRect(), w.getBoundingClientRect())) out.push('teks HUD ' + h.id + ' menabrak teks dunia ' + (w.id || w.className));
         }
         return JSON.stringify(out); })()`, true));
       assert(issues.length === 0, `${path.basename(htmlFile)} @ ${t}s setelah punch/cut:\n  - ${issues.join('\n  - ')}`);
+      for (const id of mustShow[t] || []) {
+        const st = JSON.parse(await cdp.evalJs(`(() => { const el = document.getElementById('${id}'); let op = 1; for (let n = el; n && n !== document.body; n = n.parentElement) op *= parseFloat(getComputedStyle(n).opacity); return JSON.stringify({ op, inHud: !!el.closest('#hud') }); })()`));
+        assert(st.inHud && st.op > 0.9, `${path.basename(htmlFile)} @ ${t}s: #${id} harus tetap tampil di lapisan #hud saat punch (op=${st.op}, inHud=${st.inHud})`);
+      }
+    }
+    if (subscrimAt) {
+      const bg = await cdp.evalJs(`getComputedStyle(document.querySelector('${subscrimAt}'), '::after').backgroundImage`);
+      assert(/gradient/.test(bg), `${path.basename(htmlFile)}: ${subscrimAt} di permukaan kertas butuh gradasi gelap di belakang subtitle (::after), dapat: ${bg}`);
     }
     console.log(`POST_PUNCH_OK (${path.basename(htmlFile)}): teks overlay bebas subtitle & safezone di ${times.join(', ')}s`);
   } finally {
@@ -544,6 +558,6 @@ await auditCatalogRuntime(path.join(STYLE_DIR, 'catalog-9x16-v.html'), 1080, 192
 await testRealVideoClipIntegration();
 await testNewMotionPrimitives();
 await testShortPrimitives();
-await testPostPunchOverlays(path.join(STYLE_DIR, 'starter-9x16.html'), [2.6, 3.6, 7.0, 10.6]);
-await testPostPunchOverlays(path.join(STYLE_DIR, 'catalog-9x16-v.html'), [2.8, 7.0, 10.6, 15.0, 18.6, 22.6]);
+await testPostPunchOverlays(path.join(STYLE_DIR, 'starter-9x16.html'), [2.6, 3.6, 7.0, 10.6], { mustShow: { 2.6: ['s1-key'] }, subscrimAt: '#s3' });
+await testPostPunchOverlays(path.join(STYLE_DIR, 'catalog-9x16-v.html'), [2.8, 7.0, 10.6, 15.0, 18.6, 22.6], { mustShow: { 10.6: ['s3-key', 's3-tag'], 22.6: ['s6-key', 's6-tag'] }, subscrimAt: '#s5' });
 console.log('ALL_VERIFY_LAYOUTS_PASSED');

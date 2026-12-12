@@ -56,11 +56,7 @@
           <div id="s3-reticle-svg"></div>
           <div class="reticle-tag">TITIK DETAIL</div>
         </div>
-        <div class="v-zone is-bottom">
-          <div class="v-tag" id="s3-tag">PERHATIKAN</div>
-          <div class="line v-key in-flow" id="s3-key">Lihat <span class="hl"><i></i>detailnya</span></div>
-        </div>
-        <div class="v-credit" id="s3-src">ILUSTRASI KARTOGRAFI</div>
+        <!-- Teks adegan ini ada di #hud karena kamera punch-in ke detail -->
       </div>
 
       <!-- V4. v-stack (12 - 16s): dua foto selebar layar, dulu vs kini -->
@@ -99,11 +95,7 @@
             </g>
           </svg>
         </div>
-        <div class="v-zone is-bottom">
-          <div class="v-tag" id="s6-tag">JALUR DAGANG</div>
-          <div class="line v-key in-flow" id="s6-key">Rute <span class="hl"><i></i>emas</span></div>
-        </div>
-        <div class="v-credit" id="s6-src">ILUSTRASI KARTOGRAFI</div>
+        <!-- Teks adegan ini ada di #hud karena kamera punch-in ke lokasi -->
       </div>
     </div>
   </div>
@@ -111,6 +103,21 @@
   <div class="grain" id="grain"></div>
   <div class="tint-red" id="tintRed"></div>
   <div class="vig"></div>
+
+  <!-- HUD: teks overlay di luar #world untuk adegan punch-in (v-detail-punch, v-map-zoom) -->
+  <div id="hud">
+    <div class="v-zone is-bottom">
+      <div class="v-tag" id="s3-tag">PERHATIKAN</div>
+      <div class="line v-key in-flow" id="s3-key">Lihat <span class="hl"><i></i>detailnya</span></div>
+    </div>
+    <div class="v-credit" id="s3-src">ILUSTRASI KARTOGRAFI</div>
+    <div class="v-zone is-bottom">
+      <div class="v-tag" id="s6-tag">JALUR DAGANG</div>
+      <div class="line v-key in-flow" id="s6-key">Rute <span class="hl"><i></i>emas</span></div>
+    </div>
+    <div class="v-credit" id="s6-src">ILUSTRASI KARTOGRAFI</div>
+  </div>
+
   <div id="subWrap" class="mode-kinetic"><div id="sub" class="sub-kinetic"></div></div>
 
   <div id="dbg">

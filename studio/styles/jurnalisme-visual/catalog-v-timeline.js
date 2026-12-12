@@ -88,12 +88,11 @@
       say('#s3-key', t + 0.40, { dur: 0.36, st: 0.05 });
       label('#s3-src', t + 0.70);
       reticleLock('#s3-reticle', t + 1.00, { dur: 0.50, pulseSel: '#s3-ret-pulse' });
-      // Teks overlay ikut membesar saat punch-in: sembunyikan dulu agar tidak jatuh ke safe zone
-      unsay('#s3-key', t + 1.90);
-      unlabel('#s3-tag', t + 1.90);
-      unlabel('#s3-src', t + 1.90);
+      // Teks ada di #hud: tetap tampil saat punch-in, lalu keluar sebelum adegan berikutnya
       cam.punch(t + 2.20, s.left + 760, s.top + 610, 2.0, 0.24);
       cam.cut(t + 3.20, s.x, s.y, 1.0);
+      unsay('#s3-key', t + 3.30);
+      unlabel(['#s3-tag', '#s3-src'], t + 3.30);
     }
 
     // V4. v-stack (12 - 16s)
@@ -123,9 +122,6 @@
       say('#s6-key', t + 0.40, { dur: 0.36, st: 0.05 });
       label('#s6-src', t + 0.60);
       mapRoute('#s6-route', '#s6-pin', t + 0.90, 1.00, { pulseSel: '#s6-pulse', cx: 780, cy: 720, start: t + 1.8, end: t + 4.0 });
-      unsay('#s6-key', t + 1.90);
-      unlabel('#s6-tag', t + 1.90);
-      unlabel('#s6-src', t + 1.90);
       cam.punch(t + 2.20, s.left + 780, s.top + 720, 1.8, 0.24);
       cam.cut(t + 3.30, s.x, s.y, 1.0);
     }
