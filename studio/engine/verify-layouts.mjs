@@ -363,9 +363,84 @@ async function testNewMotionPrimitives() {
   }
 }
 
+async function testShortPrimitives() {
+  const tmpDir = await mkdtemp(path.join(os.tmpdir(), 'jk-short-test-'));
+  try {
+    const htmlPath = path.join(tmpDir, 'short-test.html');
+    const tokensUrl = pathToFileURL(path.join(STYLE_DIR, 'tokens.css')).href;
+    const layoutsUrl = pathToFileURL(path.join(STYLE_DIR, 'layouts.css')).href;
+    const brandUrl = pathToFileURL(path.join(ROOT, 'studio', 'brand', 'brand.js')).href;
+    const kitUrl = pathToFileURL(path.join(ROOT, 'studio', 'engine', 'motion-kit.js')).href;
+    const gsapUrl = 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js';
+
+    const testHtml = `<!doctype html><html lang="id"><head><meta charset="utf-8">
+<link rel="stylesheet" href="${tokensUrl}">
+<link rel="stylesheet" href="${layoutsUrl}">
+</head><body><svg id="filters"><defs></defs></svg>
+<div id="stage" style="width:1080px;height:1920px"><div id="shakeWrap"><div id="world"><div class="paper"></div>
+<div class="ly" id="s1" style="left:0;top:0"><div class="ly-pad">
+<div id="kb" style="width:300px;height:300px;background:#E2A83B"></div>
+<div id="mw" style="width:300px;height:200px;background:#D94632"></div>
+<div id="ws" style="font-size:120px">SLAM</div>
+</div></div>
+</div></div><div id="subWrap" class="mode-kinetic"><div id="sub" class="sub-kinetic"></div></div></div>
+<script src="${gsapUrl}"></script><script src="${brandUrl}"></script><script src="${kitUrl}"></script>
+<script>
+  const kit = StudioKit.createStage({
+    W: 1080, H: 1920, dur: 6.0, subMode: 'kinetic', safeBottom: 400,
+    voAlign: { segments: [{ a: 0.2, b: 5.8, t: 'Uji primitif Short deterministik.' }] }
+  });
+  kit.kenBurns('#kb', 0, 4, { to: { scale: 1.2, x: 0, y: -40 } });
+  kit.cam.punch(1.0, 540, 700, 2.0);
+  kit.cam.cut(2.0, 540, 960, 1.0);
+  kit.maskWipe('#mw', 2.5, { dir: 'up' });
+  kit.wordSlam('#ws', 3.5);
+  kit.finalize();
+</script></body></html>`;
+    await writeFile(htmlPath, testHtml, 'utf8');
+
+    const cdp = await launchCdp({ width: 1080, height: 1920, gpu: false });
+    try {
+      await cdp.navigate(pathToFileURL(htmlPath).href + '?clean=1');
+      await cdp.waitOpenerReady();
+      const snap = async (t) => JSON.parse(await cdp.evalJs(`(async()=>{ window.OPENER.seek(${t}); await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))); const g = id => document.getElementById(id); return JSON.stringify({ kbT: g('kb').style.transform, worldT: g('world').style.transform, mwClip: getComputedStyle(g('mw')).clipPath, wsOp: parseFloat(getComputedStyle(g('ws')).opacity), wsT: g('ws').style.transform }); })()`, true));
+      const scaleOf = s => { const m = /scale\(([\d.]+)\)/.exec(s || ''); return m ? Number(m[1]) : NaN; };
+
+      const a05 = await snap(0.5);
+      const a30 = await snap(3.0);
+      assert(a05.kbT && a05.kbT !== a30.kbT, `kenBurns tidak bergerak: 0.5=${a05.kbT} 3.0=${a30.kbT}`);
+      const a13 = await snap(1.3);
+      assert(scaleOf(a13.worldT) > 1.9, `cam.punch belum mencapai z=2 di 1.3s: ${a13.worldT}`);
+      const a195 = await snap(1.95);
+      const a205 = await snap(2.05);
+      assert(scaleOf(a195.worldT) > 1.9, `Sebelum cam.cut skala harus tetap 2: ${a195.worldT}`);
+      assert(scaleOf(a205.worldT) === 1, `cam.cut harus instan ke z=1 di 2.05s: ${a205.worldT}`);
+      const a24 = await snap(2.4);
+      const a32 = await snap(3.2);
+      assert(a24.mwClip === 'inset(100% 0px 0px)', `maskWipe awal salah di 2.4s: ${a24.mwClip}`);
+      assert(a32.mwClip === 'inset(0px)', `maskWipe akhir salah di 3.2s: ${a32.mwClip}`);
+      const a34 = await snap(3.4);
+      const a42 = await snap(4.2);
+      assert(a34.wsOp === 0, `wordSlam harus tersembunyi di 3.4s: ${a34.wsOp}`);
+      assert(a42.wsOp >= 0.99, `wordSlam harus tampil di 4.2s: ${a42.wsOp}`);
+
+      const b13 = await snap(1.3);
+      const b24 = await snap(2.4);
+      assert(JSON.stringify(b13) === JSON.stringify(a13), `Non-deterministik di 1.3s: fwd=${JSON.stringify(a13)} bak=${JSON.stringify(b13)}`);
+      assert(JSON.stringify(b24) === JSON.stringify(a24), `Non-deterministik di 2.4s: fwd=${JSON.stringify(a24)} bak=${JSON.stringify(b24)}`);
+      console.log('SHORT_PRIMITIVES_OK: kenBurns, cam.punch, cam.cut, maskWipe, wordSlam deterministik lulus');
+    } finally {
+      await cdp.close();
+    }
+  } finally {
+    await rm(tmpDir, { recursive: true, force: true });
+  }
+}
+
 await checkStaticHygiene();
 await auditCatalogRuntime(path.join(STYLE_DIR, 'catalog-16x9.html'), 1920, 1080);
 await auditCatalogRuntime(path.join(STYLE_DIR, 'catalog-9x16.html'), 1080, 1920);
 await testRealVideoClipIntegration();
 await testNewMotionPrimitives();
+await testShortPrimitives();
 console.log('ALL_VERIFY_LAYOUTS_PASSED');
