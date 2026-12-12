@@ -22,7 +22,7 @@ Setiap episode baru wajib mengikuti urutan ini tanpa melompati checkpoint:
 4. **Tahap 4 · Produksi Visual (`studio-produksi-visual`):**
    - Kumpulkan aset foto berlisensi + jalankan **Asset Triage** (`node studio/engine/snap.mjs --assets <dir> <out.png>`) dan periksa lembar kontak aset dengan mata agar tidak ada foto salah/terbalik.
    - Bangun bab HTML 16:9 (`long/ch01.html`, dst.) dan/atau 9:16 (`short/index.html`) memakai `studio/styles/<gaya>/` + `studio/engine/motion-kit.js`.
-   - Jalankan **Visual Gate** (`node studio/engine/snap.mjs <htmlFile> <qaDir> <detik...> --safezone --sheet`) dan periksa lembar kontak secara visual.
+   - Jalankan **Visual Gate** (`node studio/engine/snap.mjs <htmlFile> <qaDir> <detik...> --safezone --sheet`) dan periksa lembar kontak secara visual. Untuk Short 9:16, Visual Gate juga wajib lolos `node studio/engine/lint-vo.mjs short/beats.json` (`LINT_OK`) dan `node studio/engine/tempo-check.mjs short/index.html` (`TEMPO_OK`), serta memakai layout native `v-*` (`layouts-v.css`) sesuai aturan Short di `studio-see-what-you-say`.
    - **CHECKPOINT 2 (WAJIB ACC USER SEBELUM RENDER):** Tunjukkan lembar kontak Visual Gate (`--safezone`) ke user. Dilarang menjalankan `render.mjs` sebelum user ACC visual & posisi subtitle.
 5. **Tahap 5 · Render & Audio Mix (`render.mjs` + `mix-audio.mjs`):**
    - Render tiap bab ke MP4 `bt709 yuv420p` exact-frame via `render.mjs`.

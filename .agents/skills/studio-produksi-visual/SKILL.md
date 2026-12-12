@@ -23,12 +23,13 @@ Skill ini mengubah `beats.json` yang sudah disetujui di Checkpoint 1 menjadi fil
 ## Tahap 4b: Bangun HTML dari Style Pack & `motion-kit.js`
 1. Salin kerangka dari `studio/styles/jurnalisme-visual/`:
    - Long 16:9: `starter-16x9.html` -> `projects/<slug>/long/ch01.html` (dan `ch02.html`, dst. bila multi-bab).
-   - Short 9:16: `starter-9x16.html` -> `projects/<slug>/short/index.html`.
-   - Pastikan selalu memuat `tokens.css`, `layouts.css`, `studio/engine/svg-kit.js`, dan `studio/engine/motion-kit.js`, serta Google Fonts termasuk `Newsreader` italic untuk aksen `.em-serif`.
+   - Short 9:16: `starter-9x16.html` -> `projects/<slug>/short/index.html`. Starter ini sudah memakai layout native `v-*` (`layouts-v.css`); buka `catalog-9x16-v.html` untuk blueprint keenam layout dan contoh timeline-nya (`catalog-v-timeline.js`).
+   - Pastikan selalu memuat `tokens.css`, `layouts.css` (Short: ditambah `layouts-v.css`), `studio/engine/svg-kit.js`, dan `studio/engine/motion-kit.js`, serta Google Fonts termasuk `Newsreader` italic untuk aksen `.em-serif`.
 2. Rakit tiap adegan di `beats.json` memakai slot kontinu `<div class="ly ly-<layout-id>" id="sN" style="left:...;top:...">` di dalam `#world` (ikuti blueprint markup 19 layout di `studio/styles/jurnalisme-visual/catalog-16x9.html` dan `catalog-9x16.html`).
    - **Merakit Adegan Kustom (`custom-*`) Bila Template Tidak Cocok:** Jika `beats.json` memakai `layout: "custom-*"` atau kebutuhan topik menuntut komposisi/diagram yang belum ada di `layouts.css` maupun `SvgKit`, AI agent **bebas membuat layout, CSS lokal di `<style>` bab, dan ilustrasi/diagram SVG kustom sendiri** di dalam `<div class="ly ly-custom" id="sN"><div class="ly-pad">...</div></div>`. Bungkus konten utama tetap di dalam `.ly-pad` agar safe zone bawah dan watermark kanan atas otomatis terjaga, lalu gerakkan secara deterministik lewat `kit` (`fly`, `drawPath`, `barGrow`, `say`, dll.).
    - Pakai `kit.slotOf('#sN')` untuk titik pusat kamera `(x, y)` tiap slot di `#world`.
    - Pakai primitif SVG Pro & 2.5D Editorial deterministik: `drawPath()` (kurva sejati + `headSel` panah tangen), `mapRoute(..., { headSel })`, `chartReveal()`, `barGrow()`, `redactReveal()`, `reticleLock()`, `gridPop()`, **`parallax()`**, **`cam.whip()`**, **`splitAround()`**, **`clusterPop()`**, **`spliceFlash()`**, kelas filter `.fx-stamp-ink` / `.fx-rough-ink` / `.fx-duotone` / `.fx-crimson` / `.fx-noir` / `.fx-wire-shadow`, kelas tipografi `.em-serif`, serta pustaka `SvgKit` (`mountIcons`, `reticleSvg`, `compassSvg`, `chartPath`, `cutoutPlaceholderSvg`).
+   - **Primitif khusus Short 9:16:** `kenBurns(sel, a, b, { from, to })` (gerak lambat foto), `cam.punch(at, x, y, z, dur)` (zoom cepat ke detail), `cam.cut(at, x, y, z)` (hard cut tanpa tween), `maskWipe(sel, at, { dir })` (buka foto bergaya tirai), `wordSlam(sel, at, { scaleFrom })` (kata raksasa menghantam). Terapkan aturan tempo dan aturan punch-in di `studio-see-what-you-say` bagian 3b: sembunyikan teks overlay (`unsay`/`unlabel`) sebelum `cam.punch`.
    - **Polarity Shift & Smart Subtitle Suppression:** Tambahkan modifier `.ly-surface-paper` (kertas arsip hangat `#EAE3D2`, maks 15-20% durasi) pada `cutout-hero` atau `collage-spread`, dan `.ly-surface-crimson` pada `chapter-poster`. Pada adegan tipografi penuh di 16:9 Long Form (seperti `chapter-poster`), gunakan `kit.muteSub(a, b)` atau opsi `subSuppress: [[a, b]]` di `createStage()` agar subtitle bawah tidak ganda dengan teks besar layar.
    - Untuk `map-tactical`, gunakan baseplate peta sejarah siap pakai di `studio/assets/maps/` (`nusantara-archival.jpg`, `eropa-mediterania-archival.jpg`, `dunia-archival.jpg`) atau foto peta arsip Wikimedia Public Domain dengan `.map-plate.is-duotone`, lalu cantumkan kredit `ILUSTRASI KARTOGRAFI` (atau sumber arsip aslinya).
 3. Muat `vo-align.js` via `<script src="vo-align.js"></script>` (bebas CORS di `file://`) dan inisialisasi `StudioKit.createStage({ W, H, dur, offsetSec, voSrc, safeBottom })`.
@@ -45,6 +46,16 @@ Skill ini mengubah `beats.json` yang sudah disetujui di Checkpoint 1 menjadi fil
    - Daftarkan dengan `kit.clip('#vid1', { at: 4.0, in: 0.5, out: 5.5, rate: 0.85, hold: true, tcSel: '#tc1' })` agar sinkron presisi beserta timecode deterministik saat scrub, Visual Gate (`snap.mjs`), dan render MP4 (`render.mjs`). Beri label kredit sumber (atau `ILUSTRASI / REKONSTRUKSI` bila klip hasil AI).
 
 ## Tahap 4c: CHECKPOINT 2 (Visual Gate / Lembar Kerja — WAJIB SEBELUM RENDER)
+Untuk **Short 9:16**, Visual Gate terdiri dari tiga perintah yang semuanya wajib lulus:
+
+```powershell
+node studio/engine/lint-vo.mjs projects/<slug>/short/beats.json         # harus LINT_OK
+node studio/engine/tempo-check.mjs projects/<slug>/short/index.html     # harus TEMPO_OK
+node studio/engine/snap.mjs projects/<slug>/short/index.html projects/<slug>/qa/short 1.2 <t2> <t3> <t4> <t5> <t6> --safezone --sheet
+```
+
+`tempo-check` gagal (`TEMPO_FAIL`) bila ada jeda tanpa event visual baru > 2,5 dtk di 10 dtk pertama atau > 4 dtk setelahnya. Setiap baris JSON yang dicetaknya menunjuk rentang detik yang perlu diberi shot baru.
+
 Sebelum menjalankan `render.mjs`, jalankan `snap.mjs` dengan `--safezone --sheet` pada setiap bab / versi Short:
 
 ```powershell

@@ -42,7 +42,8 @@ python3 studio/engine/align-vo.py projects/<slug>/assets/vo-short.wav --out-dir 
 - Periksa `short/subtitles.srt` dan perbaiki ejaan nama asing/istilah yang salah dengar Whisper di `subtitles.srt`, `vo-align.json`, dan `vo-align.js`.
 
 ### Langkah 3 · Beat Sheet & Audio Plan (`studio-see-what-you-say`)
-- Susun `projects/<slug>/short/beats.json` berisi **7-10 adegan** (minimal **5 layout berbeda** dari katalog 19 layout, dilarang layout sama berurutan, selipkan 1-2 adegan kertas arsip `.ly-surface-paper` agar mata penonton segar di durasi ~95 detik, jaga *Tempo Sub-Beat Anti-Diam* maks 4-6 detik tanpa elemen/gerak baru, dan pastikan **frame `0.0-1.5s`** memiliki headline singkat + foto hero kuat sebagai cover).
+- Susun `projects/<slug>/short/beats.json` berisi **7-10 adegan** mengikuti **Aturan Khusus Short 9:16** (`studio-see-what-you-say` bagian 3b): minimal 60% durasi memakai layout native `v-*`, minimal 4 layout berbeda, dilarang layout sama berurutan, setiap adegan punya `shots` (satu framing maks 2,5 dtk di 10 dtk pertama dan maks 4 dtk setelahnya), headline 1-3 kata, 1-2 adegan kertas arsip `.ly-surface-paper` boleh dipakai, dan **frame `1.2s`** memakai `v-fullbleed` atau `v-word-slam` dengan foto kontras tinggi sebagai cover.
+- Jalankan `node studio/engine/lint-vo.mjs projects/<slug>/short/beats.json` dan perbaiki headline sampai `LINT_OK`.
 - Susun `projects/<slug>/short/audio.json` memakai BGM & SFX yang benar-benar ada di `studio/sound-pack/` (BGM volume `0.10-0.14`, SFX `0.18-0.28`, `chapters: ["../dist/<slug>-9x16-video.mp4"]`, `vo: "../assets/vo-short.wav"`).
 
 ### Langkah 4 · Aset Berlisensi & Self-Audit Gate 1 (Asset Triage)
@@ -62,17 +63,19 @@ python3 studio/engine/align-vo.py projects/<slug>/assets/vo-short.wav --out-dir 
 
 ### Langkah 5 · Bangun Short HTML & Self-Audit Gate 2 (Visual Gate)
 1. Bangun `projects/<slug>/short/index.html` berbasis `studio/styles/jurnalisme-visual/starter-9x16.html` (`1080x1920`, `safeBottom: 400`, `subMode: 'kinetic'`, `maxWords: 4`, muat `vo-align.js`, `dur` tepat mengikuti `durationSec` VO + `0.4s` nafas akhir).
-2. Jalankan **Self-Audit Gate 2** (ambil 6-8 titik waktu mewakili setiap adegan termasuk `1.2s` untuk cover):
+2. Jalankan **Self-Audit Gate 2**. Pertama cek tempo, lalu potret 6-8 titik waktu mewakili setiap adegan termasuk `1.2s` untuk cover:
    ```powershell
+   node studio/engine/tempo-check.mjs projects/<slug>/short/index.html
    node studio/engine/snap.mjs projects/<slug>/short/index.html projects/<slug>/qa/short 1.2 <t2> <t3> <t4> <t5> <t6> --safezone --sheet
    ```
-3. Periksa output CLI (`ERRORS: []`, semua `imgs` berstatus `ok: true`) **dan** baca `projects/<slug>/qa/short/contact-sheet.png` dengan `read_file`:
+3. Pastikan `tempo-check` mencetak `TEMPO_OK`. Bila `TEMPO_FAIL`, tambahkan shot (`cam.punch`, `cam.cut`, `wordSlam`, `fly`) di rentang detik yang dilaporkan; ini dihitung sebagai satu siklus perbaikan.
+4. Periksa output CLI snap (`ERRORS: []`, semua `imgs` berstatus `ok: true`) **dan** baca `projects/<slug>/qa/short/contact-sheet.png` dengan `read_file`:
    - Nol teks terpotong / keluar bingkai.
    - Nol elemen konten masuk ke bawah garis merah safe zone `400px`.
    - Subtitle Karaoke Pop (`bottom: 430px`) tidak menimpa headline atau kartu bukti.
    - Frame `1.2s` layak sebagai cover Short.
-4. Jika ada temuan, perbaiki `short/index.html` lalu jalankan `snap.mjs` ulang (**maksimal 2x siklus perbaikan**).
-5. **Fail-Safe:** Jika setelah 2x perbaikan masih ada error/pelanggaran visual:
+5. Jika ada temuan, perbaiki `short/index.html` lalu jalankan `tempo-check.mjs` dan `snap.mjs` ulang (**maksimal 2x siklus perbaikan**, gabungan tempo dan visual).
+6. **Fail-Safe:** Jika setelah 2x perbaikan masih ada error/pelanggaran visual:
    - Catat episode ke `projects/topics-log.json` dengan `"status": "NEEDS_REVIEW"`.
    - Kirim laporan Telegram:
      ```powershell
