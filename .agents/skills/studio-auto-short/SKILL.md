@@ -27,19 +27,19 @@ Skill ini **hanya** berjalan ketika prompt secara eksplisit memuat header `MODE:
 ### Langkah 1 · Naskah Short Lisan Mengalir (`studio-narasi`)
 Terapkan seluruh aturan bahasa lisan mengalir anti-AI & anti-kalke di `.agents/skills/studio-narasi/SKILL.md` (5 ketukan cerita, variasi ritme pendek + mengalir 15-22 kata, pelaku aktif jelas, ramah lidah TTS tanpa istilah asing berbelit, nol em dash, dan jalankan loop **Draft -> Audit -> Final**):
 - Buat folder `projects/<slug>/` (`assets/`, `short/`, `qa/short/`, `dist/`).
-- Ikuti **Struktur Short Wajib** di `studio-narasi`: 3 kandidat hook, Pertanyaan Utama yang baru terjawab di ±80% durasi, re-hook tiap 15-20 dtk, penutup loop ke kalimat pertama.
+- Ikuti **Struktur Short Wajib** di `studio-narasi`: 3 kandidat hook, Pertanyaan Utama yang baru terjawab di ±80% durasi, re-hook tiap 15-25 dtk (minimal 2), penutup loop ke kalimat pertama.
 - Tulis `projects/<slug>/vo-script.md` (berisi `## Daftar Ejaan Resmi` untuk Whisper `--script`, `## Hook Kandidat`, `## Struktur Short`, `## Peta Visual Short`, + naskah Short **125-170 kata**, atau **175-240 kata** bila >= 2 twist).
 - Tulis `projects/<slug>/vo-short-clean.txt` (murni teks lisan bersih hasil revisi Final tanpa heading, nomor, atau markdown).
-- Jalankan `node studio/engine/lint-vo.mjs projects/<slug>/vo-short-clean.txt`. Jika `LINT_FAIL`, perbaiki naskah lalu ulangi lint sebelum TTS (maks 2x; jika tetap gagal, ikuti Fail-Safe `NEEDS_REVIEW`).
+- Jalankan `node studio/engine/lint-vo.mjs projects/<slug>/vo-short-clean.txt` (tambahkan `--twist2` bila naskah >= 2 twist). Jika `LINT_FAIL`, perbaiki naskah lalu ulangi lint sebelum TTS (maks 2x; jika tetap gagal, ikuti Fail-Safe `NEEDS_REVIEW`).
 
 ### Langkah 2 · TTS Otomatis & Auto-Sync Whisper
 ```bash
 node studio/engine/tts.mjs projects/<slug>/vo-short-clean.txt projects/<slug>/assets/vo-short.wav
 # Pakai python3 di Linux cloud (Remote Agents) atau python di Windows
-python3 studio/engine/align-vo.py projects/<slug>/assets/vo-short.wav --out-dir projects/<slug>/short --script projects/<slug>/vo-script.md --fps 30
+python3 studio/engine/align-vo.py projects/<slug>/assets/vo-short.wav --out-dir projects/<slug>/short --script projects/<slug>/vo-script.md --text projects/<slug>/vo-short-clean.txt --fps 30
 ```
 - Catat `provider` dan `durationSec` dari output `TTS_OK`. Batas wajar `durationSec`: **50-80** (default 1 twist) atau **75-115** (mode >= 2 twist). Di luar batas itu, perbaiki panjang `vo-short-clean.txt` sekali lalu ulangi Langkah 2.
-- Periksa `short/subtitles.srt` dan perbaiki ejaan nama asing/istilah yang salah dengar Whisper di `subtitles.srt`, `vo-align.json`, dan `vo-align.js`.
+- Dengan `--text`, kata subtitle otomatis sama dengan naskah bersih. Tetap baca sekilas `short/subtitles.srt`; bila masih ada yang janggal (mis. timing satu kata), perbaiki di `subtitles.srt`, `vo-align.json`, dan `vo-align.js`.
 
 ### Langkah 3 · Beat Sheet & Audio Plan (`studio-see-what-you-say`)
 - Susun `projects/<slug>/short/beats.json` berisi **7-10 adegan** mengikuti **Aturan Khusus Short 9:16** (`studio-see-what-you-say` bagian 3b): minimal 60% durasi memakai layout native `v-*`, minimal 4 layout berbeda, dilarang layout sama berurutan, setiap adegan punya `shots` (satu framing maks 2,5 dtk di 10 dtk pertama dan maks 4 dtk setelahnya), headline 1-3 kata, 1-2 adegan kertas arsip `.ly-surface-paper` boleh dipakai, dan **frame `1.2s`** memakai `v-fullbleed` atau `v-word-slam` dengan foto kontras tinggi sebagai cover.

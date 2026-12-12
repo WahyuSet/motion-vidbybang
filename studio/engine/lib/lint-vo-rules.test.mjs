@@ -49,7 +49,7 @@ test('allows flowing sentence', () => {
 
 test('word-count for short', () => {
   assert.ok(rules(lintText(words(100), { kind: 'vo-short' })).includes('word-count'));
-  assert.equal(rules(lintText(words(180), { kind: 'vo-short' })).includes('word-count'), false);
+  assert.equal(rules(lintText(words(150), { kind: 'vo-short' })).includes('word-count'), false);
   assert.equal(rules(lintText(words(100), { kind: 'vo-long' })).includes('word-count'), false);
 });
 
@@ -57,4 +57,15 @@ test('staccato ignores ordinary short sentences', () => {
   for (const t of ['Ia lahir di Kediri. Ia wafat di Trowulan.', 'Kapal itu tenggelam. Kapal kedua selamat.', 'Lalu apa yang terjadi? Lalu siapa pelakunya?']) {
     assert.equal(rules(lintText(t, { kind: 'vo-long' })).includes('staccato'), false, t);
   }
+});
+
+test('short default range is 120-175 words (1 twist)', () => {
+  assert.ok(rules(lintText(words(185), { kind: 'vo-short' })).includes('word-count'));
+  assert.equal(rules(lintText(words(170), { kind: 'vo-short' })).includes('word-count'), false);
+});
+
+test('twist2 mode allows 175-240 words', () => {
+  assert.equal(rules(lintText(words(185), { kind: 'vo-short', twists: 2 })).includes('word-count'), false);
+  assert.ok(rules(lintText(words(160), { kind: 'vo-short', twists: 2 })).includes('word-count'));
+  assert.ok(rules(lintText(words(250), { kind: 'vo-short', twists: 2 })).includes('word-count'));
 });

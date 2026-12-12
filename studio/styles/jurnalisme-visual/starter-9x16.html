@@ -31,12 +31,7 @@
           <img class="v-media" id="s1-media" src="../../assets/maps/nusantara-archival.jpg" alt="GANTI: deskripsi foto hero">
           <div class="v-scrim"></div>
         </div>
-        <div class="v-zone is-bottom">
-          <div class="v-tag" id="s1-tag">GANTI: LOKASI · TAHUN</div>
-          <!-- GANTI: kata kunci 1-3 kata, jangan mengulang kalimat subtitle -->
-          <div class="line v-key in-flow" id="s1-key">Kata <span class="hl"><i></i>kunci</span></div>
-        </div>
-        <div class="v-credit" id="s1-src">GANTI: KREDIT / LISENSI</div>
+        <!-- Teks adegan ini ada di #hud (bawah) karena adegan memakai cam.punch -->
       </div>
 
       <!-- ADEGAN 2 · v-bignum (4 - 8s): angka kunci raksasa -->
@@ -67,6 +62,18 @@
   <div class="grain" id="grain"></div>
   <div class="tint-red" id="tintRed"></div>
   <div class="vig"></div>
+
+  <!-- HUD: teks overlay di luar #world, tidak ikut membesar saat cam.punch / cam.cut.
+       Pakai untuk adegan dengan punch-in; tampilkan & sembunyikan per adegan. -->
+  <div id="hud">
+    <div class="v-zone is-bottom">
+      <div class="v-tag" id="s1-tag">GANTI: LOKASI · TAHUN</div>
+      <!-- GANTI: kata kunci 1-3 kata, jangan mengulang kalimat subtitle -->
+      <div class="line v-key in-flow" id="s1-key">Kata <span class="hl"><i></i>kunci</span></div>
+    </div>
+    <div class="v-credit" id="s1-src">GANTI: KREDIT / LISENSI</div>
+  </div>
+
   <div id="subWrap" class="mode-kinetic"><div id="sub" class="sub-kinetic"></div></div>
 
   <div id="dbg">
@@ -103,7 +110,7 @@ const kit = StudioKit.createStage({
   maxWords: 4
 });
 
-const { tl, cam, slotOf, fly, say, label, counter, kenBurns, wordSlam, spliceFlash } = kit;
+const { tl, cam, slotOf, fly, say, unsay, label, unlabel, counter, kenBurns, wordSlam, spliceFlash } = kit;
 const p1 = slotOf('#s1'), p2 = slotOf('#s2'), p3 = slotOf('#s3');
 
 // ADEGAN 1 · Hook (0 - 4s): cover di 1,2 dtk harus sudah lengkap
@@ -112,8 +119,10 @@ kenBurns('#s1-media', 0, 4.0, { to: { scale: 1.14, x: 0, y: -40 } });
 label('#s1-tag', 0.10);
 say('#s1-key', 0.25, { dur: 0.34, st: 0.05 });
 label('#s1-src', 0.60);
-cam.punch(2.0, p1.x, p1.y + 200, 1.10, 0.28);           // shot 2: punch ke kata kunci
-cam.cut(3.4, p1.x, p1.y + 120, 1.04);                   // shot 3: hard cut reframe (y+ = konten naik, menjauh dari subtitle)
+cam.punch(2.0, p1.x, p1.y - 160, 1.45, 0.28);           // shot 2: punch ke detail foto (teks aman di #hud)
+cam.cut(3.4, p1.x, p1.y + 120, 1.04);                   // shot 3: hard cut reframe
+unsay('#s1-key', 3.70);                                 // teks HUD adegan 1 keluar sebelum adegan 2
+unlabel(['#s1-tag', '#s1-src'], 3.70);
 
 // ADEGAN 2 · Angka (4 - 8s)
 cam.cut(4.0, p2.x, p2.y, 1.0);

@@ -10,7 +10,8 @@ const BANNED_WORDS = [
   'luar biasa', 'sangat menarik', 'tak terbantahkan', 'di era modern'
 ];
 const BANNED_PATTERNS = ['bukan sekadar', 'ini bukan berarti', 'bayangkan itu', 'pikirkan baik-baik'];
-const SHORT_WORDS = { min: 120, max: 240 };
+// Short 1 twist: 55-75 dtk (125-170 kata, toleransi 120-175). Short >= 2 twist: 80-110 dtk (175-240 kata).
+const SHORT_WORDS = { 1: { min: 120, max: 175 }, 2: { min: 175, max: 240 } };
 // Kata pembuka pengulangan ala telegram yang ditarget; subjek biasa (Ia, Kapal, Lalu) tidak dihitung
 const ANAPHORA = new Set(['tanpa', 'bukan', 'tidak', 'tak', 'ada', 'semua', 'setiap', 'tiada', 'belum', 'hanya', 'cuma', 'satu', 'dari']);
 
@@ -19,7 +20,7 @@ const wordRe = phrase => new RegExp(`(?<![\\p{L}\\p{N}])${esc(phrase).replace(/ 
 const lineAt = (text, idx) => text.slice(0, idx).split('\n').length;
 const countWords = text => (text.match(/[\p{L}\p{N}][\p{L}\p{N}'-]*/gu) || []).length;
 
-export function lintText(text, { kind = 'vo-long' } = {}) {
+export function lintText(text, { kind = 'vo-long', twists = 1 } = {}) {
   const issues = [];
   const add = (rule, match, idx) => issues.push({ rule, match, line: lineAt(text, idx) });
 
@@ -57,7 +58,8 @@ export function lintText(text, { kind = 'vo-long' } = {}) {
 
   if (kind === 'vo-short') {
     const n = countWords(text);
-    if (n < SHORT_WORDS.min || n > SHORT_WORDS.max) add('word-count', `${n} kata (target ${SHORT_WORDS.min}-${SHORT_WORDS.max})`, 0);
+    const r = SHORT_WORDS[twists >= 2 ? 2 : 1];
+    if (n < r.min || n > r.max) add('word-count', `${n} kata (target ${r.min}-${r.max}${twists >= 2 ? ', mode >= 2 twist' : ', 1 twist; pakai --twist2 bila naskah punya >= 2 twist'})`, 0);
   }
 
   return { ok: issues.length === 0, issues };

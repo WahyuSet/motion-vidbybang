@@ -36,9 +36,31 @@ def probe_duration(audio_path: str) -> float:
     return float(r.stdout.strip())
 
 
+def _ejaan_section(raw: str):
+    """Isi bagian `## Daftar Ejaan Resmi` (sampai heading berikutnya), atau None bila tidak ada."""
+    m = re.search(r"^##\s+Daftar Ejaan Resmi[^\n]*\n(.*?)(?=^#{1,6}\s|\Z)", raw, flags=re.M | re.S)
+    return m.group(1) if m else None
+
+
 def parse_script_vocab(script_path: str):
-    """Ambil prompt teks dan daftar kata resmi (terutama nama asing / berkapital) dari vo-script.md."""
+    """Ambil prompt Whisper dan daftar kata resmi dari vo-script.md.
+    Bila ada bagian `## Daftar Ejaan Resmi`, HANYA bagian itu yang dipakai (tabel, sumber, dan catatan
+    lain tidak boleh ikut, karena kata berkapitalnya bisa memaksa koreksi ejaan yang salah).
+    Tanpa bagian itu, jatuh ke heuristik lama: kata berkapital/angka dari seluruh naskah."""
     raw = Path(script_path).read_text(encoding="utf-8")
+    section = _ejaan_section(raw)
+    if section is not None:
+        entries = [e.strip() for e in re.split(r"[,\n]", section) if e.strip()]
+        proper, seen = [], set()
+        for e in entries:
+            for tok in re.findall(r"[A-Za-z0-9][A-Za-z0-9'\-]*", e):
+                if tok.lower() not in seen:
+                    seen.add(tok.lower())
+                    proper.append(tok)
+        glossary = ", ".join(entries[:40])
+        prompt = f"Istilah dan nama resmi: {glossary}." if glossary else ""
+        return prompt, proper
+
     # Buang heading markdown, nomor list, timestamp, dan komentar HTML agar tidak dihalusinasikan Whisper
     clean = re.sub(r"<!--.*?-->", " ", raw, flags=re.S)
     clean = re.sub(r"^#+\s+.*$", " ", clean, flags=re.M)
@@ -47,7 +69,6 @@ def parse_script_vocab(script_path: str):
     clean = re.sub(r"[*_`>]+", " ", clean)
     clean = re.sub(r"\s+", " ", clean).strip()
 
-    # Kumpulkan kata resmi unik yang mengandung huruf kapital atau angka (kandidat kuat nama sejarah/tempat)
     tokens = re.findall(r"[A-Za-z0-9][A-Za-z0-9'\-]*", clean)
     proper = []
     seen = set()
@@ -57,10 +78,77 @@ def parse_script_vocab(script_path: str):
             if key not in seen:
                 seen.add(key)
                 proper.append(tok)
-    # Bangun initial_prompt ringkas berisi daftar istilah/nama resmi saja (bukan prosa penuh, agar decoder Whisper tidak melompati pembuka)
     glossary = ", ".join(proper[:30])
     prompt = f"Istilah dan nama resmi: {glossary}." if glossary else ""
     return prompt, proper
+
+
+def _norm(tok: str) -> str:
+    return re.sub(r"[^0-9a-z]", "", tok.lower())
+
+
+def reconcile_to_text(segments: list[dict], text: str) -> list[dict]:
+    """Sejajarkan kata Whisper ke naskah bersih (vo-*-clean.txt): ejaan diambil dari naskah, timing dari Whisper.
+    - kata sama: pakai ejaan naskah (kapitalisasi & tanda baca naskah)
+    - salah dengar / terpecah / tergabung: rentang waktu blok Whisper dibagi rata ke kata naskah
+    - kata ekstra Whisper: dibuang, waktunya diserap kata sebelumnya
+    - kata naskah yang tak terdengar: meminjam separuh waktu kata sebelumnya (atau berikutnya)
+    Batas segmen asli dipertahankan berdasarkan waktu mulai kata."""
+    import difflib
+
+    flat = [dict(w) for s in segments for w in (s.get("words") or [])]
+    script = text.split()
+    if not flat or not script:
+        return segments
+
+    sm = difflib.SequenceMatcher(None, [_norm(w["w"]) for w in flat], [_norm(t) for t in script], autojunk=False)
+    out: list[dict] = []
+    pending: list[str] = []  # kata naskah tanpa pasangan di awal
+
+    def emit(tokens, a, b):
+        n = len(tokens)
+        step = (b - a) / n if n else 0
+        for k, t in enumerate(tokens):
+            out.append({"w": t, "a": round(a + k * step, 3), "b": round(a + (k + 1) * step, 3)})
+
+    for op, i1, i2, j1, j2 in sm.get_opcodes():
+        if op == "equal":
+            for k in range(i2 - i1):
+                w = flat[i1 + k]
+                out.append({"w": script[j1 + k], "a": w["a"], "b": w["b"]})
+        elif op == "replace":
+            emit(script[j1:j2], flat[i1]["a"], flat[i2 - 1]["b"])
+        elif op == "delete":
+            if out:
+                out[-1]["b"] = flat[i2 - 1]["b"]
+        elif op == "insert":
+            if out:
+                last = out.pop()
+                emit([last["w"]] + script[j1:j2], last["a"], last["b"])
+            else:
+                pending.extend(script[j1:j2])
+        if pending and out and op != "insert":
+            first = out.pop(0)
+            tmp, out[:] = out[:], []
+            emit(pending + [first["w"]], first["a"], first["b"])
+            out.extend(tmp)
+            pending = []
+
+    bounds = [s["a"] for s in segments]
+    groups: list[list[dict]] = [[] for _ in segments]
+    for w in out:
+        idx = 0
+        for k, a in enumerate(bounds):
+            if w["a"] + 1e-6 >= a:
+                idx = k
+        groups[idx].append(w)
+
+    result = []
+    for s, ws in zip(segments, groups):
+        if not ws:
+            continue
+        result.append({"a": ws[0]["a"], "b": ws[-1]["b"], "t": " ".join(x["w"] for x in ws), "words": ws})
+    return result
 
 
 def reconcile_word(word: str, proper_vocab: list[str]) -> str:
@@ -304,6 +392,7 @@ def main():
     p.add_argument("audio", help="Path file audio VO (wav/mp3/m4a)")
     p.add_argument("--out-dir", required=True, help="Folder output untuk vo-align.json, vo-align.js, subtitles.srt, chapters.json")
     p.add_argument("--script", default=None, help="Path vo-script.md untuk initial_prompt & koreksi ejaan nama asing")
+    p.add_argument("--text", default=None, help="Path naskah bersih (vo-short-clean.txt / vo-long-clean.txt): ejaan subtitle disejajarkan ke naskah ini, timing tetap dari Whisper")
     p.add_argument("--model", default="small", help="Model faster_whisper (tiny/base/small/medium)")
     p.add_argument("--lang", default="id", help="Kode bahasa (default: id)")
     p.add_argument("--fps", type=int, default=30, help="FPS target untuk pembulatan batas bab eksak")
@@ -329,6 +418,9 @@ def main():
         try:
             segments = align_with_whisper(audio_path, args.model, args.lang, prompt, proper_vocab)
             engine_used = f"faster_whisper:{args.model}"
+            if args.text and os.path.exists(args.text):
+                segments = reconcile_to_text(segments, Path(args.text).read_text(encoding="utf-8"))
+                print("[align-vo] Ejaan subtitle disejajarkan ke naskah bersih (--text)")
         except Exception as e:
             print(f"[align-vo] Whisper gagal ({e}), jatuh ke FFmpeg silencedetect.")
             segments = align_with_ffmpeg(audio_path, dur)

@@ -23,13 +23,13 @@ Short ditonton sambil menggulir. Penonton memutuskan bertahan atau pergi di 2 de
    - Buruk: *"Bayangin, ada tembok batu raksasa setinggi sebelas meter di Afrika..."* (pembuka klise, gambar belum spesifik).
    - Baik: *"Tembok setinggi sebelas meter ini berdiri lima ratus tahun, dan tidak ada setetes semen pun di antara batunya."* (frame pertama: foto tembok).
 2. **Pertanyaan Utama (paling lambat detik 5):** satu pertanyaan yang membuat penonton bertahan. Jawabannya **baru boleh keluar di ±75-85% durasi**. Contoh kegagalan: Great Zimbabwe menjawab "siapa pembangunnya" di detik 22 dari 56, sisanya jadi epilog.
-3. **Bukti bertahap + re-hook tiap 15-20 dtk:** setiap bukti mendekatkan ke jawaban tanpa membukanya. Sisipkan kalimat yang membuka celah baru (*"Masalahnya, ..."*, *"Yang lebih aneh, ..."*, *"Dan catatan itu justru ..."*). Satu re-hook per 15-20 dtk.
+3. **Bukti bertahap + re-hook tiap 15-25 dtk (minimal 2 re-hook):** setiap bukti mendekatkan ke jawaban tanpa membukanya. Sisipkan kalimat yang membuka celah baru (*"Masalahnya, ..."*, *"Yang lebih aneh, ..."*, *"Dan catatan itu justru ..."*). Di Short 55-75 dtk, hook + jawaban di ±80% + penutup loop sudah memakan ruang, jadi jarak 20-25 dtk antar re-hook masih wajar; yang penting tidak ada rentang > 25 dtk tanpa celah baru.
 4. **Jawaban / twist di ±80%:** dibuka dengan fakta arsip konkret (nama, tahun, temuan), bukan opini.
 5. **Penutup loop:** kalimat terakhir menyambung ke kalimat pertama supaya tonton-ulang terasa mulus (mis. kalimat akhir berhenti di kata yang dibuka lagi oleh hook).
 
 **Durasi Short ditentukan jumlah twist** (catat di `## Struktur Short`):
 - **Default: 55-75 dtk (125-170 kata)** untuk 1 twist.
-- **80-110 dtk (175-240 kata)** hanya bila naskah punya **>= 2 twist** yang masing-masing didahului re-hook.
+- **80-110 dtk (175-240 kata)** hanya bila naskah punya **>= 2 twist** yang masing-masing didahului re-hook. Lint memakai flag `--twist2` untuk mode ini.
 
 **Peta Visual Short (wajib):** setiap kalimat harus punya gambar yang bisa ditampilkan saat kalimat itu diucapkan. Tulis tabel di `## Peta Visual Short`. Kalimat tanpa gambar (status kosong) ditulis ulang atau dibuang sebelum lanjut.
 
@@ -59,7 +59,7 @@ Terapkan seluruh aturan berikut saat menulis naskah VO:
    - *Cek suara:* Bacalah dalam hati dengan ritme bicara — bagian mana yang masih terdengar seperti tulisan AI, buku teks, atau terjemahan? Haluskan langsung.
    - *Cek fakta:* Pastikan nol angka, tanggal, atau nama yang dikarang tanpa sumber nyata.
    - *Cek bersih:* Pastikan nol em dash, nol kata klise AI, dan istilah asing aman dilafalkan TTS.
-   - *Cek mesin (wajib):* jalankan `node studio/engine/lint-vo.mjs projects/<slug>/vo-short-clean.txt` (dan `vo-long-clean.txt` bila ada). Hasil harus `LINT_OK` sebelum masuk Tahap 2. Lint menangkap pembuka klise, *namun/tetapi/melainkan/tersebut*, *bukan sekadar*, klausa pendek beruntun (*"Tanpa X, tanpa Y"*), em dash, dan jumlah kata Short di luar 120-240.
+   - *Cek mesin (wajib):* jalankan `node studio/engine/lint-vo.mjs projects/<slug>/vo-short-clean.txt` (dan `vo-long-clean.txt` bila ada). Hasil harus `LINT_OK` sebelum masuk Tahap 2. Lint menangkap pembuka klise, *namun/tetapi/melainkan/tersebut*, *bukan sekadar*, klausa pendek beruntun (*"Tanpa X, tanpa Y"*), em dash, dan jumlah kata Short di luar **120-175** (atau **175-240** dengan `--twist2` untuk naskah >= 2 twist).
 
 ## Aturan 1 Riset -> 2 Output (`vo-script.md`)
 
@@ -72,7 +72,7 @@ Terapkan seluruh aturan berikut saat menulis naskah VO:
 - Beri tanda jeda antar bab (`[JEDA BAB 1s]`) agar `align-vo.py` bisa memotong batas bab di celah sunyi tanpa memotong suara.
 
 ### B. Short Form (9:16 · 55-75 detik, atau 80-110 detik bila >= 2 twist)
-- Ikuti **Struktur Short Wajib** di atas: Hook berpasangan dengan frame pertama -> Pertanyaan Utama -> bukti bertahap dengan re-hook tiap 15-20 dtk -> jawaban/twist di ±80% -> penutup loop.
+- Ikuti **Struktur Short Wajib** di atas: Hook berpasangan dengan frame pertama -> Pertanyaan Utama -> bukti bertahap dengan re-hook tiap 15-25 dtk (minimal 2) -> jawaban/twist di ±80% -> penutup loop.
 - **Default 125-170 kata (55-75 dtk).** Naik ke **175-240 kata (80-110 dtk)** hanya bila ada >= 2 twist.
 - Satu alur cerita utama. Konteks (siapa, di mana, kapan) diselipkan di dalam bukti, bukan jadi blok pembuka sendiri.
 
@@ -89,6 +89,7 @@ Agar user bisa langsung *copy-paste* ke layanan TTS / rekaman tanpa repot mengha
 # Naskah VO: <Judul Episode>
 
 ## Daftar Ejaan Resmi (untuk Whisper --script)
+<!-- HANYA bagian ini yang dibaca align-vo.py sebagai kosakata. Pisahkan dengan koma; frasa multi-kata boleh. Jangan taruh tabel atau catatan di sini. -->
 Bologna, Modena, Monteveglio, Zappolino, Secchia rapita, 1325, Guelph, Ghibelline
 
 ## Versi Long (16:9 · Estimasi X menit)

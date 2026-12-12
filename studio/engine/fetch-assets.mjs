@@ -20,6 +20,7 @@
        }
      ]
    ========================================================================= */
+import { toWikimediaThumb } from './lib/wikimedia.mjs';
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
@@ -89,7 +90,8 @@ async function searchWikimedia(query, limit = 8) {
     const meta = info.extmetadata || {};
     results.push({
       title: stripHtml(meta.ObjectName?.value || p.title?.replace(/^File:/, '')),
-      url: info.url,
+      url: toWikimediaThumb(info.url, { originalWidth: width }),
+      originalUrl: info.url,
       width,
       height,
       mime,
@@ -145,7 +147,7 @@ async function downloadBatch(specPath, assetsDir) {
       if (idx > 0) await sleep(1800);
       let res = null;
       for (let attempt = 0; attempt < 3; attempt++) {
-        res = await fetch(item.url, {
+        res = await fetch(toWikimediaThumb(item.url, { originalWidth: Number(item.width || 0) }), {
           headers: { 'User-Agent': USER_AGENT },
           redirect: 'follow',
           signal: AbortSignal.timeout(45000),

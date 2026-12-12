@@ -68,6 +68,8 @@
 
 /* --- v-detail-punch: reticle di titik detail foto --- */
 #stage.ratio-9x16 .ly-v-detail-punch .reticle{z-index:3}
+/* Label di ATAS kotak bidik: saat punch-in label ikut membesar, di bawah ia jatuh ke zona teks HUD */
+#stage.ratio-9x16 .ly-v-detail-punch .reticle-tag{top:auto;bottom:100%;margin-top:0;margin-bottom:12px}
 
 /* --- v-stack: dua foto selebar layar, ditumpuk --- */
 #stage.ratio-9x16 .v-pane{
@@ -98,3 +100,21 @@
 /* --- v-map-zoom: peta setinggi layar + pin & rute --- */
 #stage.ratio-9x16 .ly-v-map-zoom .v-media{filter:sepia(.25) saturate(.9) brightness(.82)}
 #stage.ratio-9x16 .v-map-ov{position:absolute;inset:0;z-index:3;overflow:visible}
+
+/* --- Lapisan HUD: teks overlay di luar #world ---
+   Teks di #hud tidak ikut membesar saat cam.punch / cam.cut, jadi tetap terbaca
+   dan tidak jatuh ke safe zone. Wajib untuk adegan yang memakai punch-in
+   (v-detail-punch, v-map-zoom, atau punch z >= 1.3 di layout mana pun).
+   Markup: <div id="hud"> setelah .vig, sebelum #subWrap. Tampilkan/sembunyikan per adegan. */
+#stage.ratio-9x16 #hud{position:absolute;inset:0;z-index:15;pointer-events:none}
+#stage.ratio-9x16 #hud .in-flow{
+  position:relative !important;left:auto !important;top:auto !important;right:auto !important;bottom:auto !important;
+}
+
+/* --- Subtitle di permukaan terang: gradasi gelap di belakang zona subtitle ---
+   Otomatis untuk v-word-slam kertas; pakai <div class="v-subscrim"></div> di layout terang lain. */
+#stage.ratio-9x16 .ly-v-word-slam.ly-surface-paper::after,
+#stage.ratio-9x16 .v-subscrim{
+  content:'';position:absolute;left:0;right:0;top:1180px;bottom:0;z-index:3;pointer-events:none;
+  background:linear-gradient(180deg,rgba(8,11,16,0) 0%,rgba(8,11,16,.72) 35%,rgba(8,11,16,.9) 100%);
+}
