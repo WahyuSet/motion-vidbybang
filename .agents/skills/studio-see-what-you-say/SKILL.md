@@ -45,10 +45,10 @@ Prinsip inti: **penonton harus MELIHAT apa yang baru saja mereka DENGAR pada det
    - **Dilarang memakai `layout` yang sama di 2 adegan berurutan.**
    - Satu bab Long Form (6-8 adegan) minimal memakai **4 `layout` berbeda**; satu Short 9:16 minimal **4 `layout` berbeda** (lihat 3b; di Short utamakan visual layar penuh lewat layout native `v-*` atau varian full-bleed `.is-full` di `catalog-9x16.html`, sambil menyelipkan layout klasik seperti `collage-spread` atau `recap-web` untuk variasi ritme).
    - Maksimal **2 adegan berbasis foto/video beruntun** sebelum menyelipkan instrumen non-foto (`doc-redact`, `timeline-track`, `map-tactical`, `stat-compare`, `scale-grid`, `line-chart`, `recap-web`; di Short juga `v-bignum`, `v-word-slam`, dan `v-map-zoom`, walau ada foto/peta redup di belakangnya, karena fokusnya angka, kata, atau rute).
-   - **Tempo Sub-Beat Anti-Diam:** Di 20-30 detik pembuka (*Hook*), rencanakan 1 aksi visual/geser fokus kamera setiap **2,5-3,5 detik**. Di isi bab, rencanakan minimal 1 sub-beat akresi atau pergeseran fokus tiap **4-6 detik** (dilarang membiarkan visual statis > 6 detik tanpa elemen/gerak baru).
-   - **Polarity Shift Terkendali (Long Form 5-10 menit; Short lihat 3b poin 7):** Pertahankan latar *Midnight Archival* gelap sebagai basis **70-75%** durasi. Sisipkan 1-2 adegan **Kertas Arsip Hangat (`.ly-surface-paper`, 15-20% durasi)** saat memakai `cutout-hero` atau `collage-spread` agar mata penonton tetap segar, serta gunakan `chapter-poster` (`.ly-surface-crimson`) di awal bab besar atau momen *plot twist*.
+   - **Tempo Sub-Beat Anti-Diam:** Di 20 detik pembuka bab 1 (*Hook*), rencanakan 1 aksi visual/geser fokus kamera setiap **<= 3,5 detik**. Di isi bab, rencanakan minimal 1 sub-beat akresi atau pergeseran fokus tiap **<= 6 detik** (dilarang membiarkan visual statis > 6 detik tanpa elemen/gerak baru). Angka ini dicek mesin di `shots` (3c) dan `tempo-check --long`.
+   - **Polarity Shift Terkendali (Long Form 6-10 menit; Short lihat 3b poin 7):** Pertahankan latar *Midnight Archival* gelap sebagai basis **70-75%** durasi. Sisipkan 1-2 adegan **Kertas Arsip Hangat (`.ly-surface-paper`, 15-20% durasi)** saat memakai `cutout-hero` atau `collage-spread` agar mata penonton tetap segar, serta gunakan `chapter-poster` (`.ly-surface-crimson`) di awal bab besar atau momen *plot twist*.
    - **Smart Subtitle Suppression (16:9 Long Form):** Catat rentang detik `"subSuppress": true` pada adegan tipografi penuh seperti `chapter-poster` agar subtitle bawah tidak ganda/bertabrakan dengan teks raksasa di layar.
-   - Pada Long Form, sisipkan **1 adegan `clip-*` tiap 45-90 detik** bila tersedia B-roll.
+   - Pada Long Form, sisipkan **1 adegan `clip-*` tiap 45-90 detik** (wajib, lihat 3c; tanpa footage berlisensi tulis alasannya di `"noBroll"`).
 ### 3b. Aturan Khusus Short 9:16
 Short ditonton di ponsel sambil menggulir, jadi bahasanya berbeda dari Long Form: gambar penuh layar, pergantian framing cepat, dan satu kata kunci besar per framing.
 
@@ -75,6 +75,33 @@ Short ditonton di ponsel sambil menggulir, jadi bahasanya berbeda dari Long Form
 | `v-stack` | Native 9:16 | Dulu vs kini, mitos vs fakta: 2 foto selebar layar ditumpuk (`maskWipe`, `stampSlam`) |
 | `v-word-slam` | Native 9:16 | Twist atau bantahan: 1-3 kata raksasa, cocok di `.ly-surface-paper` (`wordSlam`, `spliceFlash`) |
 | `v-map-zoom` | Native 9:16 | Lokasi atau rute: peta setinggi layar lalu kamera menukik ke pin (`mapRoute`, `cam.punch`, `cam.cut`) |
+
+### 3c. Aturan Khusus Long 16:9
+Long ditonton 6-10 menit di layar lebar. Masalah yang ditemukan di episode lama: adegan rata-rata 21 dtk (13-28), jeda diam sampai 38 dari 84 dtk dalam satu bab, nol B-roll, satu komposisi kotak foto + kartu + headline + subtitle di hampir semua frame, dan satu kalimat muncul 3 kali (headline, kartu, subtitle). Aturan berikut dicek mesin oleh `node studio/engine/lint-vo.mjs projects/<slug>/long/beats.json`.
+
+1. **Panjang adegan maks 15 dtk.** Adegan yang lebih panjang dipecah jadi dua adegan dengan layout berbeda.
+2. **Setiap adegan punya `shots`** (jenis sama dengan 3b: `cut`, `punch`, `kenburns`, `wipe`, `slam`, `fly`). Satu framing maks **3,5 dtk di 20 dtk pertama bab 1** dan maks **6 dtk** setelahnya. `kenburns` tidak dihitung sebagai shot baru. Waktu `start`/`end`/`shots[].at` boleh lokal per bab (tiap bab mulai dari 0) atau waktu episode, asal konsisten dalam satu berkas.
+3. **B-roll tiap 45-90 dtk:** episode > 180 dtk wajib punya adegan `clip-*` di setiap jendela 90 dtk. Bila footage berlisensi memang tidak ada, isi `"noBroll": "<alasan>"` di akar `beats.json` dan sebutkan di Checkpoint 1.
+4. **Full-bleed >= 50% durasi:** `c-*` (tabel di bawah), `hero-bleed`, `chapter-poster`, atau `clip-annotated`. Kotak foto + kartu (`dossier-split` dan sejenisnya) dipakai untuk dokumen dan data, bukan default.
+5. **Peta wajib memakai baseplate** `studio/assets/maps/` atau peta arsip berlisensi, bukan poligon yang digambar tangan.
+6. **Punch-in dengan teks overlay memakai `#hud`** seperti 3b poin 6 (`layouts-c.css` menyediakan `#hud` untuk 16:9). Wajib untuk `c-detail-punch`, `c-map-zoom`, dan punch z >= 1.3.
+7. **Disiplin teks: satu kalimat hidup di satu tempat.**
+   - Kalimat VO lengkap hanya ada di subtitle (editorial **44px**).
+   - Headline maks **6 kata** dan tidak menggemakan VO: headline >= 4 kata yang muncul utuh di VO adegannya ditolak lint (`headline-echo`). Kata kunci 1-3 kata yang diambil dari VO tetap boleh.
+   - Isi kartu opsional dan tidak boleh mengulang subtitle; pakai kartu untuk data yang tidak diucapkan (sumber, koordinat, satuan).
+
+**Katalog 6 Layout Full-Bleed Long (`studio/styles/jurnalisme-visual/layouts-c.css`, blueprint di `catalog-16x9-c.html`, starter `starter-16x9.html`):**
+
+| ID `layout` | Kategori | Kapan Dipakai & Primitif Utama |
+|---|---|---|
+| `c-fullbleed` | Full-bleed 16:9 | Hook, ganti bab, foto kuat: foto penuh + kata kunci lower-third kiri bawah (`kenBurns`, `say`, `cam.punch`) |
+| `c-bignum` | Full-bleed 16:9 | Satu angka kunci raksasa di kiri, foto redup (`counter`, `fly`) |
+| `c-detail-punch` | Full-bleed 16:9 | Menunjuk detail foto: reticle, kamera menukik lalu cut balik; teks di `#hud` (`reticleLock`, `cam.punch`, `cam.cut`) |
+| `c-split` | Full-bleed 16:9 | Dulu vs kini, mitos vs fakta: dua foto setinggi layar kiri/kanan dengan garis aksen (`maskWipe`, `stampSlam`) |
+| `c-word-slam` | Full-bleed 16:9 | Twist atau bantahan: frasa raksasa, cocok di `.ly-surface-paper` (scrim subtitle otomatis) (`wordSlam`, `spliceFlash`) |
+| `c-map-zoom` | Full-bleed 16:9 | Lokasi atau rute: baseplate peta penuh + rute/pin SVG, kamera menukik ke pin; teks di `#hud` (`mapRoute`, `cam.punch`, `cam.cut`) |
+
+Zona teks `c-*`: x 96..1824, y 112..750; kredit `.c-credit` di y 770 (kanan); konten berakhir <= y 812; subtitle 2 baris ±y 838..955. Untuk permukaan terang selain `c-word-slam`, tambahkan `<div class="c-subscrim"></div>` di dalam slot.
 
 5. **Satu Momen Istimewa per Bab / Short:** Tentukan tepat di detik mana *plot twist* terjadi (mis. stempel `stampSlam` + micro-shake + `stamp-slam.wav`, atau `spliceFlash` + `cam.whip` masuk ke `chapter-poster`).
 6. **Pemetaan SFX (`studio/sound-pack/`):**
@@ -108,6 +135,12 @@ Short ditonton di ponsel sambil menggulir, jadi bahasanya berbeda dari Long Form
       "highlight": ["ember kayu?"],
       "entities": ["Ember kayu asli Secchia rapita (Modena)", "Reticle bidik detail"],
       "camera": "close-up reticle -> pull-back full-bleed -> push-through kanan",
+      "shots": [
+        { "at": 0.0, "type": "kenburns", "target": "#s1-media" },
+        { "at": 0.3, "type": "fly", "target": "#s1-key" },
+        { "at": 2.4, "type": "punch", "target": "detail ember" },
+        { "at": 3.6, "type": "cut", "target": "reframe lebar" }
+      ],
       "sfx": [
         { "file": "camera-shutter.wav", "at": 0.10, "volume": 0.20 },
         { "file": "marker-sweep.wav", "at": 3.45, "volume": 0.22 },
@@ -118,7 +151,7 @@ Short ditonton di ponsel sambil menggulir, jadi bahasanya berbeda dari Long Form
 }
 ```
 
-Untuk **Short 9:16**, setiap adegan juga memuat `shots` (urut waktu, jarak antar shot sesuai aturan tempo 3b), dan field `headline` wajib lolos `node studio/engine/lint-vo.mjs <beats.json>`. Teks headline di `index.html` wajib sama persis dengan field `headline` adegannya (tulis ke `beats.json` dulu, baru ke HTML):
+Setiap adegan (Long dan Short) memuat `shots` (urut waktu, jarak antar shot sesuai aturan tempo 3b untuk Short dan 3c untuk Long), dan `beats.json` wajib lolos `node studio/engine/lint-vo.mjs <beats.json>` (headline + aturan beat sheet). Long tanpa footage berlisensi menulis `"noBroll": "<alasan>"` di akar berkas. Teks headline di `index.html` wajib sama persis dengan field `headline` adegannya (tulis ke `beats.json` dulu, baru ke HTML):
 ```json
 {
   "id": "s1",
@@ -142,7 +175,7 @@ Memetakan daftar `chapters` MP4, jalur `vo`, segmen `bgm` (dari `studio/sound-pa
 ## CHECKPOINT 1 (WAJIB SEBELUM ASET & KODE)
 Tampilkan kepada user dalam satu pesan ringkas:
 1. **Cek ejaan `subtitles.srt`** (sorot nama asing/angka jika ada yang perlu dikoreksi sebelum di-burn).
-2. **Tabel Beat Sheet** (`Detik | Bab/Adegan | Layout | Kalimat VO | Entitas Visual & Gerak Kamera | SFX`). Untuk Short, kolom *Entitas Visual & Gerak Kamera* menyebut tiap shot (`punch`, `cut`, `slam`, dst.) beserta detiknya.
+2. **Tabel Beat Sheet** (`Detik | Bab/Adegan | Layout | Kalimat VO | Entitas Visual & Gerak Kamera | SFX`). Kolom *Entitas Visual & Gerak Kamera* menyebut tiap shot (`punch`, `cut`, `slam`, dst.) beserta detiknya. Sertakan hasil `lint-vo.mjs` untuk `beats.json` (harus `LINT_OK`).
 3. **Daftar Aset Foto & Klip B-Roll yang akan dicari** (serta catatan apakah ada adegan yang butuh ilustrasi berlabel `ILUSTRASI`).
 
 **Tunggu ACC user** sebelum mengunduh aset atau masuk ke `studio-produksi-visual`.
