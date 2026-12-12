@@ -40,6 +40,38 @@ const EXPECTED_LAYOUTS = [
   'recap-web'
 ];
 
+const EXPECTED_V_LAYOUTS = [
+  'v-fullbleed',
+  'v-bignum',
+  'v-detail-punch',
+  'v-stack',
+  'v-word-slam',
+  'v-map-zoom'
+];
+
+const V_SNAP_TIMES = [1.8, 5.8, 9.8, 13.8, 17.8, 21.8];
+
+const CATALOG_PROBE = `JSON.stringify({
+  worldTx: getComputedStyle(document.getElementById('world')).transform,
+  s4Red: getComputedStyle(document.querySelector('#s4-red1 i')).transform,
+  s7Head: document.getElementById('s7-head').getAttribute('transform'),
+  s8Bar: getComputedStyle(document.getElementById('s8-bar2')).transform,
+  s15ClipW: document.getElementById('s15-clip').getAttribute('width'),
+  s15PeakOp: getComputedStyle(document.getElementById('s15-peak')).opacity,
+  s16LeftTx: getComputedStyle(document.getElementById('s16-txt-l')).transform,
+  s16CutTr: document.getElementById('s16-cutout').style.translate,
+  s19W1Off: document.getElementById('s19-w1').style.strokeDashoffset
+})`;
+
+const V_CATALOG_PROBE = `JSON.stringify({
+  worldTx: getComputedStyle(document.getElementById('world')).transform,
+  s1Media: getComputedStyle(document.getElementById('s1-media')).transform,
+  s2Num: document.getElementById('s2-num').textContent,
+  s4PaneB: getComputedStyle(document.getElementById('s4-pane-b')).clipPath,
+  s5SlamOp: getComputedStyle(document.getElementById('s5-slam')).opacity,
+  s6Route: document.getElementById('s6-route').style.strokeDashoffset
+})`;
+
 const SNAP_TIMES = [2.2, 5.2, 8.2, 11.2, 14.2, 17.2, 20.2, 23.2, 26.2, 29.2, 32.2, 35.2, 38.2, 41.2, 44.2, 47.2, 50.2, 53.2, 56.2];
 
 function assert(cond, msg) {
@@ -55,10 +87,13 @@ async function checkStaticHygiene() {
     path.join(STYLE_DIR, 'catalog-9x16.html'),
     path.join(STYLE_DIR, 'starter-16x9.html'),
     path.join(STYLE_DIR, 'starter-9x16.html'),
+    path.join(STYLE_DIR, 'layouts-v.css'),
+    path.join(STYLE_DIR, 'catalog-9x16-v.html'),
+    path.join(STYLE_DIR, 'catalog-v-timeline.js'),
     path.join(ROOT, 'studio', 'engine', 'svg-kit.js'),
     path.join(ROOT, 'studio', 'engine', 'motion-kit.js')
   ];
-  const strictEmDashFiles = new Set(['layouts.css', 'catalog-timeline.js', 'catalog-16x9.html', 'catalog-9x16.html', 'starter-16x9.html', 'starter-9x16.html', 'svg-kit.js']);
+  const strictEmDashFiles = new Set(['layouts.css', 'catalog-timeline.js', 'catalog-16x9.html', 'catalog-9x16.html', 'starter-16x9.html', 'starter-9x16.html', 'svg-kit.js', 'layouts-v.css', 'catalog-9x16-v.html', 'catalog-v-timeline.js']);
 
   for (const fp of files) {
     const txt = await readFile(fp, 'utf8');
@@ -81,10 +116,19 @@ async function checkStaticHygiene() {
       assert(html.includes(`ly-${id}`), `${cat} kehilangan layout ly-${id}`);
     }
   }
-  console.log('STATIC_HYGIENE_OK: 9 berkas bersih, 19 layout lengkap di 16x9 & 9x16');
+  const vHtml = await readFile(path.join(STYLE_DIR, 'catalog-9x16-v.html'), 'utf8');
+  for (const id of EXPECTED_V_LAYOUTS) {
+    assert(vHtml.includes(`ly-${id}`), `catalog-9x16-v.html kehilangan layout ly-${id}`);
+  }
+  console.log('STATIC_HYGIENE_OK: 12 berkas bersih, 19 layout lengkap di 16x9 & 9x16, 6 layout v-* lengkap');
 }
 
-async function auditCatalogRuntime(htmlFile, expectW, expectH) {
+async function auditCatalogRuntime(htmlFile, expectW, expectH, {
+  snapTimes = SNAP_TIMES,
+  probeExpr = CATALOG_PROBE,
+  probeTimes = [56.2, 47.2, 44.2, 20.2, 11.2, 23.2],
+  label = '19/19 layout + peta baseplate + SVG Pro + 2.5D'
+} = {}) {
   const absHtml = path.resolve(htmlFile);
   const cdp = await launchCdp({ width: expectW, height: expectH, gpu: false });
   try {
@@ -98,8 +142,8 @@ async function auditCatalogRuntime(htmlFile, expectW, expectH) {
 
     const forwardSnapshots = {};
 
-    for (let i = 0; i < SNAP_TIMES.length; i++) {
-      const t = SNAP_TIMES[i];
+    for (let i = 0; i < snapTimes.length; i++) {
+      const t = snapTimes[i];
       const slotId = `s${i + 1}`;
       await cdp.evalJs(`(async()=>{ window.OPENER.seek(${t}); await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))); })()`, true);
 
@@ -154,7 +198,11 @@ async function auditCatalogRuntime(htmlFile, expectW, expectH) {
             el.classList.contains('reticle') || el.classList.contains('lc-box') ||
             el.classList.contains('ch-cutout') || el.classList.contains('ch-badge') ||
             el.classList.contains('cp-sub') || el.classList.contains('cs-quote') ||
-            el.classList.contains('rw-node') || el.classList.contains('rw-anchor');
+            el.classList.contains('rw-node') || el.classList.contains('rw-anchor') ||
+            el.classList.contains('v-key') || el.classList.contains('v-num') ||
+            el.classList.contains('v-num-label') || el.classList.contains('v-credit') ||
+            el.classList.contains('v-tag') || el.classList.contains('v-pane') ||
+            el.classList.contains('v-label') || el.classList.contains('v-slam');
 
           if (isLeafBox) {
             if (wmR && hits(r, wmR, 0)) issues.push('Menabrak watermark (' + (el.id || el.className) + ')');
@@ -198,41 +246,21 @@ async function auditCatalogRuntime(htmlFile, expectW, expectH) {
       assert(report.issues.length === 0, `${path.basename(htmlFile)} @ ${t}s (${slotId}):\n  - ${report.issues.join('\n  - ')}`);
       assert(Math.abs(report.rectLeft) <= 2 && Math.abs(report.rectTop) <= 2, `${path.basename(htmlFile)} @ ${t}s (${slotId}) kamera meleset: (${report.rectLeft}, ${report.rectTop})`);
 
-      if (t === 11.2 || t === 20.2 || t === 23.2 || t === 44.2 || t === 47.2 || t === 56.2) {
-        forwardSnapshots[t] = await cdp.evalJs(`JSON.stringify({
-          worldTx: getComputedStyle(document.getElementById('world')).transform,
-          s4Red: getComputedStyle(document.querySelector('#s4-red1 i')).transform,
-          s7Head: document.getElementById('s7-head').getAttribute('transform'),
-          s8Bar: getComputedStyle(document.getElementById('s8-bar2')).transform,
-          s15ClipW: document.getElementById('s15-clip').getAttribute('width'),
-          s15PeakOp: getComputedStyle(document.getElementById('s15-peak')).opacity,
-          s16LeftTx: getComputedStyle(document.getElementById('s16-txt-l')).transform,
-          s16CutTr: document.getElementById('s16-cutout').style.translate,
-          s19W1Off: document.getElementById('s19-w1').style.strokeDashoffset
-        })`);
+      if (probeTimes.includes(t)) {
+        forwardSnapshots[t] = await cdp.evalJs(probeExpr);
       }
     }
 
     // Uji scrub deterministik acak: lompat ke 56.2 -> 0.5 -> cek kembali 11.2, 20.2, 23.2, 44.2, 47.2, 56.2
-    await cdp.evalJs(`window.OPENER.seek(56.2); window.OPENER.seek(0.5);`);
-    for (const t of [56.2, 47.2, 44.2, 20.2, 11.2, 23.2]) {
+    await cdp.evalJs(`window.OPENER.seek(${Math.max(...probeTimes)}); window.OPENER.seek(0.5);`);
+    for (const t of probeTimes) {
       await cdp.evalJs(`(async()=>{ window.OPENER.seek(${t}); await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))); })()`, true);
-      const back = await cdp.evalJs(`JSON.stringify({
-        worldTx: getComputedStyle(document.getElementById('world')).transform,
-        s4Red: getComputedStyle(document.querySelector('#s4-red1 i')).transform,
-        s7Head: document.getElementById('s7-head').getAttribute('transform'),
-        s8Bar: getComputedStyle(document.getElementById('s8-bar2')).transform,
-        s15ClipW: document.getElementById('s15-clip').getAttribute('width'),
-        s15PeakOp: getComputedStyle(document.getElementById('s15-peak')).opacity,
-        s16LeftTx: getComputedStyle(document.getElementById('s16-txt-l')).transform,
-        s16CutTr: document.getElementById('s16-cutout').style.translate,
-        s19W1Off: document.getElementById('s19-w1').style.strokeDashoffset
-      })`);
+      const back = await cdp.evalJs(probeExpr);
       assert(back === forwardSnapshots[t], `${path.basename(htmlFile)} non-deterministik saat scrub mundur ke ${t}s:\n  fwd=${forwardSnapshots[t]}\n  bak=${back}`);
     }
 
     assert(cdp.errors.length === 0, `${path.basename(htmlFile)} console errors: ${JSON.stringify(cdp.errors)}`);
-    console.log(`CATALOG_OK (${path.basename(htmlFile)}, ${meta.W}x${meta.H}): 19/19 layout + peta baseplate + SVG Pro + 2.5D lulus geometri, font>=30px, safezone, watermark, & scrub deterministik`);
+    console.log(`CATALOG_OK (${path.basename(htmlFile)}, ${meta.W}x${meta.H}): ${label} lulus geometri, font>=30px, safezone, watermark, & scrub deterministik`);
   } finally {
     await cdp.close();
   }
@@ -440,6 +468,17 @@ async function testShortPrimitives() {
 await checkStaticHygiene();
 await auditCatalogRuntime(path.join(STYLE_DIR, 'catalog-16x9.html'), 1920, 1080);
 await auditCatalogRuntime(path.join(STYLE_DIR, 'catalog-9x16.html'), 1080, 1920);
+await auditCatalogRuntime(path.join(STYLE_DIR, 'catalog-9x16-v.html'), 1080, 1920, {
+  snapTimes: V_SNAP_TIMES,
+  probeExpr: V_CATALOG_PROBE,
+  probeTimes: [21.8, 9.8, 1.8, 13.8, 17.8],
+  label: '6/6 layout v-* 9:16-native'
+});
+{
+  const r = spawnSync(process.execPath, [path.join(ROOT, 'studio', 'engine', 'tempo-check.mjs'), path.join(STYLE_DIR, 'catalog-9x16-v.html')], { encoding: 'utf8' });
+  assert(r.status === 0, `catalog-9x16-v.html gagal tempo-check:\n${r.stdout}${r.stderr}`);
+  console.log(`V_TEMPO_OK: ${r.stdout.trim()}`);
+}
 await testRealVideoClipIntegration();
 await testNewMotionPrimitives();
 await testShortPrimitives();
