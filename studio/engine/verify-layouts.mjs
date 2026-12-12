@@ -159,6 +159,9 @@ async function checkStaticHygiene() {
   }
   const starter9 = await readFile(path.join(STYLE_DIR, 'starter-9x16.html'), 'utf8');
   assert(starter9.includes('layouts-v.css') && starter9.includes('ly-v-'), 'starter-9x16.html belum memakai layout native v-* (layouts-v.css)');
+  const starter16 = await readFile(path.join(STYLE_DIR, 'starter-16x9.html'), 'utf8');
+  assert(starter16.includes('layouts-c.css') && starter16.includes('ly-c-'), 'starter-16x9.html belum memakai layout full-bleed c-* (layouts-c.css)');
+  assert(!/\b1325\b/.test(starter16), 'starter-16x9.html masih memuat sisa demo lama (1325)');
   const vHtml = await readFile(path.join(STYLE_DIR, 'catalog-9x16-v.html'), 'utf8');
   for (const id of EXPECTED_V_LAYOUTS) {
     assert(vHtml.includes(`ly-${id}`), `catalog-9x16-v.html kehilangan layout ly-${id}`);
@@ -549,6 +552,7 @@ async function testPostPunchOverlays(htmlFile, times, { mustShow = {}, subscrimA
           if (op < 0.05) continue;
           const r = el.getBoundingClientRect();
           if (r.bottom < 0 || r.top > ${H} || r.right < 0 || r.left > ${W}) continue;
+          if (r.left < -2 || r.right > ${W} + 2 || r.top < -2) out.push((el.id || el.className) + ' terpotong tepi layar (' + Math.round(r.left) + '..' + Math.round(r.right) + ')');
           if (r.bottom > szR.top - 1) out.push((el.id || el.className) + ' masuk safezone (bottom=' + Math.round(r.bottom) + ')');
           if (subOp > 0.1 && hits(r, subR)) out.push((el.id || el.className) + ' menabrak subtitle (' + Math.round(r.top) + '..' + Math.round(r.bottom) + ' vs ' + Math.round(subR.top) + '..' + Math.round(subR.bottom) + ')');
         }
@@ -605,5 +609,11 @@ await testNewMotionPrimitives();
 await testShortPrimitives();
 await testPostPunchOverlays(path.join(STYLE_DIR, 'starter-9x16.html'), [2.6, 3.6, 7.0, 10.6], { mustShow: { 2.6: ['s1-key'] }, subscrimAt: '#s3' });
 await testPostPunchOverlays(path.join(STYLE_DIR, 'catalog-9x16-v.html'), [2.8, 7.0, 10.6, 15.0, 18.6, 22.6], { mustShow: { 10.6: ['s3-key', 's3-tag'], 22.6: ['s6-key', 's6-tag'] }, subscrimAt: '#s5' });
+await testPostPunchOverlays(path.join(STYLE_DIR, 'starter-16x9.html'), [2.6, 3.8, 8.0, 13.6], { mustShow: { 2.6: ['s1-key', 's1-tag'] } });
+{
+  const r = spawnSync(process.execPath, [path.join(ROOT, 'studio', 'engine', 'tempo-check.mjs'), path.join(STYLE_DIR, 'starter-16x9.html'), '--long'], { encoding: 'utf8' });
+  assert(r.status === 0, `starter-16x9.html gagal tempo-check --long:\n${r.stdout}${r.stderr}`);
+  console.log(`STARTER16_TEMPO_OK: ${r.stdout.trim()}`);
+}
 await testPostPunchOverlays(path.join(STYLE_DIR, 'catalog-16x9-c.html'), [2.8, 7.0, 10.6, 15.0, 18.6, 22.6], { mustShow: { 10.6: ['s3-key'], 22.6: ['s6-key'] }, subscrimAt: '#s5' });
 console.log('ALL_VERIFY_LAYOUTS_PASSED');

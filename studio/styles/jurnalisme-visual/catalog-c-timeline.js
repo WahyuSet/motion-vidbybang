@@ -64,7 +64,7 @@
       label('#s1-tag', t + 0.20);
       say('#s1-key', t + 0.45, { dur: 0.36, st: 0.05 });
       label('#s1-src', t + 0.80);
-      cam.punch(t + 2.30, s.x + 120, s.y + 60, 1.08, 0.30);
+      cam.punch(t + 2.30, s.x, s.y + 40, 1.06, 0.30);
     }
 
     // C2. c-bignum (4 - 8s)
@@ -76,7 +76,7 @@
       counter('#s2-num', t + 0.35, { from: 0, to: 4000, dur: 1.2 });
       label('#s2-label', t + 1.10);
       label('#s2-src', t + 1.20);
-      cam.punch(t + 2.40, s.x - 200, s.y, 1.08, 0.30);
+      cam.punch(t + 2.40, s.x, s.y + 30, 1.06, 0.30);
     }
 
     // C3. c-detail-punch (8 - 12s)
