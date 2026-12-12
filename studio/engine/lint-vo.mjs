@@ -5,12 +5,14 @@
    - vo-long-clean.txt / .txt lain -> kind vo-long (cek jumlah kata Long 780-1400)
    - vo-script.md -> cek bab Long: 4-8 bab, maks 170 kata per bab
    - chapters.json -> cek durasi bab maks 90 dtk
-   - beats.json -> lint field headline setiap scenes[]
+   - beats.json / .json lain -> lint headline setiap scenes[] + aturan beat sheet
+     (lint-beats-rules.mjs: panjang adegan, jarak shot, B-roll, panjang & gema headline)
    Exit 1 bila ada issue.
    ========================================================================= */
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { lintText, lintChapters, lintChapterDurations } from './lib/lint-vo-rules.mjs';
+import { lintBeats } from './lib/lint-beats-rules.mjs';
 
 const argv = process.argv.slice(2);
 const twists = argv.includes('--twist2') ? 2 : 1;
@@ -35,6 +37,7 @@ for (const f of files) {
       if (!sc.headline) continue;
       for (const i of lintText(sc.headline, { kind: 'headline' }).issues) issues.push({ scene: sc.id, ...i });
     }
+    issues.push(...lintBeats(data).issues);
   } else {
     const kind = /vo-short/i.test(path.basename(f)) ? 'vo-short' : 'vo-long';
     issues.push(...lintText(txt, { kind, twists }).issues);
