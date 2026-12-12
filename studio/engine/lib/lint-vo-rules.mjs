@@ -11,6 +11,8 @@ const BANNED_WORDS = [
 ];
 const BANNED_PATTERNS = ['bukan sekadar', 'ini bukan berarti', 'bayangkan itu', 'pikirkan baik-baik'];
 const SHORT_WORDS = { min: 120, max: 240 };
+// Kata pembuka pengulangan ala telegram yang ditarget; subjek biasa (Ia, Kapal, Lalu) tidak dihitung
+const ANAPHORA = new Set(['tanpa', 'bukan', 'tidak', 'tak', 'ada', 'semua', 'setiap', 'tiada', 'belum', 'hanya', 'cuma', 'satu', 'dari']);
 
 const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const wordRe = phrase => new RegExp(`(?<![\\p{L}\\p{N}])${esc(phrase).replace(/ /g, '\\s+')}(?![\\p{L}\\p{N}])`, 'giu');
@@ -50,7 +52,7 @@ export function lintText(text, { kind = 'vo-long' } = {}) {
   for (let i = 1; i < clauses.length; i++) {
     const a = clauses[i - 1];
     const b = clauses[i];
-    if (a.n <= 4 && b.n <= 4 && a.first === b.first) add('staccato', `${a.body} / ${b.body}`, a.idx);
+    if (a.n <= 4 && b.n <= 4 && a.first === b.first && ANAPHORA.has(a.first)) add('staccato', `${a.body} / ${b.body}`, a.idx);
   }
 
   if (kind === 'vo-short') {

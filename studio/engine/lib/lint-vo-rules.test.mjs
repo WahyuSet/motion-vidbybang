@@ -52,3 +52,9 @@ test('word-count for short', () => {
   assert.equal(rules(lintText(words(180), { kind: 'vo-short' })).includes('word-count'), false);
   assert.equal(rules(lintText(words(100), { kind: 'vo-long' })).includes('word-count'), false);
 });
+
+test('staccato ignores ordinary short sentences', () => {
+  for (const t of ['Ia lahir di Kediri. Ia wafat di Trowulan.', 'Kapal itu tenggelam. Kapal kedua selamat.', 'Lalu apa yang terjadi? Lalu siapa pelakunya?']) {
+    assert.equal(rules(lintText(t, { kind: 'vo-long' })).includes('staccato'), false, t);
+  }
+});

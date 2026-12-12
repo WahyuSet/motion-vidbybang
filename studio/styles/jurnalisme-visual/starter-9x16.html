@@ -113,7 +113,7 @@ label('#s1-tag', 0.10);
 say('#s1-key', 0.25, { dur: 0.34, st: 0.05 });
 label('#s1-src', 0.60);
 cam.punch(2.0, p1.x, p1.y + 200, 1.10, 0.28);           // shot 2: punch ke kata kunci
-cam.cut(3.4, p1.x, p1.y - 120, 1.04);                   // shot 3: hard cut reframe
+cam.cut(3.4, p1.x, p1.y + 120, 1.04);                   // shot 3: hard cut reframe (y+ = konten naik, menjauh dari subtitle)
 
 // ADEGAN 2 · Angka (4 - 8s)
 cam.cut(4.0, p2.x, p2.y, 1.0);
@@ -123,7 +123,7 @@ fly('#s2-num', 4.20, { from: { x: 0, y: 0, scale: 0.82 }, dur: 0.40, floatAmp: 0
 counter('#s2-num', 4.25, { from: 0, to: 4000, dur: 1.2 });   // GANTI: angka nyata
 label('#s2-label', 5.00);
 label('#s2-src', 5.10);
-cam.punch(6.6, p2.x, p2.y - 140, 1.10, 0.28);
+cam.punch(6.6, p2.x, p2.y + 140, 1.10, 0.28);
 
 // ADEGAN 3 · Twist (8 - 12s)
 spliceFlash(8.0, { dur: 0.30, tone: 'amber' });

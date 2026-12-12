@@ -77,7 +77,7 @@
       counter('#s2-num', t + 0.35, { from: 0, to: 4000, dur: 1.2 });
       label('#s2-label', t + 1.10);
       label('#s2-src', t + 1.20);
-      cam.punch(t + 2.40, s.x, s.y - 140, 1.10, 0.30);
+      cam.punch(t + 2.40, s.x, s.y + 140, 1.10, 0.30);
     }
 
     // V3. v-detail-punch (8 - 12s)

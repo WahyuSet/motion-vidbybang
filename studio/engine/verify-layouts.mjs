@@ -465,6 +465,38 @@ async function testShortPrimitives() {
   }
 }
 
+async function testPostPunchOverlays(htmlFile, times) {
+  const cdp = await launchCdp({ width: 1080, height: 1920, gpu: false });
+  try {
+    await cdp.navigate(pathToFileURL(path.resolve(htmlFile)).href + '?clean=1&safezone=1');
+    await cdp.waitOpenerReady();
+    await cdp.setViewport(1080, 1920);
+    for (const t of times) {
+      const issues = JSON.parse(await cdp.evalJs(`(async()=>{ window.OPENER.seek(${t}); await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+        const hits = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+        const sub = document.getElementById('sub');
+        const subR = sub.getBoundingClientRect();
+        const subOp = parseFloat(getComputedStyle(sub).opacity);
+        const szR = document.querySelector('.safezone-bottom').getBoundingClientRect();
+        const out = [];
+        for (const el of document.querySelectorAll('.v-credit, .v-key, .v-tag, .v-num, .v-num-label, .v-slam')) {
+          let op = 1;
+          for (let n = el; n && n !== document.body; n = n.parentElement) op *= parseFloat(getComputedStyle(n).opacity);
+          if (op < 0.05) continue;
+          const r = el.getBoundingClientRect();
+          if (r.bottom < 0 || r.top > 1920 || r.right < 0 || r.left > 1080) continue;
+          if (r.bottom > szR.top - 1) out.push(el.id + ' masuk safezone (bottom=' + Math.round(r.bottom) + ')');
+          if (subOp > 0.1 && hits(r, subR)) out.push(el.id + ' menabrak subtitle (' + Math.round(r.top) + '..' + Math.round(r.bottom) + ' vs ' + Math.round(subR.top) + '..' + Math.round(subR.bottom) + ')');
+        }
+        return JSON.stringify(out); })()`, true));
+      assert(issues.length === 0, `${path.basename(htmlFile)} @ ${t}s setelah punch/cut:\n  - ${issues.join('\n  - ')}`);
+    }
+    console.log(`POST_PUNCH_OK (${path.basename(htmlFile)}): teks overlay bebas subtitle & safezone di ${times.join(', ')}s`);
+  } finally {
+    await cdp.close();
+  }
+}
+
 await checkStaticHygiene();
 await auditCatalogRuntime(path.join(STYLE_DIR, 'catalog-16x9.html'), 1920, 1080);
 await auditCatalogRuntime(path.join(STYLE_DIR, 'catalog-9x16.html'), 1080, 1920);
@@ -482,4 +514,6 @@ await auditCatalogRuntime(path.join(STYLE_DIR, 'catalog-9x16-v.html'), 1080, 192
 await testRealVideoClipIntegration();
 await testNewMotionPrimitives();
 await testShortPrimitives();
+await testPostPunchOverlays(path.join(STYLE_DIR, 'starter-9x16.html'), [2.6, 3.6, 7.0, 10.6]);
+await testPostPunchOverlays(path.join(STYLE_DIR, 'catalog-9x16-v.html'), [2.8, 7.0, 10.6, 15.0, 18.6, 22.6]);
 console.log('ALL_VERIFY_LAYOUTS_PASSED');
