@@ -44,7 +44,7 @@ Prinsip inti: **penonton harus MELIHAT apa yang baru saja mereka DENGAR pada det
 4. **Aturan Rotasi Komposisi, Tempo Sub-Beat, & Polarity Shift Wajib:**
    - **Dilarang memakai `layout` yang sama di 2 adegan berurutan.**
    - Satu bab Long Form (6-8 adegan) minimal memakai **4 `layout` berbeda**; satu Short 9:16 minimal **4 `layout` berbeda** (lihat 3b; di Short utamakan visual layar penuh lewat layout native `v-*` atau varian full-bleed `.is-full` di `catalog-9x16.html`, sambil menyelipkan layout klasik seperti `collage-spread` atau `recap-web` untuk variasi ritme).
-   - Maksimal **2 adegan berbasis foto/video beruntun** sebelum menyelipkan instrumen non-foto (`doc-redact`, `timeline-track`, `map-tactical`, `stat-compare`, `scale-grid`, `line-chart`, `recap-web`; di Short juga `v-bignum`, `v-word-slam`, dan `v-map-zoom`, walau ada foto/peta redup di belakangnya, karena fokusnya angka, kata, atau rute).
+   - Maksimal **2 adegan berbasis foto/video beruntun** sebelum menyelipkan instrumen non-foto (`doc-redact`, `timeline-track`, `map-tactical`, `stat-compare`, `scale-grid`, `line-chart`, `recap-web`; di Short juga `v-bignum`, `v-word-slam`, `v-map-zoom`, `v-doc-scroll`, dan `v-timeline-drop`, walau ada foto/peta redup di belakangnya, karena fokusnya angka, kata, rute, dokumen, atau urutan waktu. `v-clip` dan `v-profile` tetap dihitung adegan foto/video).
    - **Tempo Sub-Beat Anti-Diam:** Di 20 detik pembuka bab 1 (*Hook*), rencanakan 1 aksi visual/geser fokus kamera setiap **<= 3,5 detik**. Di isi bab, rencanakan minimal 1 sub-beat akresi atau pergeseran fokus tiap **<= 6 detik** (dilarang membiarkan visual statis > 6 detik tanpa elemen/gerak baru). Angka ini dicek mesin di `shots` (3c) dan `tempo-check --long`.
    - **Polarity Shift Terkendali (Long Form 6-10 menit; Short lihat 3b poin 7):** Pertahankan latar *Midnight Archival* gelap sebagai basis **70-75%** durasi. Sisipkan 1-2 adegan **Kertas Arsip Hangat (`.ly-surface-paper`, 15-20% durasi)** saat memakai `cutout-hero` atau `collage-spread` agar mata penonton tetap segar, serta gunakan `chapter-poster` (`.ly-surface-crimson`) di awal bab besar atau momen *plot twist*.
    - **Smart Subtitle Suppression (16:9 Long Form):** Catat rentang detik `"subSuppress": true` pada adegan tipografi penuh seperti `chapter-poster` agar subtitle bawah tidak ganda/bertabrakan dengan teks raksasa di layar.
@@ -64,8 +64,11 @@ Short ditonton di ponsel sambil menggulir, jadi bahasanya berbeda dari Long Form
    - Media `.bleed-media` pada layout lama `.is-full` mulai **tidak terlihat** dan baru muncul lewat `kit.bleed(sel, at)`. Lupa memanggil `bleed()` = latar hitam.
    - `label`/`unlabel` menerima array atau NodeList (`label(['#a', '#b'], t)`) dan mengenai semua elemennya. String selector tetap hanya elemen pertama yang cocok.
    - Kamera `cam.punch`/`cam.cut` dengan y negatif (melihat ke atas) menggeser konten dunia ke bawah, ke arah subtitle. Cek frame setelah reframe di Visual Gate.
+   - Teks di `#hud` tidak ikut kamera. Setiap adegan yang menampilkan teks HUD wajib `unsay`/`unlabel` sebelum adegan berikutnya, termasuk adegan yang dulu terakhir lalu disusul adegan baru. Kalau lupa, teks itu menempel di semua adegan sesudahnya.
+   - `kenBurns` dan tween manual (`tl.fromTo`) yang mulai setelah detik 0 dengan nilai `from` bukan bawaan: tambahkan `tl.set(sel, from, 0)` supaya scrub maju dan mundur memberi nilai yang sama.
+10. **Penutup loop (`v-loop-close`):** pakai foto yang sama dengan hook. `kenBurns` adegan ini berakhir di transform awal media hook (kebalikan dari kenBurns hook), semua teks keluar paling lambat 0,5 dtk sebelum akhir, lalu `cam.look` mengembalikan kamera ke keadaan hook di detik 0 (posisi relatif slot dan z sama) tepat di detik terakhir. Saat video diulang, sambungannya tidak terlihat. Kata kunci menjawab pertanyaan utama; `.v-q` boleh menggemakan pertanyaannya dalam teks mono kecil di atasnya.
 
-**Katalog 6 Layout Native Short (`studio/styles/jurnalisme-visual/layouts-v.css`, blueprint di `catalog-9x16-v.html`):**
+**Katalog 11 Layout Native Short (`studio/styles/jurnalisme-visual/layouts-v.css`, blueprint di `catalog-9x16-v.html`):**
 
 | ID `layout` | Kategori | Kapan Dipakai & Primitif Utama |
 |---|---|---|
@@ -75,6 +78,11 @@ Short ditonton di ponsel sambil menggulir, jadi bahasanya berbeda dari Long Form
 | `v-stack` | Native 9:16 | Dulu vs kini, mitos vs fakta: 2 foto selebar layar ditumpuk (`maskWipe`, `stampSlam`) |
 | `v-word-slam` | Native 9:16 | Twist atau bantahan: 1-3 kata raksasa, cocok di `.ly-surface-paper` (`wordSlam`, `spliceFlash`) |
 | `v-map-zoom` | Native 9:16 | Lokasi atau rute: peta setinggi layar lalu kamera menukik ke pin (`mapRoute`, `cam.punch`, `cam.cut`) |
+| `v-clip` | Native 9:16 | B-roll 16:9 utuh di tengah, latar blur dari klip yang sama, REC + timecode + lokasi; footage di dalam `.v-clip-frame` dibungkus `.bleed-wrap`. Footage vertikal: pakai `v-fullbleed` dengan `<video class="v-media">` (`clip({ tcSel })`, `maskWipe`, `kenBurns`) |
+| `v-doc-scroll` | Native 9:16 | Surat, pasal, kliping: lembar lebih tinggi dari layar digulir turun di jendela y 196..1240, berhenti di baris sorotan atau sensor. Lembar HTML (`.v-doc-body`) atau scan `<img class="v-doc-scan">`; atur jarak gulir per dokumen di Visual Gate (`tl.fromTo` y, `docHighlight`, `redactReveal`) |
+| `v-timeline-drop` | Native 9:16 | Urutan 3-4 tahun di rel vertikal, satu era aktif (`.is-on`) dibesarkan, era lewat `.is-past`; rel terisi per segmen dan kamera turun pelan (`label`, `barGrow({ axis: 'y' })`, `cam.look`) |
+| `v-profile` | Native 9:16 | Perkenalan tokoh: potret penuh layar, kutipan asli di atas (`.v-quote`), nama + tahun + peran di zona bawah (`kenBurns`, `say`, `label`) |
+| `v-loop-close` | Native 9:16 | Penutup Short: jawaban pertanyaan utama di atas foto hook, lalu kembali tepat ke frame 0 (lihat poin 10) (`kenBurns`, `say`, `unsay`, `cam.look`) |
 
 ### 3c. Aturan Khusus Long 16:9
 Long ditonton 6-10 menit di layar lebar. Masalah yang ditemukan di episode lama: adegan rata-rata 21 dtk (13-28), jeda diam sampai 38 dari 84 dtk dalam satu bab, nol B-roll, satu komposisi kotak foto + kartu + headline + subtitle di hampir semua frame, dan satu kalimat muncul 3 kali (headline, kartu, subtitle). Aturan berikut dicek mesin oleh `node studio/engine/lint-vo.mjs projects/<slug>/long/beats.json`.
