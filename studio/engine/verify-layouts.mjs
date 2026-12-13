@@ -75,11 +75,18 @@ const EXPECTED_C_LAYOUTS = [
   'c-detail-punch',
   'c-split',
   'c-word-slam',
-  'c-map-zoom'
+  'c-map-zoom',
+  'c-clip',
+  'c-profile',
+  'c-doc-scroll',
+  'c-timeline-pan',
+  'c-triptych'
 ];
 
 // v-timeline-drop (s9) dicek di 33.4 dtk: setelah cam.home selesai, sebelum cam.look turun
 const V_SNAP_TIMES = [1.8, 5.8, 9.8, 13.8, 17.8, 21.8, 25.8, 29.8, 33.4, 37.8, 41.8];
+// c-timeline-pan (s10) dicek di 37.4 dtk: setelah cam.home selesai, sebelum cam.look geser kanan
+const C_SNAP_TIMES = [1.8, 5.8, 9.8, 13.8, 17.8, 21.8, 25.8, 29.8, 33.8, 37.4, 41.8];
 
 const CATALOG_PROBE = `JSON.stringify({
   worldTx: getComputedStyle(document.getElementById('world')).transform,
@@ -112,7 +119,12 @@ const C_CATALOG_PROBE = `JSON.stringify({
   s1Media: getComputedStyle(document.getElementById('s1-media')).transform,
   s2Num: document.querySelector('#s2 .c-num').textContent,
   s5SlamOp: getComputedStyle(document.querySelector('#s5 .c-slam')).opacity,
-  s6Route: document.getElementById('s6-route').style.strokeDashoffset
+  s6Route: document.getElementById('s6-route').style.strokeDashoffset,
+  s7Tc: document.getElementById('s7-tc').textContent,
+  s8NameOp: getComputedStyle(document.getElementById('s8-name')).opacity,
+  s9Sheet: getComputedStyle(document.getElementById('s9-sheet')).transform,
+  s10FillB: getComputedStyle(document.getElementById('s10-fill-b')).transform,
+  s11Pane2: getComputedStyle(document.getElementById('s11-p2')).clipPath
 })`;
 
 const SNAP_TIMES = [2.2, 5.2, 8.2, 11.2, 14.2, 17.2, 20.2, 23.2, 26.2, 29.2, 32.2, 35.2, 38.2, 41.2, 44.2, 47.2, 50.2, 53.2, 56.2];
@@ -180,7 +192,7 @@ async function checkStaticHygiene() {
   for (const id of EXPECTED_C_LAYOUTS) {
     assert(cHtml.includes(`ly-${id}`), `catalog-16x9-c.html kehilangan layout ly-${id}`);
   }
-  console.log(`STATIC_HYGIENE_OK: ${files.length} berkas bersih, 19 layout lengkap di 16x9 & 9x16 (12 layout .is-full + 3 bleed bawaan di Short), ${EXPECTED_V_LAYOUTS.length} layout v-* lengkap, starter memakai v-*, 6 layout c-* lengkap`);
+  console.log(`STATIC_HYGIENE_OK: ${files.length} berkas bersih, 19 layout lengkap di 16x9 & 9x16 (12 layout .is-full + 3 bleed bawaan di Short), ${EXPECTED_V_LAYOUTS.length} layout v-* lengkap, starter memakai v-*, ${EXPECTED_C_LAYOUTS.length} layout c-* lengkap`);
 }
 
 async function auditCatalogRuntime(htmlFile, expectW, expectH, {
@@ -271,7 +283,12 @@ async function auditCatalogRuntime(htmlFile, expectW, expectH, {
             el.classList.contains('v-clip-frame') || el.classList.contains('v-clip-loc') ||
             el.classList.contains('v-clip-rec') || el.classList.contains('v-tl-node') ||
             el.classList.contains('v-quote') || el.classList.contains('v-name') ||
-            el.classList.contains('v-meta');
+            el.classList.contains('v-meta') || el.classList.contains('c-clip-rec') ||
+            el.classList.contains('c-clip-tc') || el.classList.contains('c-quote') ||
+            el.classList.contains('c-profile-name') || el.classList.contains('c-profile-meta') ||
+            el.classList.contains('c-doc-heading') || el.classList.contains('c-doc-ref') ||
+            el.classList.contains('c-tl-year') || el.classList.contains('c-tl-note') ||
+            el.classList.contains('c-tri-sub') || el.classList.contains('c-tri-label');
 
           if (isLeafBox) {
             if (wmR && hits(r, wmR, 0)) issues.push('Menabrak watermark (' + (el.id || el.className) + ')');
@@ -541,7 +558,7 @@ async function testShortPrimitives() {
   }
 }
 
-const OVERLAY_TEXT = '.v-credit, .v-key, .v-tag, .v-num, .v-num-label, .v-slam, .v-q, .v-clip-loc, .v-clip-rec, .v-tl-node, .v-quote, .v-name, .v-meta, .c-credit, .c-key, .c-tag, .c-num, .c-num-label, .c-slam, .reticle-tag';
+const OVERLAY_TEXT = '.v-credit, .v-key, .v-tag, .v-num, .v-num-label, .v-slam, .v-q, .v-clip-loc, .v-clip-rec, .v-tl-node, .v-quote, .v-name, .v-meta, .c-credit, .c-key, .c-tag, .c-num, .c-num-label, .c-slam, .c-clip-rec, .c-clip-tc, .c-quote, .c-profile-name, .c-profile-meta, .c-doc-heading, .c-doc-ref, .c-tl-year, .c-tl-note, .c-tri-sub, .c-tri-label, .reticle-tag';
 const HUD_TEXT = '#hud .v-credit, #hud .v-key, #hud .v-tag, #hud .c-credit, #hud .c-key, #hud .c-tag, #hud .c-num, #hud .c-num-label, #hud .c-slam';
 const WORLD_TEXT = '#world .reticle-tag, #world .stamp, #world .v-label, #world .credit, #world .v-credit, #world .v-key, #world .v-tag, #world .c-label, #world .c-credit, #world .c-key, #world .c-tag, #world .c-num, #world .c-num-label, #world .c-slam';
 
@@ -669,10 +686,10 @@ await auditCatalogRuntime(path.join(STYLE_DIR, 'catalog-9x16-v.html'), 1080, 192
   console.log(`V_TEMPO_OK: ${r.stdout.trim()}`);
 }
 await auditCatalogRuntime(path.join(STYLE_DIR, 'catalog-16x9-c.html'), 1920, 1080, {
-  snapTimes: [1.8, 5.8, 9.8, 13.8, 17.8, 21.8],
+  snapTimes: C_SNAP_TIMES,
   probeExpr: C_CATALOG_PROBE,
-  probeTimes: [21.8, 9.8, 1.8, 13.8, 17.8],
-  label: '6/6 layout c-* 16:9 full-bleed'
+  probeTimes: [41.8, 21.8, 9.8, 1.8, 13.8, 17.8, 25.8, 29.8, 33.8, 37.4],
+  label: '11/11 layout c-* 16:9 full-bleed'
 });
 {
   const r = spawnSync(process.execPath, [path.join(ROOT, 'studio', 'engine', 'tempo-check.mjs'), path.join(STYLE_DIR, 'catalog-16x9-c.html'), '--long'], { encoding: 'utf8' });
@@ -694,5 +711,6 @@ await testPostPunchOverlays(path.join(STYLE_DIR, 'starter-16x9.html'), [2.6, 3.8
   assert(r.status === 0, `starter-16x9.html gagal tempo-check --long:\n${r.stdout}${r.stderr}`);
   console.log(`STARTER16_TEMPO_OK: ${r.stdout.trim()}`);
 }
-await testPostPunchOverlays(path.join(STYLE_DIR, 'catalog-16x9-c.html'), [2.8, 7.0, 10.6, 15.0, 18.6, 22.6], { mustShow: { 10.6: ['s3-key'], 22.6: ['s6-key'] }, subscrimAt: '#s5' });
+await testPostPunchOverlays(path.join(STYLE_DIR, 'catalog-16x9-c.html'), [2.8, 7.0, 10.6, 15.0, 18.6, 22.6, 26.8, 31.0, 35.2, 39.2, 43.0], { mustShow: { 10.6: ['s3-key', 's3-tag'], 22.6: ['s6-key', 's6-tag'] }, subscrimAt: '#s5' });
+await testHudReleased(path.join(STYLE_DIR, 'catalog-16x9-c.html'), 25.8, ['s3-key', 's3-tag', 's3-src', 's6-key', 's6-tag', 's6-src']);
 console.log('ALL_VERIFY_LAYOUTS_PASSED');

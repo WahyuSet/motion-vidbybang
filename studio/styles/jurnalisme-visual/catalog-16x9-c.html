@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Katalog 6 Layout Full-Bleed Long 16:9 (c-*) Jejakala</title>
+<title>Katalog 11 Layout Full-Bleed Long 16:9 (c-*) Jejakala</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,600;1,6..72,700&display=swap" rel="stylesheet">
@@ -96,6 +96,130 @@
           </svg>
         </div>
         <!-- Teks adegan ini ada di #hud karena kamera punch-in ke lokasi -->
+      </div>
+
+      <!-- C7. c-clip (24 - 28s): B-roll 16:9 penuh tanpa reticle + HUD arsip & timecode -->
+      <div class="ly ly-c-clip" id="s7" style="left:0px;top:2400px">
+        <div class="bleed-wrap">
+          <!-- Produksi: ganti <img> dengan <video class="c-media" id="s7-vid" src="..." muted playsinline> -->
+          <img class="c-media" id="s7-vid" src="../../assets/maps/eropa-mediterania-archival.jpg" alt="Klip B-roll 16:9">
+          <div class="c-scrim"></div>
+        </div>
+        <div class="c-clip-hud">
+          <div class="c-clip-rec" id="s7-rec"><i></i>ARSIP</div>
+          <div class="c-clip-tc" id="s7-tc">TC 00:00:00</div>
+        </div>
+        <div class="c-zone is-bottom">
+          <div class="c-tag" id="s7-tag">REKAMAN ASLI · 1945</div>
+          <div class="line c-key in-flow" id="s7-key">Kota <span class="hl r"><i></i>terbakar</span></div>
+        </div>
+        <div class="c-credit" id="s7-src">FOOTAGE ARSIP</div>
+      </div>
+
+      <!-- C8. c-profile (28 - 32s): potret penuh layar + kutipan italic + nama & peran -->
+      <div class="ly ly-c-profile" id="s8" style="left:2400px;top:2400px">
+        <div class="bleed-wrap">
+          <img class="c-profile-img" id="s8-media" src="../../assets/maps/dunia-archival.jpg" alt="Potret tokoh arsip">
+          <div class="c-scrim"></div>
+        </div>
+        <div class="c-profile-col">
+          <div class="c-quote" id="s8-quote">"Kalimat asli tokoh dari arsip, singkat dan langsung."</div>
+          <div class="c-profile-id">
+            <div class="line c-profile-name in-flow" id="s8-name">Nama Tokoh</div>
+            <div class="c-profile-meta" id="s8-meta">1883-1940 · Jurnalis</div>
+          </div>
+        </div>
+        <div class="c-credit" id="s8-src">POTRET ARSIP</div>
+      </div>
+
+      <!-- C9. c-doc-scroll (32 - 36s): foto penuh kiri + kolom dokumen/transkrip bleed vertikal kanan -->
+      <div class="ly ly-c-doc-scroll" id="s9" style="left:4800px;top:2400px">
+        <div class="bleed-wrap">
+          <img class="c-media" id="s9-media" src="../../assets/maps/nusantara-archival.jpg" alt="Arsip latar dokumen">
+          <div class="c-scrim"></div>
+          <div class="c-doc-col">
+            <div class="c-doc-sheet" id="s9-sheet">
+              <div class="c-doc-meta"><span>BERKAS 7/1799</span><span>RAHASIA</span></div>
+              <div class="c-doc-row">
+                <div class="c-doc-spk">PASAL 01<br>DEWAN</div>
+                <div>Seluruh kantor dagang di wilayah timur ditutup mulai akhir tahun.</div>
+              </div>
+              <div class="c-doc-row">
+                <div class="c-doc-spk">PASAL 04<br>UTANG</div>
+                <div>Utang yang tercatat dialihkan kepada negara dan pemegang saham.</div>
+              </div>
+              <div class="c-doc-row">
+                <div class="c-doc-spk">PASAL 07<br>ASET</div>
+                <div>Dengan ini <span class="doc-hl" id="s9-hl"><i></i>seluruh aset diserahkan</span> kepada pemerintah kerajaan.</div>
+              </div>
+              <div class="c-doc-row">
+                <div class="c-doc-spk">PENGESAHAN<br>BATAVIA</div>
+                <div>Ditandatangani oleh <span class="redact" id="s9-red"><i></i>Gubernur Jenderal</span> di Batavia.</div>
+              </div>
+              <div class="c-doc-row">
+                <div class="c-doc-spk">SALINAN<br>ARSIP</div>
+                <div>Salinan surat ini dikirim ke seluruh residen dan dibacakan terbuka.</div>
+              </div>
+            </div>
+            <div class="c-doc-vignette"></div>
+          </div>
+        </div>
+        <div class="c-doc-left">
+          <div class="c-tag" id="s9-tag">DOKUMEN ASLI</div>
+          <div class="line c-doc-heading in-flow" id="s9-key">Pasal <span class="em-serif">pembubaran</span> arsip</div>
+          <div class="c-doc-ref" id="s9-ref">31 DESEMBER 1799 · BATAVIA</div>
+        </div>
+        <div class="c-credit" id="s9-src">ILUSTRASI ARSIP</div>
+      </div>
+
+      <!-- C10. c-timeline-pan (36 - 40s): rel kronologi horizontal di atas foto arsip penuh -->
+      <div class="ly ly-c-timeline-pan" id="s10" style="left:7200px;top:2400px">
+        <div class="bleed-wrap">
+          <img class="c-media" id="s10-media" src="../../assets/maps/eropa-mediterania-archival.jpg" alt="Latar kronologi arsip">
+          <div class="c-scrim"></div>
+        </div>
+        <div class="c-tag" id="s10-tag">KRONOLOGI · 1602-1942</div>
+        <div class="c-tl">
+          <div class="c-tl-rail"></div>
+          <div class="c-tl-fill" id="s10-fill-a" style="left:0px;width:960px"></div>
+          <div class="c-tl-fill" id="s10-fill-b" style="left:960px;width:640px"></div>
+          <div class="c-tl-node is-past" id="s10-n1" style="left:320px">
+            <div class="c-tl-year">1602</div>
+            <div class="c-tl-dot"></div>
+            <div class="c-tl-note">VOC berdiri</div>
+          </div>
+          <div class="c-tl-node is-on" id="s10-n2" style="left:960px">
+            <div class="c-tl-year">1799</div>
+            <div class="c-tl-dot"></div>
+            <div class="c-tl-note">VOC dibubarkan</div>
+          </div>
+          <div class="c-tl-node" id="s10-n3" style="left:1600px">
+            <div class="c-tl-year">1942</div>
+            <div class="c-tl-dot"></div>
+            <div class="c-tl-note">Belanda menyerah</div>
+          </div>
+        </div>
+        <div class="c-credit" id="s10-src">ILUSTRASI KARTOGRAFI</div>
+      </div>
+
+      <!-- C11. c-triptych (40 - 44s): 3 panel foto penuh tinggi sejajar (640px x 3) -->
+      <div class="ly ly-c-triptych" id="s11" style="left:9600px;top:2400px">
+        <div class="c-tri is-1 is-dim" id="s11-p1">
+          <div class="bleed-wrap"><img id="s11-img-1" src="../../assets/maps/eropa-mediterania-archival.jpg" alt="Lokasi pertama"></div>
+          <div class="c-tri-sub">TITIK SATU</div>
+          <div class="c-tri-label">BARAT · 1602</div>
+        </div>
+        <div class="c-tri is-2 is-active" id="s11-p2">
+          <div class="bleed-wrap"><img id="s11-img-2" src="../../assets/maps/nusantara-archival.jpg" alt="Lokasi utama aktif"></div>
+          <div class="c-tri-sub">TITIK UTAMA</div>
+          <div class="c-tri-label">NUSANTARA · 1799</div>
+        </div>
+        <div class="c-tri is-3 is-dim" id="s11-p3">
+          <div class="bleed-wrap"><img id="s11-img-3" src="../../assets/maps/dunia-archival.jpg" alt="Lokasi ketiga"></div>
+          <div class="c-tri-sub">TITIK TIGA</div>
+          <div class="c-tri-label">TIMUR · 1942</div>
+        </div>
+        <div class="c-credit" id="s11-src">ILUSTRASI KARTOGRAFI</div>
       </div>
     </div>
   </div>

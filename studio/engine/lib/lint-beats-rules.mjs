@@ -4,7 +4,7 @@
    - Short 9:16 (format '9x16'): hanya aturan 3b yang sudah ada: field shots,
      jarak shot 2,5 dtk (10 dtk pertama) / 4 dtk, headline 1-3 kata.
    - Long 16:9 (format lain): adegan maks 15 dtk, field shots, jarak shot
-     3,5 dtk (20 dtk pertama bab 1) / 6 dtk, B-roll clip-* tiap jendela 90 dtk
+     3,5 dtk (20 dtk pertama bab 1) / 6 dtk, B-roll clip-* atau c-clip tiap jendela 90 dtk
      (episode > 180 dtk, kecuali noBroll berisi alasan), headline maks 6 kata
      dan tidak menggemakan VO adegannya.
    ========================================================================= */
@@ -88,12 +88,12 @@ export function lintBeats(beats, { format: formatHint = null } = {}) {
   if (!isShort && !(typeof beats?.noBroll === 'string' && beats.noBroll.trim())) {
     const { times, total } = episodeTimes(scenes);
     if (total > LONG.brollMinTotal) {
-      const clips = scenes.filter(s => String(s.layout || '').startsWith('clip-')).map(s => times.get(s));
+      const clips = scenes.filter(s => /^(clip-|c-clip$)/.test(String(s.layout || ''))).map(s => times.get(s));
       const W = LONG.brollWindow;
       for (let a = 0; a < total; a += W) {
         const b = Math.min(a + W, total);
         if (b - a < W / 2) break; // ekor < 45 dtk: B-roll tiap 45-90 dtk sudah terpenuhi jendela sebelumnya
-        if (!clips.some(c => c.start < b && c.end > a)) add('broll-gap', null, `${r2(a)}-${r2(b)} dtk tanpa adegan clip-* (B-roll tiap 45-90 dtk, atau isi "noBroll" dengan alasan)`);
+        if (!clips.some(c => c.start < b && c.end > a)) add('broll-gap', null, `${r2(a)}-${r2(b)} dtk tanpa adegan clip-* / c-clip (B-roll tiap 45-90 dtk, atau isi "noBroll" dengan alasan)`);
       }
     }
   }

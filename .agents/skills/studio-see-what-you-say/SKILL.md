@@ -44,11 +44,11 @@ Prinsip inti: **penonton harus MELIHAT apa yang baru saja mereka DENGAR pada det
 4. **Aturan Rotasi Komposisi, Tempo Sub-Beat, & Polarity Shift Wajib:**
    - **Dilarang memakai `layout` yang sama di 2 adegan berurutan.**
    - Satu bab Long Form (6-8 adegan) minimal memakai **4 `layout` berbeda**; satu Short 9:16 minimal **4 `layout` berbeda** (lihat 3b; di Short utamakan visual layar penuh lewat layout native `v-*` atau varian full-bleed `.is-full` di `catalog-9x16.html`, sambil menyelipkan layout klasik seperti `collage-spread` atau `recap-web` untuk variasi ritme).
-   - Maksimal **2 adegan berbasis foto/video beruntun** sebelum menyelipkan instrumen non-foto (`doc-redact`, `timeline-track`, `map-tactical`, `stat-compare`, `scale-grid`, `line-chart`, `recap-web`; di Short juga `v-bignum`, `v-word-slam`, `v-map-zoom`, `v-doc-scroll`, dan `v-timeline-drop`, walau ada foto/peta redup di belakangnya, karena fokusnya angka, kata, rute, dokumen, atau urutan waktu. `v-clip` dan `v-profile` tetap dihitung adegan foto/video).
+   - Maksimal **2 adegan berbasis foto/video beruntun** sebelum menyelipkan instrumen non-foto (`doc-redact`, `timeline-track`, `map-tactical`, `stat-compare`, `scale-grid`, `line-chart`, `recap-web`; di Short juga `v-bignum`, `v-word-slam`, `v-map-zoom`, `v-doc-scroll`, dan `v-timeline-drop`; di Long juga `c-bignum`, `c-word-slam`, `c-map-zoom`, `c-doc-scroll`, dan `c-timeline-pan`, walau ada foto/peta redup di belakangnya, karena fokusnya angka, kata, rute, dokumen, atau urutan waktu. `v-clip`, `v-profile`, `c-clip`, `c-profile`, dan `c-triptych` tetap dihitung adegan foto/video).
    - **Tempo Sub-Beat Anti-Diam:** Di 20 detik pembuka bab 1 (*Hook*), rencanakan 1 aksi visual/geser fokus kamera setiap **<= 3,5 detik**. Di isi bab, rencanakan minimal 1 sub-beat akresi atau pergeseran fokus tiap **<= 6 detik** (dilarang membiarkan visual statis > 6 detik tanpa elemen/gerak baru). Angka ini dicek mesin di `shots` (3c) dan `tempo-check --long`.
    - **Polarity Shift Terkendali (Long Form 6-10 menit; Short lihat 3b poin 7):** Pertahankan latar *Midnight Archival* gelap sebagai basis **70-75%** durasi. Sisipkan 1-2 adegan **Kertas Arsip Hangat (`.ly-surface-paper`, 15-20% durasi)** saat memakai `cutout-hero` atau `collage-spread` agar mata penonton tetap segar, serta gunakan `chapter-poster` (`.ly-surface-crimson`) di awal bab besar atau momen *plot twist*.
    - **Smart Subtitle Suppression (16:9 Long Form):** Catat rentang detik `"subSuppress": true` pada adegan tipografi penuh seperti `chapter-poster` agar subtitle bawah tidak ganda/bertabrakan dengan teks raksasa di layar.
-   - Pada Long Form, sisipkan **1 adegan `clip-*` tiap 45-90 detik** (wajib, lihat 3c; tanpa footage berlisensi tulis alasannya di `"noBroll"`).
+   - Pada Long Form, sisipkan **1 adegan `clip-*` atau `c-clip` tiap 45-90 detik** (wajib, lihat 3c; tanpa footage berlisensi tulis alasannya di `"noBroll"`).
 ### 3b. Aturan Khusus Short 9:16
 Short ditonton di ponsel sambil menggulir, jadi bahasanya berbeda dari Long Form: gambar penuh layar, pergantian framing cepat, dan satu kata kunci besar per framing.
 
@@ -89,7 +89,7 @@ Long ditonton 6-10 menit di layar lebar. Masalah yang ditemukan di episode lama:
 
 1. **Panjang adegan maks 15 dtk.** Adegan yang lebih panjang dipecah jadi dua adegan dengan layout berbeda.
 2. **Setiap adegan punya `shots`** (jenis sama dengan 3b: `cut`, `punch`, `kenburns`, `wipe`, `slam`, `fly`). Satu framing maks **3,5 dtk di 20 dtk pertama bab 1** dan maks **6 dtk** setelahnya. `kenburns` tidak dihitung sebagai shot baru. Waktu `start`/`end`/`shots[].at` boleh lokal per bab (tiap bab mulai dari 0) atau waktu episode, asal konsisten dalam satu berkas.
-3. **B-roll tiap 45-90 dtk:** episode > 180 dtk wajib punya adegan `clip-*` di setiap jendela 90 dtk. Bila footage berlisensi memang tidak ada, isi `"noBroll": "<alasan>"` di akar `beats.json` dan sebutkan di Checkpoint 1.
+3. **B-roll tiap 45-90 dtk:** episode > 180 dtk wajib punya adegan `clip-*` atau `c-clip` di setiap jendela 90 dtk. Bila footage berlisensi memang tidak ada, isi `"noBroll": "<alasan>"` di akar `beats.json` dan sebutkan di Checkpoint 1.
 4. **Full-bleed >= 50% durasi:** `c-*` (tabel di bawah), `hero-bleed`, `chapter-poster`, atau `clip-annotated`. Kotak foto + kartu (`dossier-split` dan sejenisnya) dipakai untuk dokumen dan data, bukan default.
 5. **Peta wajib memakai baseplate** `studio/assets/maps/` atau peta arsip berlisensi, bukan poligon yang digambar tangan.
 6. **Punch-in dengan teks overlay memakai `#hud`** seperti 3b poin 6 (`layouts-c.css` menyediakan `#hud` untuk 16:9). Wajib untuk `c-detail-punch`, `c-map-zoom`, dan punch z >= 1.3.
@@ -98,7 +98,7 @@ Long ditonton 6-10 menit di layar lebar. Masalah yang ditemukan di episode lama:
    - Headline maks **6 kata** dan tidak menggemakan VO: headline >= 4 kata yang muncul utuh di VO adegannya ditolak lint (`headline-echo`). Kata kunci 1-3 kata yang diambil dari VO tetap boleh.
    - Isi kartu opsional dan tidak boleh mengulang subtitle; pakai kartu untuk data yang tidak diucapkan (sumber, koordinat, satuan).
 
-**Katalog 6 Layout Full-Bleed Long (`studio/styles/jurnalisme-visual/layouts-c.css`, blueprint di `catalog-16x9-c.html`, starter `starter-16x9.html`):**
+**Katalog 11 Layout Full-Bleed Long (`studio/styles/jurnalisme-visual/layouts-c.css`, blueprint di `catalog-16x9-c.html`, starter `starter-16x9.html`):**
 
 | ID `layout` | Kategori | Kapan Dipakai & Primitif Utama |
 |---|---|---|
@@ -108,6 +108,11 @@ Long ditonton 6-10 menit di layar lebar. Masalah yang ditemukan di episode lama:
 | `c-split` | Full-bleed 16:9 | Dulu vs kini, mitos vs fakta: dua foto setinggi layar kiri/kanan dengan garis aksen (`maskWipe`, `stampSlam`) |
 | `c-word-slam` | Full-bleed 16:9 | Twist atau bantahan: frasa raksasa, cocok di `.ly-surface-paper` (scrim subtitle otomatis) (`wordSlam`, `spliceFlash`) |
 | `c-map-zoom` | Full-bleed 16:9 | Lokasi atau rute: baseplate peta penuh + rute/pin SVG, kamera menukik ke pin; teks di `#hud` (`mapRoute`, `cam.punch`, `cam.cut`) |
+| `c-clip` | Full-bleed 16:9 | B-roll 16:9 penuh tanpa reticle: footage penuh + badge `ARSIP`, timecode deterministik, tag lokasi & kata kunci lower-third (`clip({ tcSel })`, `kenBurns`, `say`) |
+| `c-profile` | Full-bleed 16:9 | Perkenalan tokoh/saksi: potret penuh layar (`.c-profile-img` untuk potret vertikal, `.c-media` untuk lanskap), kutipan asli `Newsreader` italic di kiri, nama + tahun & peran (`kenBurns`, `label`, `say`) |
+| `c-doc-scroll` | Full-bleed 16:9 | Surat, pasal, transkrip ber-timestamp: foto arsip penuh di kiri + kolom dokumen/transkrip bleed atas-bawah di kanan (`.c-doc-row`, `.c-doc-body`, atau `<img class="c-doc-scan">`) yang digulir ke sorotan/sensor (`tl.fromTo` y, `docHighlight`, `redactReveal`) |
+| `c-timeline-pan` | Full-bleed 16:9 | Urutan 3-4 era horizontal di atas foto arsip redup, era aktif (`.is-on`) dibesarkan, era lewat `.is-past`; rel terisi mendatar dan kamera bergeser pelan (`label`, `barGrow({ axis: 'x' })`, `cam.look`) |
+| `c-triptych` | Full-bleed 16:9 | Tiga tokoh/kru, 3 lokasi simultan, atau 3 fase berurutan: 3 panel foto penuh tinggi `640px` sejajar, panel aktif (`.is-active`) menyala sementara dua lainnya `.is-dim` (`maskWipe`, `kenBurns`) |
 
 Zona teks `c-*`: x 96..1824, y 112..750; kredit `.c-credit` di y 770 (kanan); konten berakhir <= y 812; subtitle 2 baris ±y 838..955. Untuk permukaan terang selain `c-word-slam`, tambahkan `<div class="c-subscrim"></div>` di dalam slot.
 

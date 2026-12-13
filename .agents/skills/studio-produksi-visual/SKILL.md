@@ -23,8 +23,8 @@ Skill ini mengubah `beats.json` yang sudah disetujui di Checkpoint 1 menjadi fil
 
 ## Tahap 4b: Bangun HTML dari Style Pack & `motion-kit.js`
 1. Salin kerangka dari `studio/styles/jurnalisme-visual/`:
-   - Long 16:9: `starter-16x9.html` -> `projects/<slug>/long/ch01.html` (dan `ch02.html`, dst. bila multi-bab). Starter ini memakai layout full-bleed `c-*` (`layouts-c.css`) dan lapisan `#hud`; buka `catalog-16x9-c.html` untuk blueprint keenam layout dan contoh timeline-nya (`catalog-c-timeline.js`). Aturan adegan Long ada di `studio-see-what-you-say` bagian 3c.
-   - Short 9:16: `starter-9x16.html` -> `projects/<slug>/short/index.html`. Starter ini sudah memakai layout native `v-*` (`layouts-v.css`); buka `catalog-9x16-v.html` untuk blueprint keenam layout dan contoh timeline-nya (`catalog-v-timeline.js`).
+   - Long 16:9: `starter-16x9.html` -> `projects/<slug>/long/ch01.html` (dan `ch02.html`, dst. bila multi-bab). Starter ini memakai layout full-bleed `c-*` (`layouts-c.css`) dan lapisan `#hud`; buka `catalog-16x9-c.html` untuk blueprint ke-11 layout dan contoh timeline-nya (`catalog-c-timeline.js`). Aturan adegan Long ada di `studio-see-what-you-say` bagian 3c.
+   - Short 9:16: `starter-9x16.html` -> `projects/<slug>/short/index.html`. Starter ini sudah memakai layout native `v-*` (`layouts-v.css`); buka `catalog-9x16-v.html` untuk blueprint ke-11 layout dan contoh timeline-nya (`catalog-v-timeline.js`).
    - Pastikan selalu memuat `tokens.css`, `layouts.css` (Short: ditambah `layouts-v.css`; Long: ditambah `layouts-c.css`), `studio/engine/svg-kit.js`, dan `studio/engine/motion-kit.js`, serta Google Fonts termasuk `Newsreader` italic untuk aksen `.em-serif`.
 2. Rakit tiap adegan di `beats.json` memakai slot kontinu `<div class="ly ly-<layout-id>" id="sN" style="left:...;top:...">` di dalam `#world` (ikuti blueprint markup 19 layout di `studio/styles/jurnalisme-visual/catalog-16x9.html` dan `catalog-9x16.html`).
    - **Mode Full-Bleed Short 9:16:** Pilihan pertama adalah layout native `v-*` (`layouts-v.css`, starter & `catalog-9x16-v.html`). Untuk adegan yang butuh struktur layout lama (data, dokumen, peta taktis), pakai varian `.is-full` berikut. Di Short 9:16, gunakan class `.is-full` + `.bleed-wrap` + `kit.bleed()` sebagai default pada 12 layout (`dossier-split`, `split-vs`, `map-tactical`, `quote-profile`, `cutout-hero`, `clip-editorial-split`, `clip-dual-compare`, serta 5 layout data atmosferik: `doc-redact`, `timeline-track`, `stat-compare`, `scale-grid`, `line-chart`) bersama 3 layout full-bleed bawaan (`hero-bleed`, `chapter-poster` pure tanpa `.cp-card` bila ingin fokus poster penuh, `clip-annotated`). Sisakan 4 layout klasik (`evidence-board`, `collage-spread`, `recap-web`, `clip-letterbox`) untuk variasi ritme visual. Lepas `.is-full` hanya jika sebuah adegan tidak punya foto beresolusi cukup untuk full-bleed.
@@ -43,8 +43,8 @@ Skill ini mengubah `beats.json` yang sudah disetujui di Checkpoint 1 menjadi fil
 5. **Kunci Safe Zone (Fokus Batas Bawah & Watermark):**
    - **16:9 Long:** Batas bawah `110px`. Subtitle `Editorial Bar` (44px, tanpa box) duduk di `bottom: 125px`. Konten `.ly-pad` wajib selesai di atas `y = 812px` (`top >= 112px` agar bebas watermark `JEJAKALA`).
    - **9:16 Short:** Batas bawah `400px`. Subtitle `Kinetic Word-Highlight` duduk di `bottom: 430px`. Konten `.ly-pad` berada di `y: 116..1280px` agar bebas watermark dan subtitle 2 baris.
-6. **Klip Video B-Roll (4 Layout Klip di `layouts.css`):**
-   - Untuk memecah kejenuhan visual di Long Form (6-10 menit), **wajib** selipkan klip MP4 H.264 pendek (`3-7 dtk`, `muted`) tiap 45-90 detik (dicek lint `broll-gap`; tanpa footage berlisensi isi `"noBroll"` di `beats.json`) memakai salah satu dari 4 layout klip (`clip-letterbox`, `clip-editorial-split`, `clip-annotated`, `clip-dual-compare`). Di Short 9:16, pakai `clip-letterbox` atau `clip-editorial-split` agar klip 16:9 tetap utuh tanpa crop ekstrem.
+6. **Klip Video B-Roll (`c-clip` di `layouts-c.css` & 4 Layout Klip di `layouts.css`):**
+   - Untuk memecah kejenuhan visual di Long Form (6-10 menit), **wajib** selipkan klip MP4 H.264 pendek (`3-7 dtk`, `muted`) tiap 45-90 detik (dicek lint `broll-gap`; tanpa footage berlisensi isi `"noBroll"` di `beats.json`) memakai `c-clip` (full-bleed bersih tanpa reticle) atau salah satu dari 4 layout klip (`clip-letterbox`, `clip-editorial-split`, `clip-annotated`, `clip-dual-compare`). Di Short 9:16, pakai `v-clip`, `clip-letterbox`, atau `clip-editorial-split` agar klip 16:9 tetap utuh tanpa crop ekstrem.
    - Daftarkan dengan `kit.clip('#vid1', { at: 4.0, in: 0.5, out: 5.5, rate: 0.85, hold: true, tcSel: '#tc1' })` agar sinkron presisi beserta timecode deterministik saat scrub, Visual Gate (`snap.mjs`), dan render MP4 (`render.mjs`). Beri label kredit sumber (atau `ILUSTRASI / REKONSTRUKSI` bila klip hasil AI).
 
 ## Tahap 4c: CHECKPOINT 2 (Visual Gate / Lembar Kerja — WAJIB SEBELUM RENDER)
@@ -66,7 +66,7 @@ node studio/engine/tempo-check.mjs projects/<slug>/long/ch01.html --long        
 node studio/engine/snap.mjs projects/<slug>/long/ch01.html projects/<slug>/qa/ch01 1.2 <t2> <t3> <t4> <t5> <t6> --safezone --sheet
 ```
 
-`lint-vo` menolak adegan > 15 dtk, adegan tanpa `shots`, jarak shot > 3,5 dtk (20 dtk pertama bab 1) atau > 6 dtk, jendela 90 dtk tanpa `clip-*`, headline > 6 kata atau headline yang menggemakan VO, dan bab > 90 dtk di `chapters.json`. `tempo-check --long` memakai batas 3,5 dtk di 20 dtk pertama bab 1 dan 6 dtk sesudahnya; bab lanjutan (`offsetSec > 0`) seluruhnya dinilai dengan batas 6 dtk.
+`lint-vo` menolak adegan > 15 dtk, adegan tanpa `shots`, jarak shot > 3,5 dtk (20 dtk pertama bab 1) atau > 6 dtk, jendela 90 dtk tanpa `clip-*` / `c-clip`, headline > 6 kata atau headline yang menggemakan VO, dan bab > 90 dtk di `chapters.json`. `tempo-check --long` memakai batas 3,5 dtk di 20 dtk pertama bab 1 dan 6 dtk sesudahnya; bab lanjutan (`offsetSec > 0`) seluruhnya dinilai dengan batas 6 dtk.
 
 Sebelum menjalankan `render.mjs`, jalankan `snap.mjs` dengan `--safezone --sheet` pada setiap bab / versi Short:
 

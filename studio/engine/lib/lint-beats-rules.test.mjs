@@ -76,6 +76,12 @@ test('clip scenes every 90s satisfy b-roll', () => {
   assert.equal(count(lintBeats(long(scenes)), 'broll-gap'), 0);
 });
 
+test('c-clip scenes satisfy b-roll', () => {
+  const scenes = [];
+  for (let t = 0; t < 300; t += 12) scenes.push(scene(`s${t}`, t, t + 12, (t / 12) % 6 === 3 ? { layout: 'c-clip' } : {}));
+  assert.equal(count(lintBeats(long(scenes)), 'broll-gap'), 0);
+});
+
 test('short episode under 180s has no b-roll rule', () => {
   const scenes = [];
   for (let t = 0; t < 170; t += 10) scenes.push(scene(`s${t}`, t, t + 10));

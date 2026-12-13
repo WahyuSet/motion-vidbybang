@@ -121,3 +121,217 @@
   content:'';position:absolute;left:0;right:0;top:790px;bottom:0;z-index:3;pointer-events:none;
   background:linear-gradient(180deg,rgba(8,11,16,0) 0%,rgba(8,11,16,.74) 32%,rgba(8,11,16,.92) 100%);
 }
+
+/* =========================================================================
+   Gelombang 2: c-clip, c-profile, c-doc-scroll, c-timeline-pan, c-triptych
+   ========================================================================= */
+
+/* --- c-clip: footage B-roll 16:9 penuh tanpa reticle + HUD arsip & timecode --- */
+#stage.ratio-16x9 .ly-c-clip .c-scrim{
+  background:
+    linear-gradient(180deg,rgba(8,11,16,.76) 0%,rgba(8,11,16,0) 20%,rgba(8,11,16,0) 58%,rgba(8,11,16,.92) 100%),
+    linear-gradient(90deg,rgba(8,11,16,.58) 0%,rgba(8,11,16,0) 38%);
+}
+#stage.ratio-16x9 .c-clip-hud{
+  position:absolute;left:96px;top:112px;z-index:5;
+  display:flex;align-items:center;gap:14px;
+}
+#stage.ratio-16x9 .c-clip-rec{
+  opacity:0;display:flex;align-items:center;gap:12px;padding:8px 16px;
+  background:var(--chip-bg);
+  font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:30px;
+  letter-spacing:.10em;color:var(--ink);
+}
+#stage.ratio-16x9 .c-clip-rec i{
+  width:16px;height:16px;border-radius:50%;background:var(--danger);display:block;
+}
+#stage.ratio-16x9 .c-clip-tc{
+  opacity:0;padding:8px 16px;background:var(--chip-bg);
+  font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:30px;
+  letter-spacing:.08em;color:var(--accent);font-variant-numeric:tabular-nums;
+}
+#stage.ratio-16x9 .ly-c-clip .c-key{font-size:90px}
+
+/* --- c-profile: potret penuh layar + kutipan italic + nama & peran ---
+   Pakai .c-profile-img untuk potret vertikal (geser halus ke sisi kanan);
+   foto lanskap yang subjeknya sudah di kanan cukup memakai .c-media. */
+#stage.ratio-16x9 .ly-c-profile .bleed-wrap{background:#090C11}
+#stage.ratio-16x9 .c-profile-img{
+  position:absolute;top:0;bottom:0;left:16%;width:86%;height:100%;
+  object-fit:cover;object-position:50% 18%;display:block;
+  transform-origin:50% 35%;will-change:transform;
+}
+#stage.ratio-16x9 .ly-c-profile .c-scrim{
+  background:
+    linear-gradient(90deg,rgba(9,12,17,.98) 0%,rgba(9,12,17,.94) 30%,rgba(9,12,17,.62) 48%,rgba(9,12,17,.08) 70%,rgba(9,12,17,.22) 100%),
+    linear-gradient(180deg,rgba(8,11,16,.55) 0%,rgba(8,11,16,0) 16%,rgba(8,11,16,0) 64%,rgba(8,11,16,.94) 100%);
+}
+#stage.ratio-16x9 .c-profile-col{
+  position:absolute;left:96px;top:148px;bottom:330px;width:860px;z-index:4;
+  display:flex;flex-direction:column;justify-content:space-between;
+}
+#stage.ratio-16x9 .c-quote{
+  opacity:0;font-family:"Newsreader",Georgia,serif;font-style:italic;font-weight:600;
+  font-size:52px;line-height:1.22;color:var(--ink);
+  padding-left:30px;border-left:6px solid var(--accent);
+  text-shadow:0 4px 24px rgba(0,0,0,.85);
+}
+#stage.ratio-16x9 .c-profile-id{display:flex;flex-direction:column;gap:12px}
+#stage.ratio-16x9 .c-profile-name{
+  position:relative;opacity:0;
+  font-family:"Barlow Condensed",system-ui,sans-serif;font-weight:800;
+  font-size:116px;line-height:.90;letter-spacing:-.01em;
+  text-transform:uppercase;text-wrap:balance;color:var(--ink);
+  text-shadow:0 8px 32px rgba(0,0,0,.85);
+}
+#stage.ratio-16x9 .c-profile-meta{
+  opacity:0;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:32px;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--accent);
+  text-shadow:0 2px 12px rgba(0,0,0,.9);
+}
+
+/* --- c-doc-scroll: foto arsip penuh kiri + kolom dokumen/transkrip bleed vertikal kanan ---
+   .c-doc-col hidup di dalam .bleed-wrap karena lembar lebih tinggi dari layar saat digulir.
+   Mendukung transkrip (.c-doc-row), prosa (.c-doc-body), atau scan (<img class="c-doc-scan">). */
+#stage.ratio-16x9 .ly-c-doc-scroll .c-media{filter:grayscale(.35) contrast(1.06) brightness(.72)}
+#stage.ratio-16x9 .ly-c-doc-scroll .c-scrim{
+  background:
+    linear-gradient(90deg,rgba(8,11,16,.88) 0%,rgba(8,11,16,.56) 36%,rgba(8,11,16,.38) 55%,rgba(8,11,16,.72) 100%),
+    linear-gradient(180deg,rgba(8,11,16,.65) 0%,rgba(8,11,16,0) 18%,rgba(8,11,16,0) 62%,rgba(8,11,16,.94) 100%);
+}
+#stage.ratio-16x9 .c-doc-left{
+  position:absolute;left:96px;top:140px;bottom:330px;width:620px;z-index:5;
+  display:flex;flex-direction:column;justify-content:flex-end;gap:20px;
+}
+#stage.ratio-16x9 .c-doc-heading{
+  position:relative;opacity:0;
+  font-family:"Barlow Condensed",system-ui,sans-serif;font-weight:800;
+  font-size:84px;line-height:.96;color:var(--ink);
+  text-shadow:0 8px 28px rgba(0,0,0,.85);
+}
+#stage.ratio-16x9 .c-doc-ref{
+  opacity:0;font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:30px;
+  letter-spacing:.06em;color:rgba(240,236,226,.76);
+  text-shadow:0 2px 10px rgba(0,0,0,.9);
+}
+#stage.ratio-16x9 .c-doc-col{
+  position:absolute;left:780px;right:96px;top:0;bottom:0;z-index:3;overflow:hidden;
+  box-shadow:-24px 0 64px rgba(0,0,0,.72);
+}
+#stage.ratio-16x9 .c-doc-sheet{
+  position:absolute;left:0;right:0;top:0;
+  background:linear-gradient(180deg,#EFE9DB 0%,#E4DBC5 100%);color:#12161E;
+  border-left:8px solid var(--accent);
+  padding:128px 60px 360px;will-change:transform;
+}
+#stage.ratio-16x9 .c-doc-scan{display:block;width:100%;height:auto;will-change:transform}
+#stage.ratio-16x9 .c-doc-meta{
+  display:flex;justify-content:space-between;gap:24px;
+  font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:30px;
+  letter-spacing:.06em;color:#3B4657;
+  border-bottom:3px solid rgba(18,22,30,.28);padding-bottom:14px;margin-bottom:26px;
+}
+#stage.ratio-16x9 .c-doc-title{
+  font-weight:800;font-size:58px;line-height:1.04;margin:0 0 24px;
+  text-transform:uppercase;color:#12161E;
+}
+#stage.ratio-16x9 .c-doc-body{
+  font-family:"IBM Plex Mono",monospace;font-size:32px;line-height:1.5;color:#1A202B;
+}
+#stage.ratio-16x9 .c-doc-body p{margin:0 0 26px}
+#stage.ratio-16x9 .c-doc-row{
+  display:grid;grid-template-columns:220px 1fr;gap:22px;margin-bottom:24px;
+  font-family:"IBM Plex Mono",monospace;font-size:32px;line-height:1.42;color:#1A202B;
+}
+#stage.ratio-16x9 .c-doc-spk{font-weight:600;color:#475468;font-size:30px;padding-top:3px}
+#stage.ratio-16x9 .c-doc-sheet .doc-hl{color:#12161E}
+#stage.ratio-16x9 .c-doc-sheet .redact{color:#12161E}
+/* Scrim atas & bawah di kolom dokumen agar watermark JEJAKALA & subtitle 44px selalu tajam */
+#stage.ratio-16x9 .c-doc-vignette{
+  position:absolute;inset:0;z-index:4;pointer-events:none;
+  background:linear-gradient(180deg,
+    rgba(8,11,16,.96) 0%,rgba(8,11,16,.80) 7%,rgba(8,11,16,0) 14%,
+    rgba(8,11,16,0) 57%,rgba(8,11,16,.94) 68%,rgba(8,11,16,1) 74%,rgba(8,11,16,1) 100%);
+}
+
+/* --- c-timeline-pan: rel kronologi horizontal melintang di atas foto arsip penuh ---
+   Posisi tiap .c-tl-node diatur lewat style left (koordinat slot). */
+#stage.ratio-16x9 .ly-c-timeline-pan .c-media{opacity:.42;filter:grayscale(.35) contrast(1.08)}
+#stage.ratio-16x9 .ly-c-timeline-pan .c-scrim{
+  background:
+    radial-gradient(75% 75% at 50% 45%,rgba(8,11,16,.24) 0%,rgba(8,11,16,.84) 100%),
+    linear-gradient(180deg,rgba(8,11,16,.70) 0%,rgba(8,11,16,0) 18%,rgba(8,11,16,0) 62%,rgba(8,11,16,.94) 100%);
+}
+#stage.ratio-16x9 .ly-c-timeline-pan .c-tag{position:absolute;left:96px;top:128px;z-index:5}
+#stage.ratio-16x9 .c-tl{position:absolute;inset:0;z-index:4}
+#stage.ratio-16x9 .c-tl-rail,
+#stage.ratio-16x9 .c-tl-fill{position:absolute;top:520px;height:6px}
+#stage.ratio-16x9 .c-tl-rail{left:0;right:0;background:rgba(240,236,226,.22)}
+#stage.ratio-16x9 .c-tl-fill{background:var(--accent);transform-origin:0 50%}
+#stage.ratio-16x9 .c-tl-node{position:absolute;top:523px;width:0;height:0;z-index:5;opacity:0}
+#stage.ratio-16x9 .c-tl-dot{
+  position:absolute;left:0;top:0;transform:translate(-50%,-50%);
+  width:26px;height:26px;border-radius:50%;
+  background:var(--bg-1);border:5px solid rgba(240,236,226,.44);
+}
+#stage.ratio-16x9 .c-tl-node.is-past .c-tl-dot{background:var(--accent);border-color:var(--accent)}
+#stage.ratio-16x9 .c-tl-node.is-on .c-tl-dot{
+  width:40px;height:40px;background:var(--accent);border:6px solid var(--ink);
+  box-shadow:0 0 0 14px rgba(226,168,59,.24);
+}
+#stage.ratio-16x9 .c-tl-year{
+  position:absolute;left:0;bottom:42px;transform:translateX(-50%);white-space:nowrap;
+  font-family:"Barlow Condensed",system-ui,sans-serif;font-weight:800;
+  font-size:82px;line-height:.88;color:rgba(240,236,226,.54);
+  font-variant-numeric:tabular-nums;
+}
+#stage.ratio-16x9 .c-tl-node.is-on .c-tl-year{
+  bottom:52px;font-size:212px;color:var(--ink);
+  text-shadow:0 12px 44px rgba(0,0,0,.85);
+}
+#stage.ratio-16x9 .c-tl-note{
+  position:absolute;left:0;top:40px;transform:translateX(-50%);white-space:nowrap;
+  font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:30px;
+  letter-spacing:.06em;text-transform:uppercase;color:rgba(240,236,226,.58);
+}
+#stage.ratio-16x9 .c-tl-node.is-on .c-tl-note{
+  top:50px;font-size:38px;color:var(--accent);
+  text-shadow:0 4px 16px rgba(0,0,0,.92);
+}
+
+/* --- c-triptych: 3 panel foto penuh tinggi sejajar (640px x 3) --- */
+#stage.ratio-16x9 .c-tri{
+  position:absolute;top:0;bottom:0;width:640px;overflow:hidden;z-index:2;
+}
+#stage.ratio-16x9 .c-tri.is-1{left:0}
+#stage.ratio-16x9 .c-tri.is-2{left:640px;border-left:2px solid rgba(240,236,226,.18)}
+#stage.ratio-16x9 .c-tri.is-3{left:1280px;border-left:2px solid rgba(240,236,226,.18)}
+#stage.ratio-16x9 .c-tri.is-active{
+  z-index:3;border-left:5px solid var(--accent);border-right:5px solid var(--accent);
+}
+#stage.ratio-16x9 .c-tri img{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;
+  transform-origin:50% 50%;will-change:transform;
+}
+#stage.ratio-16x9 .c-tri.is-dim img{filter:brightness(.40) saturate(.55)}
+#stage.ratio-16x9 .c-tri.is-active img{filter:contrast(1.06) brightness(.96)}
+#stage.ratio-16x9 .c-tri::after{
+  content:'';position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:linear-gradient(180deg,
+    rgba(8,11,16,.62) 0%,rgba(8,11,16,0) 18%,
+    rgba(8,11,16,0) 44%,rgba(8,11,16,.78) 62%,rgba(8,11,16,.95) 100%);
+}
+#stage.ratio-16x9 .c-tri-sub{
+  position:absolute;left:48px;top:614px;z-index:4;
+  font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:30px;
+  letter-spacing:.08em;text-transform:uppercase;color:rgba(240,236,226,.82);
+  text-shadow:0 3px 14px rgba(0,0,0,.98);
+}
+#stage.ratio-16x9 .c-tri.is-active .c-tri-sub{color:var(--ink)}
+#stage.ratio-16x9 .c-tri-label{
+  position:absolute;left:48px;top:666px;z-index:4;
+  font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:32px;
+  letter-spacing:.08em;text-transform:uppercase;
+  padding:8px 16px;background:rgba(13,17,23,.88);color:rgba(240,236,226,.82);
+}
+#stage.ratio-16x9 .c-tri.is-active .c-tri-label{background:var(--accent);color:var(--bg-1)}
