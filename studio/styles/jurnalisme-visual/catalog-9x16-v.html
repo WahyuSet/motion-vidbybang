@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Katalog 6 Layout Native Short 9:16 (v-*) Jejakala</title>
+<title>Katalog 11 Layout Native Short 9:16 (v-*) Jejakala</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,600;1,6..72,700&display=swap" rel="stylesheet">
@@ -96,6 +96,99 @@
           </svg>
         </div>
         <!-- Teks adegan ini ada di #hud karena kamera punch-in ke lokasi -->
+      </div>
+
+      <!-- V7. v-clip (24 - 28s): footage 16:9 utuh di tengah, latar blur dari klip yang sama -->
+      <div class="ly ly-v-clip" id="s7" style="left:0px;top:2400px">
+        <div class="bleed-wrap">
+          <img class="v-media v-clip-fill" id="s7-fill" src="../../assets/maps/eropa-mediterania-archival.jpg" alt="">
+        </div>
+        <div class="v-zone">
+          <div class="v-tag" id="s7-tag">REKAMAN ASLI</div>
+          <div class="line v-key in-flow" id="s7-key">Kota <span class="hl r"><i></i>terbakar</span></div>
+        </div>
+        <div class="v-clip-frame" id="s7-frame">
+          <!-- Produksi: ganti <img> dengan <video class="v-clip-media" id="s7-vid" src="..." muted playsinline> -->
+          <div class="bleed-wrap"><img class="v-clip-media" id="s7-vid" src="../../assets/maps/eropa-mediterania-archival.jpg" alt="Klip B-roll 16:9"></div>
+          <div class="v-clip-rec" id="s7-rec"><i></i>ARSIP</div>
+          <div class="clip-tc" id="s7-tc">TC 00:00:00</div>
+        </div>
+        <div class="v-clip-loc" id="s7-loc">Surabaya · 1945</div>
+        <div class="v-credit" id="s7-src">FOOTAGE ARSIP</div>
+      </div>
+
+      <!-- V8. v-doc-scroll (28 - 32s): dokumen lebih tinggi dari layar, digulir turun ke sorotan -->
+      <div class="ly ly-v-doc-scroll" id="s8" style="left:1800px;top:2400px">
+        <div class="bleed-wrap">
+          <div class="v-doc-window">
+            <div class="v-doc-sheet" id="s8-sheet">
+              <div class="v-doc-meta"><span>BERKAS 7/1799</span><span>RAHASIA</span></div>
+              <div class="v-doc-title">Surat keputusan pembubaran</div>
+              <div class="v-doc-body">
+                <p>Dengan ini dewan memutuskan bahwa seluruh kantor dagang di wilayah timur ditutup mulai akhir tahun.</p>
+                <p>Utang yang tercatat dialihkan kepada negara, termasuk kewajiban kepada para pemegang saham.</p>
+                <p>Seluruh pegawai kompeni berada di bawah perintah pemerintah sampai ada keputusan lebih lanjut.</p>
+                <p>Pasal tujuh: <span class="doc-hl" id="s8-hl"><i></i>seluruh aset diserahkan</span> kepada pemerintah kerajaan.</p>
+                <p>Ditandatangani oleh <span class="redact" id="s8-red"><i></i>Gubernur Jenderal</span> di Batavia.</p>
+                <p>Salinan surat ini dikirim ke seluruh residen dan dibacakan di depan umum.</p>
+                <p>Batavia, 31 Desember 1799.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="v-tag" id="s8-tag">DOKUMEN ASLI</div>
+        <div class="v-credit" id="s8-src">ILUSTRASI ARSIP</div>
+      </div>
+
+      <!-- V9. v-timeline-drop (32 - 36s): rel tahun vertikal, era aktif dibesarkan -->
+      <div class="ly ly-v-timeline-drop" id="s9" style="left:3600px;top:2400px">
+        <div class="v-tl">
+          <div class="v-tl-rail"></div>
+          <div class="v-tl-fill" id="s9-fill-a" style="top:188px;height:336px"></div>
+          <div class="v-tl-fill" id="s9-fill-b" style="top:524px;height:572px"></div>
+          <div class="v-tl-node is-past" id="s9-n1" style="top:150px">
+            <div class="v-tl-dot"></div>
+            <div class="v-tl-year">1602</div>
+            <div class="v-tl-note">VOC berdiri</div>
+          </div>
+          <div class="v-tl-node is-on" id="s9-n2" style="top:430px">
+            <div class="v-tl-dot"></div>
+            <div class="v-tl-year">1799</div>
+            <div class="v-tl-note">VOC dibubarkan</div>
+          </div>
+          <div class="v-tl-node" id="s9-n3" style="top:1058px">
+            <div class="v-tl-dot"></div>
+            <div class="v-tl-year">1942</div>
+            <div class="v-tl-note">Belanda menyerah</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- V10. v-profile (36 - 40s): potret penuh layar + nama, tahun, peran, kutipan -->
+      <div class="ly ly-v-profile" id="s10" style="left:5400px;top:2400px">
+        <div class="bleed-wrap">
+          <img class="v-media" id="s10-media" src="../../assets/maps/dunia-archival.jpg" alt="Potret tokoh">
+          <div class="v-scrim"></div>
+        </div>
+        <div class="v-quote" id="s10-quote">"Kalimat asli tokoh dari arsip, singkat."</div>
+        <div class="v-zone is-bottom">
+          <div class="v-name" id="s10-name">Nama Tokoh</div>
+          <div class="v-meta" id="s10-meta">1883-1940 · Jurnalis</div>
+        </div>
+        <div class="v-credit" id="s10-src">POTRET ARSIP</div>
+      </div>
+
+      <!-- V11. v-loop-close (40 - 44s): foto dan framing sama dengan hook V1, frame akhir = frame 0 -->
+      <div class="ly ly-v-loop-close" id="s11" style="left:7200px;top:2400px">
+        <div class="bleed-wrap">
+          <img class="v-media" id="s11-media" src="../../assets/maps/nusantara-archival.jpg" alt="Peta arsip Nusantara">
+          <div class="v-scrim"></div>
+        </div>
+        <div class="v-zone is-bottom">
+          <div class="v-q" id="s11-q">Kenapa satu pulau lenyap?</div>
+          <div class="line v-key in-flow" id="s11-key">Ditelan <span class="hl"><i></i>laut</span></div>
+        </div>
+        <div class="v-credit" id="s11-src">ILUSTRASI KARTOGRAFI</div>
       </div>
     </div>
   </div>

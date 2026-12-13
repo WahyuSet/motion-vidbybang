@@ -844,6 +844,14 @@
       }
       tl.eventCallback('onComplete', () => start());
 
+      /* Render awal frame 0: playhead baru sudah di 0, jadi seek(0) pertama tidak
+         menggerakkan timeline dan tween berdurasi 0 di detik 0 (tl.set kamera hook)
+         tidak pernah jalan. Maju sedikit lalu kembali agar frame 0 halaman baru sama
+         dengan frame 0 setelah scrub, termasuk frame pertama render.mjs. */
+      tl.pause(Math.min(DUR, 1 / 240), true);
+      tl.pause(0, true);
+      applyCam();
+
       gsap.ticker.add(() => {
         applyTimeFX(tl.time());
         if (clips.length) syncClips(tl.time(), !tl.paused());

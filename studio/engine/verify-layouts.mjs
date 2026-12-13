@@ -61,7 +61,12 @@ const EXPECTED_V_LAYOUTS = [
   'v-detail-punch',
   'v-stack',
   'v-word-slam',
-  'v-map-zoom'
+  'v-map-zoom',
+  'v-clip',
+  'v-doc-scroll',
+  'v-timeline-drop',
+  'v-profile',
+  'v-loop-close'
 ];
 
 const EXPECTED_C_LAYOUTS = [
@@ -73,7 +78,8 @@ const EXPECTED_C_LAYOUTS = [
   'c-map-zoom'
 ];
 
-const V_SNAP_TIMES = [1.8, 5.8, 9.8, 13.8, 17.8, 21.8];
+// v-timeline-drop (s9) dicek di 33.4 dtk: setelah cam.home selesai, sebelum cam.look turun
+const V_SNAP_TIMES = [1.8, 5.8, 9.8, 13.8, 17.8, 21.8, 25.8, 29.8, 33.4, 37.8, 41.8];
 
 const CATALOG_PROBE = `JSON.stringify({
   worldTx: getComputedStyle(document.getElementById('world')).transform,
@@ -94,7 +100,11 @@ const V_CATALOG_PROBE = `JSON.stringify({
   s2Num: document.getElementById('s2-num').textContent,
   s4PaneB: getComputedStyle(document.getElementById('s4-pane-b')).clipPath,
   s5SlamOp: getComputedStyle(document.getElementById('s5-slam')).opacity,
-  s6Route: document.getElementById('s6-route').style.strokeDashoffset
+  s6Route: document.getElementById('s6-route').style.strokeDashoffset,
+  s7Tc: document.getElementById('s7-tc').textContent,
+  s8Sheet: getComputedStyle(document.getElementById('s8-sheet')).transform,
+  s9FillB: getComputedStyle(document.getElementById('s9-fill-b')).transform,
+  s11Media: getComputedStyle(document.getElementById('s11-media')).transform
 })`;
 
 const C_CATALOG_PROBE = `JSON.stringify({
@@ -170,7 +180,7 @@ async function checkStaticHygiene() {
   for (const id of EXPECTED_C_LAYOUTS) {
     assert(cHtml.includes(`ly-${id}`), `catalog-16x9-c.html kehilangan layout ly-${id}`);
   }
-  console.log(`STATIC_HYGIENE_OK: ${files.length} berkas bersih, 19 layout lengkap di 16x9 & 9x16 (12 layout .is-full + 3 bleed bawaan di Short), 6 layout v-* lengkap, starter memakai v-*, 6 layout c-* lengkap`);
+  console.log(`STATIC_HYGIENE_OK: ${files.length} berkas bersih, 19 layout lengkap di 16x9 & 9x16 (12 layout .is-full + 3 bleed bawaan di Short), ${EXPECTED_V_LAYOUTS.length} layout v-* lengkap, starter memakai v-*, 6 layout c-* lengkap`);
 }
 
 async function auditCatalogRuntime(htmlFile, expectW, expectH, {
@@ -257,7 +267,11 @@ async function auditCatalogRuntime(htmlFile, expectW, expectH, {
             el.classList.contains('c-key') || el.classList.contains('c-num') ||
             el.classList.contains('c-num-label') || el.classList.contains('c-credit') ||
             el.classList.contains('c-tag') || el.classList.contains('c-label') ||
-            el.classList.contains('c-slam');
+            el.classList.contains('c-slam') || el.classList.contains('v-q') ||
+            el.classList.contains('v-clip-frame') || el.classList.contains('v-clip-loc') ||
+            el.classList.contains('v-clip-rec') || el.classList.contains('v-tl-node') ||
+            el.classList.contains('v-quote') || el.classList.contains('v-name') ||
+            el.classList.contains('v-meta');
 
           if (isLeafBox) {
             if (wmR && hits(r, wmR, 0)) issues.push('Menabrak watermark (' + (el.id || el.className) + ')');
@@ -527,7 +541,7 @@ async function testShortPrimitives() {
   }
 }
 
-const OVERLAY_TEXT = '.v-credit, .v-key, .v-tag, .v-num, .v-num-label, .v-slam, .c-credit, .c-key, .c-tag, .c-num, .c-num-label, .c-slam, .reticle-tag';
+const OVERLAY_TEXT = '.v-credit, .v-key, .v-tag, .v-num, .v-num-label, .v-slam, .v-q, .v-clip-loc, .v-clip-rec, .v-tl-node, .v-quote, .v-name, .v-meta, .c-credit, .c-key, .c-tag, .c-num, .c-num-label, .c-slam, .reticle-tag';
 const HUD_TEXT = '#hud .v-credit, #hud .v-key, #hud .v-tag, #hud .c-credit, #hud .c-key, #hud .c-tag, #hud .c-num, #hud .c-num-label, #hud .c-slam';
 const WORLD_TEXT = '#world .reticle-tag, #world .stamp, #world .v-label, #world .credit, #world .v-credit, #world .v-key, #world .v-tag, #world .c-label, #world .c-credit, #world .c-key, #world .c-tag, #world .c-num, #world .c-num-label, #world .c-slam';
 
@@ -579,14 +593,75 @@ async function testPostPunchOverlays(htmlFile, times, { mustShow = {}, subscrimA
   }
 }
 
+/* Teks #hud tidak ikut kamera: kalau tidak disembunyikan, ia menempel di adegan berikutnya. */
+async function testHudReleased(htmlFile, t, ids) {
+  const cdp = await launchCdp({ width: 1080, height: 1920, gpu: false });
+  try {
+    await cdp.navigate(pathToFileURL(path.resolve(htmlFile)).href + '?clean=1');
+    await cdp.waitOpenerReady();
+    const ops = JSON.parse(await cdp.evalJs(`(async()=>{ window.OPENER.seek(${t}); await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+      return JSON.stringify(${JSON.stringify(ids)}.map(id => { const el = document.getElementById(id); let op = 1; for (let n = el; n && n !== document.body; n = n.parentElement) op *= parseFloat(getComputedStyle(n).opacity); return [id, op]; })); })()`, true));
+    const stuck = ops.filter(([, op]) => op > 0.05);
+    assert(stuck.length === 0, `${path.basename(htmlFile)} @ ${t}s: teks #hud adegan lama masih tampil: ${JSON.stringify(stuck)}`);
+    console.log(`HUD_RELEASED_OK (${path.basename(htmlFile)}): ${ids.length} teks HUD sudah keluar di ${t}s`);
+  } finally {
+    await cdp.close();
+  }
+}
+
+/* Frame 0 halaman baru harus sama dengan frame 0 setelah scrub (render.mjs merender frame 0 dari halaman baru). */
+async function testFreshFrameZero(htmlFile) {
+  const cdp = await launchCdp({ width: 1080, height: 1920, gpu: false });
+  try {
+    await cdp.navigate(pathToFileURL(path.resolve(htmlFile)).href + '?clean=1');
+    await cdp.waitOpenerReady();
+    const at = async t => cdp.evalJs(`(async()=>{ window.OPENER.seek(${t}); await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))); return document.getElementById('world').style.transform; })()`, true);
+    const fresh = await at(0);
+    await at(0.5);
+    const back = await at(0);
+    assert(fresh === back, `${path.basename(htmlFile)}: frame 0 halaman baru (${fresh}) != frame 0 setelah scrub (${back})`);
+    console.log(`FRESH_FRAME0_OK (${path.basename(htmlFile)}): ${fresh}`);
+  } finally {
+    await cdp.close();
+  }
+}
+
+/* v-loop-close: frame akhir harus sama dengan frame 0 (kamera relatif slot, transform media, teks keluar). */
+async function testLoopClose(htmlFile, { hook, close }) {
+  const cdp = await launchCdp({ width: 1080, height: 1920, gpu: false });
+  try {
+    await cdp.navigate(pathToFileURL(path.resolve(htmlFile)).href + '?clean=1');
+    await cdp.waitOpenerReady();
+    const state = async (t, slot) => JSON.parse(await cdp.evalJs(`(async()=>{ window.OPENER.seek(${t}); await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+      const slot = document.getElementById('${slot}');
+      const r = slot.getBoundingClientRect();
+      const media = slot.querySelector('.v-media');
+      const texts = [...slot.querySelectorAll('.v-key, .v-tag, .v-q, .v-credit')].map(el => { let op = 1; for (let n = el; n && n !== document.body; n = n.parentElement) op *= parseFloat(getComputedStyle(n).opacity); return op; });
+      return JSON.stringify({ left: r.left, top: r.top, w: r.width, media: new DOMMatrix(getComputedStyle(media).transform).toString(), maxTextOp: Math.max(0, ...texts) }); })()`, true));
+    const dur = JSON.parse(await cdp.evalJs('JSON.stringify(window.OPENER.DURATION)'));
+    // Frame 0 diukur dari halaman baru, sama seperti render.mjs merender frame pertama
+    const a = await state(0, hook);
+    const b = await state(dur - 1 / 60, close);
+    const near = (x, y) => Math.abs(x - y) <= 2;
+    assert(near(a.left, b.left) && near(a.top, b.top) && near(a.w, b.w), `${path.basename(htmlFile)}: framing kamera akhir ${JSON.stringify(b)} != frame 0 ${JSON.stringify(a)}`);
+    const ma = new Float64Array(a.media.match(/-?[\d.e-]+/g).map(Number));
+    const mb = new Float64Array(b.media.match(/-?[\d.e-]+/g).map(Number));
+    assert(ma.every((v, i) => Math.abs(v - mb[i]) < (i < 4 ? 0.005 : 1)), `${path.basename(htmlFile)}: transform media akhir ${b.media} != frame 0 ${a.media}`);
+    assert(a.maxTextOp < 0.05 && b.maxTextOp < 0.05, `${path.basename(htmlFile)}: teks harus keluar di frame 0 dan frame akhir (awal=${a.maxTextOp}, akhir=${b.maxTextOp})`);
+    console.log(`LOOP_CLOSE_OK (${path.basename(htmlFile)}): frame akhir #${close} sama dengan frame 0 #${hook}`);
+  } finally {
+    await cdp.close();
+  }
+}
+
 await checkStaticHygiene();
 await auditCatalogRuntime(path.join(STYLE_DIR, 'catalog-16x9.html'), 1920, 1080);
 await auditCatalogRuntime(path.join(STYLE_DIR, 'catalog-9x16.html'), 1080, 1920);
 await auditCatalogRuntime(path.join(STYLE_DIR, 'catalog-9x16-v.html'), 1080, 1920, {
   snapTimes: V_SNAP_TIMES,
   probeExpr: V_CATALOG_PROBE,
-  probeTimes: [21.8, 9.8, 1.8, 13.8, 17.8],
-  label: '6/6 layout v-* 9:16-native'
+  probeTimes: [41.8, 21.8, 9.8, 1.8, 13.8, 17.8, 25.8, 29.8, 33.4, 37.8],
+  label: '11/11 layout v-* 9:16-native'
 });
 {
   const r = spawnSync(process.execPath, [path.join(ROOT, 'studio', 'engine', 'tempo-check.mjs'), path.join(STYLE_DIR, 'catalog-9x16-v.html')], { encoding: 'utf8' });
@@ -608,7 +683,11 @@ await testRealVideoClipIntegration();
 await testNewMotionPrimitives();
 await testShortPrimitives();
 await testPostPunchOverlays(path.join(STYLE_DIR, 'starter-9x16.html'), [2.6, 3.6, 7.0, 10.6], { mustShow: { 2.6: ['s1-key'] }, subscrimAt: '#s3' });
-await testPostPunchOverlays(path.join(STYLE_DIR, 'catalog-9x16-v.html'), [2.8, 7.0, 10.6, 15.0, 18.6, 22.6], { mustShow: { 10.6: ['s3-key', 's3-tag'], 22.6: ['s6-key', 's6-tag'] }, subscrimAt: '#s5' });
+await testPostPunchOverlays(path.join(STYLE_DIR, 'catalog-9x16-v.html'), [2.8, 7.0, 10.6, 15.0, 18.6, 22.6, 26.8, 31.0, 35.2, 38.8, 42.4], { mustShow: { 10.6: ['s3-key', 's3-tag'], 22.6: ['s6-key', 's6-tag'] }, subscrimAt: '#s5' });
+await testHudReleased(path.join(STYLE_DIR, 'catalog-9x16-v.html'), 25.8, ['s3-key', 's3-tag', 's3-src', 's6-key', 's6-tag', 's6-src']);
+await testFreshFrameZero(path.join(STYLE_DIR, 'catalog-9x16-v.html'));
+await testFreshFrameZero(path.join(STYLE_DIR, 'catalog-16x9-c.html'));
+await testLoopClose(path.join(STYLE_DIR, 'catalog-9x16-v.html'), { hook: 's1', close: 's11' });
 await testPostPunchOverlays(path.join(STYLE_DIR, 'starter-16x9.html'), [2.6, 3.8, 8.0, 13.6], { mustShow: { 2.6: ['s1-key', 's1-tag'] } });
 {
   const r = spawnSync(process.execPath, [path.join(ROOT, 'studio', 'engine', 'tempo-check.mjs'), path.join(STYLE_DIR, 'starter-16x9.html'), '--long'], { encoding: 'utf8' });
