@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Katalog 11 Layout Full-Bleed Long 16:9 (c-*) Jejakala</title>
+<title>Katalog 10 Layout Full-Bleed Long 16:9 (c-*) Jejakala</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,600;1,6..72,700&display=swap" rel="stylesheet">
@@ -46,50 +46,37 @@
         <div class="c-credit" id="s2-src">ILUSTRASI KARTOGRAFI</div>
       </div>
 
-      <!-- C3. c-detail-punch (8 - 12s): reticle mengunci detail, kamera punch-in lalu cut balik -->
-      <div class="ly ly-c-detail-punch" id="s3" style="left:4800px;top:0px">
-        <div class="bleed-wrap">
-          <img class="c-media" id="s3-media" src="../../assets/maps/dunia-archival.jpg" alt="Peta arsip dunia">
-          <div class="c-scrim"></div>
-        </div>
-        <div class="reticle" id="s3-reticle" style="left:1180px;top:300px">
-          <div id="s3-reticle-svg"></div>
-          <div class="reticle-tag">TITIK DETAIL</div>
-        </div>
-        <!-- Teks adegan ini ada di #hud karena kamera punch-in ke detail -->
-      </div>
-
-      <!-- C4. c-split (12 - 16s): dua foto setinggi layar, dulu vs kini -->
-      <div class="ly ly-c-split" id="s4" style="left:7200px;top:0px">
-        <div class="c-pane is-a" id="s4-pane-a">
-          <div class="bleed-wrap"><img id="s4-img-a" src="../../assets/maps/nusantara-archival.jpg" alt="Arsip lama"></div>
+      <!-- C3. c-split (8 - 12s): dua foto setinggi layar, dulu vs kini -->
+      <div class="ly ly-c-split" id="s3" style="left:4800px;top:0px">
+        <div class="c-pane is-a" id="s3-pane-a">
+          <div class="bleed-wrap"><img id="s3-img-a" src="../../assets/maps/nusantara-archival.jpg" alt="Arsip lama"></div>
           <div class="c-label">DULU · 1883</div>
         </div>
-        <div class="c-pane is-b" id="s4-pane-b">
-          <div class="bleed-wrap"><img id="s4-img-b" src="../../assets/maps/dunia-archival.jpg" alt="Kondisi kini"></div>
+        <div class="c-pane is-b" id="s3-pane-b">
+          <div class="bleed-wrap"><img id="s3-img-b" src="../../assets/maps/dunia-archival.jpg" alt="Kondisi kini"></div>
           <div class="c-label">KINI</div>
         </div>
-        <div class="stamp" id="s4-stamp">BERUBAH</div>
-        <div class="c-credit" id="s4-src">ILUSTRASI KARTOGRAFI</div>
+        <div class="stamp" id="s3-stamp">BERUBAH</div>
+        <div class="c-credit" id="s3-src">ILUSTRASI KARTOGRAFI</div>
       </div>
 
-      <!-- C5. c-word-slam (16 - 20s): satu frasa raksasa di kertas arsip (scrim subtitle otomatis) -->
-      <div class="ly ly-c-word-slam ly-surface-paper" id="s5" style="left:9600px;top:0px">
+      <!-- C4. c-word-slam (12 - 16s): satu frasa raksasa di kertas arsip (scrim subtitle otomatis) -->
+      <div class="ly ly-c-word-slam ly-surface-paper" id="s4" style="left:7200px;top:0px">
         <div class="c-zone is-center">
-          <div class="c-tag" id="s5-tag">PLOT TWIST</div>
-          <div class="c-slam" id="s5-slam">Bukan <span class="em-red">gempa</span></div>
+          <div class="c-tag" id="s4-tag">PLOT TWIST</div>
+          <div class="c-slam" id="s4-slam">Bukan <span class="em-red">gempa</span></div>
         </div>
       </div>
 
-      <!-- C6. c-map-zoom (20 - 24s): baseplate peta penuh, rute + pin, kamera punch ke lokasi -->
-      <div class="ly ly-c-map-zoom" id="s6" style="left:12000px;top:0px">
+      <!-- C5. c-map-zoom (16 - 20s): baseplate peta penuh, rute + pin, kamera punch ke lokasi -->
+      <div class="ly ly-c-map-zoom" id="s5" style="left:9600px;top:0px">
         <div class="bleed-wrap">
-          <img class="c-media" id="s6-media" src="../../assets/maps/dunia-archival.jpg" alt="Peta arsip dunia">
+          <img class="c-media" id="s5-media" src="../../assets/maps/dunia-archival.jpg" alt="Peta arsip dunia">
           <div class="c-scrim"></div>
           <svg class="c-map-ov" width="1920" height="1080" viewBox="0 0 1920 1080" aria-label="Rute peta">
-            <path id="s6-route" d="M760 560 Q1060 260 1400 400" fill="none" stroke="#E2A83B" stroke-width="10" stroke-dasharray="18 12" stroke-linecap="round"/>
-            <g id="s6-pin">
-              <circle id="s6-pulse" cx="1400" cy="400" r="34" fill="none" stroke="#D94632" stroke-width="5"/>
+            <path id="s5-route" d="M760 560 Q1060 260 1400 400" fill="none" stroke="#E2A83B" stroke-width="10" stroke-dasharray="18 12" stroke-linecap="round"/>
+            <g id="s5-pin">
+              <circle id="s5-pulse" cx="1400" cy="400" r="34" fill="none" stroke="#D94632" stroke-width="5"/>
               <circle cx="1400" cy="400" r="18" fill="#D94632"/>
               <text x="1400" y="342" text-anchor="middle" fill="#F0ECE2" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="52">LOKASI</text>
             </g>
@@ -98,47 +85,47 @@
         <!-- Teks adegan ini ada di #hud karena kamera punch-in ke lokasi -->
       </div>
 
-      <!-- C7. c-clip (24 - 28s): B-roll 16:9 penuh tanpa reticle + HUD arsip & timecode -->
-      <div class="ly ly-c-clip" id="s7" style="left:0px;top:2400px">
+      <!-- C6. c-clip (20 - 24s): B-roll 16:9 penuh tanpa reticle + HUD arsip & timecode -->
+      <div class="ly ly-c-clip" id="s6" style="left:0px;top:2400px">
         <div class="bleed-wrap">
-          <!-- Produksi: ganti <img> dengan <video class="c-media" id="s7-vid" src="..." muted playsinline> -->
-          <img class="c-media" id="s7-vid" src="../../assets/maps/eropa-mediterania-archival.jpg" alt="Klip B-roll 16:9">
+          <!-- Produksi: ganti <img> dengan <video class="c-media" id="s6-vid" src="..." muted playsinline> -->
+          <img class="c-media" id="s6-vid" src="../../assets/maps/eropa-mediterania-archival.jpg" alt="Klip B-roll 16:9">
           <div class="c-scrim"></div>
         </div>
         <div class="c-clip-hud">
-          <div class="c-clip-rec" id="s7-rec"><i></i>ARSIP</div>
-          <div class="c-clip-tc" id="s7-tc">TC 00:00:00</div>
+          <div class="c-clip-rec" id="s6-rec"><i></i>ARSIP</div>
+          <div class="c-clip-tc" id="s6-tc">TC 00:00:00</div>
         </div>
         <div class="c-zone is-bottom">
-          <div class="c-tag" id="s7-tag">REKAMAN ASLI · 1945</div>
-          <div class="line c-key in-flow" id="s7-key">Kota <span class="hl r"><i></i>terbakar</span></div>
+          <div class="c-tag" id="s6-tag">REKAMAN ASLI · 1945</div>
+          <div class="line c-key in-flow" id="s6-key">Kota <span class="hl r"><i></i>terbakar</span></div>
         </div>
-        <div class="c-credit" id="s7-src">FOOTAGE ARSIP</div>
+        <div class="c-credit" id="s6-src">FOOTAGE ARSIP</div>
       </div>
 
-      <!-- C8. c-profile (28 - 32s): potret penuh layar + kutipan italic + nama & peran -->
-      <div class="ly ly-c-profile" id="s8" style="left:2400px;top:2400px">
+      <!-- C7. c-profile (24 - 28s): potret penuh layar + kutipan italic + nama & peran -->
+      <div class="ly ly-c-profile" id="s7" style="left:2400px;top:2400px">
         <div class="bleed-wrap">
-          <img class="c-profile-img" id="s8-media" src="../../assets/maps/dunia-archival.jpg" alt="Potret tokoh arsip">
+          <img class="c-profile-img" id="s7-media" src="../../assets/maps/dunia-archival.jpg" alt="Potret tokoh arsip">
           <div class="c-scrim"></div>
         </div>
         <div class="c-profile-col">
-          <div class="c-quote" id="s8-quote">"Kalimat asli tokoh dari arsip, singkat dan langsung."</div>
+          <div class="c-quote" id="s7-quote">"Kalimat asli tokoh dari arsip, singkat dan langsung."</div>
           <div class="c-profile-id">
-            <div class="line c-profile-name in-flow" id="s8-name">Nama Tokoh</div>
-            <div class="c-profile-meta" id="s8-meta">1883-1940 · Jurnalis</div>
+            <div class="line c-profile-name in-flow" id="s7-name">Nama Tokoh</div>
+            <div class="c-profile-meta" id="s7-meta">1883-1940 · Jurnalis</div>
           </div>
         </div>
-        <div class="c-credit" id="s8-src">POTRET ARSIP</div>
+        <div class="c-credit" id="s7-src">POTRET ARSIP</div>
       </div>
 
-      <!-- C9. c-doc-scroll (32 - 36s): foto penuh kiri + kolom dokumen/transkrip bleed vertikal kanan -->
-      <div class="ly ly-c-doc-scroll" id="s9" style="left:4800px;top:2400px">
+      <!-- C8. c-doc-scroll (28 - 32s): foto penuh kiri + kolom dokumen/transkrip bleed vertikal kanan -->
+      <div class="ly ly-c-doc-scroll" id="s8" style="left:4800px;top:2400px">
         <div class="bleed-wrap">
-          <img class="c-media" id="s9-media" src="../../assets/maps/nusantara-archival.jpg" alt="Arsip latar dokumen">
+          <img class="c-media" id="s8-media" src="../../assets/maps/nusantara-archival.jpg" alt="Arsip latar dokumen">
           <div class="c-scrim"></div>
           <div class="c-doc-col">
-            <div class="c-doc-sheet" id="s9-sheet">
+            <div class="c-doc-sheet" id="s8-sheet">
               <div class="c-doc-meta"><span>BERKAS 7/1799</span><span>RAHASIA</span></div>
               <div class="c-doc-row">
                 <div class="c-doc-spk">PASAL 01<br>DEWAN</div>
@@ -150,11 +137,11 @@
               </div>
               <div class="c-doc-row">
                 <div class="c-doc-spk">PASAL 07<br>ASET</div>
-                <div>Dengan ini <span class="doc-hl" id="s9-hl"><i></i>seluruh aset diserahkan</span> kepada pemerintah kerajaan.</div>
+                <div>Dengan ini <span class="doc-hl" id="s8-hl"><i></i>seluruh aset diserahkan</span> kepada pemerintah kerajaan.</div>
               </div>
               <div class="c-doc-row">
                 <div class="c-doc-spk">PENGESAHAN<br>BATAVIA</div>
-                <div>Ditandatangani oleh <span class="redact" id="s9-red"><i></i>Gubernur Jenderal</span> di Batavia.</div>
+                <div>Ditandatangani oleh <span class="redact" id="s8-red"><i></i>Gubernur Jenderal</span> di Batavia.</div>
               </div>
               <div class="c-doc-row">
                 <div class="c-doc-spk">SALINAN<br>ARSIP</div>
@@ -165,61 +152,61 @@
           </div>
         </div>
         <div class="c-doc-left">
-          <div class="c-tag" id="s9-tag">DOKUMEN ASLI</div>
-          <div class="line c-doc-heading in-flow" id="s9-key">Pasal <span class="em-serif">pembubaran</span> arsip</div>
-          <div class="c-doc-ref" id="s9-ref">31 DESEMBER 1799 · BATAVIA</div>
+          <div class="c-tag" id="s8-tag">DOKUMEN ASLI</div>
+          <div class="line c-doc-heading in-flow" id="s8-key">Pasal <span class="em-serif">pembubaran</span> arsip</div>
+          <div class="c-doc-ref" id="s8-ref">31 DESEMBER 1799 · BATAVIA</div>
         </div>
-        <div class="c-credit" id="s9-src">ILUSTRASI ARSIP</div>
+        <div class="c-credit" id="s8-src">ILUSTRASI ARSIP</div>
       </div>
 
-      <!-- C10. c-timeline-pan (36 - 40s): rel kronologi horizontal di atas foto arsip penuh -->
-      <div class="ly ly-c-timeline-pan" id="s10" style="left:7200px;top:2400px">
+      <!-- C9. c-timeline-pan (32 - 36s): rel kronologi horizontal di atas foto arsip penuh -->
+      <div class="ly ly-c-timeline-pan" id="s9" style="left:7200px;top:2400px">
         <div class="bleed-wrap">
-          <img class="c-media" id="s10-media" src="../../assets/maps/eropa-mediterania-archival.jpg" alt="Latar kronologi arsip">
+          <img class="c-media" id="s9-media" src="../../assets/maps/eropa-mediterania-archival.jpg" alt="Latar kronologi arsip">
           <div class="c-scrim"></div>
         </div>
-        <div class="c-tag" id="s10-tag">KRONOLOGI · 1602-1942</div>
+        <div class="c-tag" id="s9-tag">KRONOLOGI · 1602-1942</div>
         <div class="c-tl">
           <div class="c-tl-rail"></div>
-          <div class="c-tl-fill" id="s10-fill-a" style="left:0px;width:960px"></div>
-          <div class="c-tl-fill" id="s10-fill-b" style="left:960px;width:640px"></div>
-          <div class="c-tl-node is-past" id="s10-n1" style="left:320px">
+          <div class="c-tl-fill" id="s9-fill-a" style="left:0px;width:960px"></div>
+          <div class="c-tl-fill" id="s9-fill-b" style="left:960px;width:640px"></div>
+          <div class="c-tl-node is-past" id="s9-n1" style="left:320px">
             <div class="c-tl-year">1602</div>
             <div class="c-tl-dot"></div>
             <div class="c-tl-note">VOC berdiri</div>
           </div>
-          <div class="c-tl-node is-on" id="s10-n2" style="left:960px">
+          <div class="c-tl-node is-on" id="s9-n2" style="left:960px">
             <div class="c-tl-year">1799</div>
             <div class="c-tl-dot"></div>
             <div class="c-tl-note">VOC dibubarkan</div>
           </div>
-          <div class="c-tl-node" id="s10-n3" style="left:1600px">
+          <div class="c-tl-node" id="s9-n3" style="left:1600px">
             <div class="c-tl-year">1942</div>
             <div class="c-tl-dot"></div>
             <div class="c-tl-note">Belanda menyerah</div>
           </div>
         </div>
-        <div class="c-credit" id="s10-src">ILUSTRASI KARTOGRAFI</div>
+        <div class="c-credit" id="s9-src">ILUSTRASI KARTOGRAFI</div>
       </div>
 
-      <!-- C11. c-triptych (40 - 44s): 3 panel foto penuh tinggi sejajar (640px x 3) -->
-      <div class="ly ly-c-triptych" id="s11" style="left:9600px;top:2400px">
-        <div class="c-tri is-1 is-dim" id="s11-p1">
-          <div class="bleed-wrap"><img id="s11-img-1" src="../../assets/maps/eropa-mediterania-archival.jpg" alt="Lokasi pertama"></div>
+      <!-- C10. c-triptych (36 - 40s): 3 panel foto penuh tinggi sejajar (640px x 3) -->
+      <div class="ly ly-c-triptych" id="s10" style="left:9600px;top:2400px">
+        <div class="c-tri is-1 is-dim" id="s10-p1">
+          <div class="bleed-wrap"><img id="s10-img-1" src="../../assets/maps/eropa-mediterania-archival.jpg" alt="Lokasi pertama"></div>
           <div class="c-tri-sub">TITIK SATU</div>
           <div class="c-tri-label">BARAT · 1602</div>
         </div>
-        <div class="c-tri is-2 is-active" id="s11-p2">
-          <div class="bleed-wrap"><img id="s11-img-2" src="../../assets/maps/nusantara-archival.jpg" alt="Lokasi utama aktif"></div>
+        <div class="c-tri is-2 is-active" id="s10-p2">
+          <div class="bleed-wrap"><img id="s10-img-2" src="../../assets/maps/nusantara-archival.jpg" alt="Lokasi utama aktif"></div>
           <div class="c-tri-sub">TITIK UTAMA</div>
           <div class="c-tri-label">NUSANTARA · 1799</div>
         </div>
-        <div class="c-tri is-3 is-dim" id="s11-p3">
-          <div class="bleed-wrap"><img id="s11-img-3" src="../../assets/maps/dunia-archival.jpg" alt="Lokasi ketiga"></div>
+        <div class="c-tri is-3 is-dim" id="s10-p3">
+          <div class="bleed-wrap"><img id="s10-img-3" src="../../assets/maps/dunia-archival.jpg" alt="Lokasi ketiga"></div>
           <div class="c-tri-sub">TITIK TIGA</div>
           <div class="c-tri-label">TIMUR · 1942</div>
         </div>
-        <div class="c-credit" id="s11-src">ILUSTRASI KARTOGRAFI</div>
+        <div class="c-credit" id="s10-src">ILUSTRASI KARTOGRAFI</div>
       </div>
     </div>
   </div>
@@ -228,18 +215,13 @@
   <div class="tint-red" id="tintRed"></div>
   <div class="vig"></div>
 
-  <!-- HUD: teks overlay di luar #world untuk adegan punch-in (c-detail-punch, c-map-zoom) -->
+  <!-- HUD: teks overlay di luar #world untuk adegan punch-in (c-map-zoom) -->
   <div id="hud">
     <div class="c-zone is-bottom">
-      <div class="c-tag" id="s3-tag">PERHATIKAN</div>
-      <div class="line c-key in-flow" id="s3-key">Lihat <span class="hl"><i></i>detailnya</span></div>
+      <div class="c-tag" id="s5-tag">JALUR DAGANG</div>
+      <div class="line c-key in-flow" id="s5-key">Rute <span class="hl"><i></i>emas</span></div>
     </div>
-    <div class="c-credit" id="s3-src">ILUSTRASI KARTOGRAFI</div>
-    <div class="c-zone is-bottom">
-      <div class="c-tag" id="s6-tag">JALUR DAGANG</div>
-      <div class="line c-key in-flow" id="s6-key">Rute <span class="hl"><i></i>emas</span></div>
-    </div>
-    <div class="c-credit" id="s6-src">ILUSTRASI KARTOGRAFI</div>
+    <div class="c-credit" id="s5-src">ILUSTRASI KARTOGRAFI</div>
   </div>
 
   <div id="subWrap" class="mode-editorial"><div id="sub" class="sub-editorial"></div></div>

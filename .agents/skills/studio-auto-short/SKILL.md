@@ -42,7 +42,7 @@ python3 studio/engine/align-vo.py projects/<slug>/assets/vo-short.wav --out-dir 
 - Dengan `--text`, kata subtitle otomatis sama dengan naskah bersih. Tetap baca sekilas `short/subtitles.srt`; bila masih ada yang janggal (mis. timing satu kata), perbaiki di `subtitles.srt`, `vo-align.json`, dan `vo-align.js`.
 
 ### Langkah 3 · Beat Sheet & Audio Plan (`studio-see-what-you-say`)
-- Susun `projects/<slug>/short/beats.json` berisi **7-10 adegan** mengikuti **Aturan Khusus Short 9:16** (`studio-see-what-you-say` bagian 3b): minimal 60% durasi memakai layout native `v-*`, minimal 4 layout berbeda, dilarang layout sama berurutan, setiap adegan punya `shots` (satu framing maks 2,5 dtk di 10 dtk pertama dan maks 4 dtk setelahnya), headline 1-3 kata, 1-2 adegan kertas arsip `.ly-surface-paper` boleh dipakai, dan **frame `1.2s`** memakai `v-fullbleed` atau `v-word-slam` dengan foto kontras tinggi sebagai cover. Adegan terakhir memakai `v-loop-close` agar penutup loop menyambung mulus ke frame 0 (3b poin 10).
+- Susun `projects/<slug>/short/beats.json` berisi **7-10 adegan** mengikuti **Standar V2 Anti-PPT Short 9:16** (`studio-see-what-you-say` bagian 3b): 100% full-bleed (`v-*` dan `custom-*`, **tanpa `v-detail-punch`**), minimal 4 layout berbeda, dilarang layout sama berurutan, ganti visual nyata (foto/video/animasi) tiap 1,5-3 dtk dengan `shots` (maks 2,5 dtk di 10 dtk pertama dan maks 4 dtk setelahnya), campur 2-3 klip video B-roll bergerak + minimal 1 animasi kustom (`custom-*`), hindari menumpuk header `[tag + judul + kredit]` di tiap adegan, 1-2 adegan kertas arsip `.ly-surface-paper` untuk twist, **frame `0-1,2s`** kontras tinggi/dramatis, dan adegan terakhir memakai `v-loop-close` kembali mulus ke frame 0.
 - Jalankan `node studio/engine/lint-vo.mjs projects/<slug>/short/beats.json` dan perbaiki headline sampai `LINT_OK`.
 - Susun `projects/<slug>/short/audio.json` memakai BGM & SFX yang benar-benar ada di `studio/sound-pack/` (BGM volume `0.10-0.14`, SFX `0.18-0.28`, `chapters: ["../dist/<slug>-9x16-video.mp4"]`, `vo: "../assets/vo-short.wav"`).
 
@@ -62,7 +62,7 @@ python3 studio/engine/align-vo.py projects/<slug>/assets/vo-short.wav --out-dir 
    Buka `projects/<slug>/qa/assets-sheet.png` dengan `read_file`. Jika ada foto salah/terbalik/watermark/pecah, ganti aset tersebut sebelum menulis HTML.
 
 ### Langkah 5 · Bangun Short HTML & Self-Audit Gate 2 (Visual Gate)
-1. Bangun `projects/<slug>/short/index.html` berbasis `studio/styles/jurnalisme-visual/starter-9x16.html` (layout native `v-*`), blueprint `catalog-9x16-v.html`, dan blueprint full-bleed `.is-full` di `catalog-9x16.html` untuk instrumen data/dokumen (`1080x1920`, `safeBottom: 400`, `subMode: 'kinetic'`, `maxWords: 4`, muat `vo-align.js`, gunakan `kit.bleed()` untuk foto/peta latar penuh pada layout `.is-full`, `dur` tepat mengikuti `durationSec` VO + `0.4s` nafas akhir).
+1. Bangun `projects/<slug>/short/index.html` mengikuti **Standar V2 Anti-PPT** berbasis `layouts-v.css` (`1080x1920`, `safeBottom: 400`, `subMode: 'kinetic'`, `maxWords: 4`, muat `vo-align.js`, grid `#world` rapat tepi-ke-tepi untuk `cam.whip`, multi-shot `.shot-layer` berganti tiap 1,5-3 dtk, color grading sinematik, bebas header slide berulang, tanpa `v-detail-punch`, serta `dur` tepat mengikuti `durationSec` VO + `0.4s` nafas akhir).
 2. Jalankan **Self-Audit Gate 2**. Pertama cek tempo, lalu potret 6-8 titik waktu mewakili setiap adegan termasuk `1.2s` untuk cover:
    ```powershell
    node studio/engine/tempo-check.mjs projects/<slug>/short/index.html

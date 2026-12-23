@@ -58,7 +58,6 @@ const EXPECTED_SHORT_FULL_LAYOUTS = [
 const EXPECTED_V_LAYOUTS = [
   'v-fullbleed',
   'v-bignum',
-  'v-detail-punch',
   'v-stack',
   'v-word-slam',
   'v-map-zoom',
@@ -72,7 +71,6 @@ const EXPECTED_V_LAYOUTS = [
 const EXPECTED_C_LAYOUTS = [
   'c-fullbleed',
   'c-bignum',
-  'c-detail-punch',
   'c-split',
   'c-word-slam',
   'c-map-zoom',
@@ -83,10 +81,10 @@ const EXPECTED_C_LAYOUTS = [
   'c-triptych'
 ];
 
-// v-timeline-drop (s9) dicek di 33.4 dtk: setelah cam.home selesai, sebelum cam.look turun
-const V_SNAP_TIMES = [1.8, 5.8, 9.8, 13.8, 17.8, 21.8, 25.8, 29.8, 33.4, 37.8, 41.8];
-// c-timeline-pan (s10) dicek di 37.4 dtk: setelah cam.home selesai, sebelum cam.look geser kanan
-const C_SNAP_TIMES = [1.8, 5.8, 9.8, 13.8, 17.8, 21.8, 25.8, 29.8, 33.8, 37.4, 41.8];
+// v-timeline-drop (s8) dicek di 29.4 dtk: setelah cam.home selesai, sebelum cam.look turun
+const V_SNAP_TIMES = [1.8, 5.8, 9.8, 13.8, 17.8, 21.8, 25.8, 29.4, 33.8, 37.8];
+// c-timeline-pan (s9) dicek di 33.4 dtk: setelah cam.home selesai, sebelum cam.look geser kanan
+const C_SNAP_TIMES = [1.8, 5.8, 9.8, 13.8, 17.8, 21.8, 25.8, 29.8, 33.4, 37.8];
 
 const CATALOG_PROBE = `JSON.stringify({
   worldTx: getComputedStyle(document.getElementById('world')).transform,
@@ -105,26 +103,26 @@ const V_CATALOG_PROBE = `JSON.stringify({
   worldTx: getComputedStyle(document.getElementById('world')).transform,
   s1Media: getComputedStyle(document.getElementById('s1-media')).transform,
   s2Num: document.getElementById('s2-num').textContent,
-  s4PaneB: getComputedStyle(document.getElementById('s4-pane-b')).clipPath,
-  s5SlamOp: getComputedStyle(document.getElementById('s5-slam')).opacity,
-  s6Route: document.getElementById('s6-route').style.strokeDashoffset,
-  s7Tc: document.getElementById('s7-tc').textContent,
-  s8Sheet: getComputedStyle(document.getElementById('s8-sheet')).transform,
-  s9FillB: getComputedStyle(document.getElementById('s9-fill-b')).transform,
-  s11Media: getComputedStyle(document.getElementById('s11-media')).transform
+  s3PaneB: getComputedStyle(document.getElementById('s3-pane-b')).clipPath,
+  s4SlamOp: getComputedStyle(document.getElementById('s4-slam')).opacity,
+  s5Route: document.getElementById('s5-route').style.strokeDashoffset,
+  s6Tc: document.getElementById('s6-tc').textContent,
+  s7Sheet: getComputedStyle(document.getElementById('s7-sheet')).transform,
+  s8FillB: getComputedStyle(document.getElementById('s8-fill-b')).transform,
+  s10Media: getComputedStyle(document.getElementById('s10-media')).transform
 })`;
 
 const C_CATALOG_PROBE = `JSON.stringify({
   worldTx: getComputedStyle(document.getElementById('world')).transform,
   s1Media: getComputedStyle(document.getElementById('s1-media')).transform,
   s2Num: document.querySelector('#s2 .c-num').textContent,
-  s5SlamOp: getComputedStyle(document.querySelector('#s5 .c-slam')).opacity,
-  s6Route: document.getElementById('s6-route').style.strokeDashoffset,
-  s7Tc: document.getElementById('s7-tc').textContent,
-  s8NameOp: getComputedStyle(document.getElementById('s8-name')).opacity,
-  s9Sheet: getComputedStyle(document.getElementById('s9-sheet')).transform,
-  s10FillB: getComputedStyle(document.getElementById('s10-fill-b')).transform,
-  s11Pane2: getComputedStyle(document.getElementById('s11-p2')).clipPath
+  s4SlamOp: getComputedStyle(document.querySelector('#s4 .c-slam')).opacity,
+  s5Route: document.getElementById('s5-route').style.strokeDashoffset,
+  s6Tc: document.getElementById('s6-tc').textContent,
+  s7NameOp: getComputedStyle(document.getElementById('s7-name')).opacity,
+  s8Sheet: getComputedStyle(document.getElementById('s8-sheet')).transform,
+  s9FillB: getComputedStyle(document.getElementById('s9-fill-b')).transform,
+  s10Pane2: getComputedStyle(document.getElementById('s10-p2')).clipPath
 })`;
 
 const SNAP_TIMES = [2.2, 5.2, 8.2, 11.2, 14.2, 17.2, 20.2, 23.2, 26.2, 29.2, 32.2, 35.2, 38.2, 41.2, 44.2, 47.2, 50.2, 53.2, 56.2];
@@ -677,8 +675,8 @@ await auditCatalogRuntime(path.join(STYLE_DIR, 'catalog-9x16.html'), 1080, 1920)
 await auditCatalogRuntime(path.join(STYLE_DIR, 'catalog-9x16-v.html'), 1080, 1920, {
   snapTimes: V_SNAP_TIMES,
   probeExpr: V_CATALOG_PROBE,
-  probeTimes: [41.8, 21.8, 9.8, 1.8, 13.8, 17.8, 25.8, 29.8, 33.4, 37.8],
-  label: '11/11 layout v-* 9:16-native'
+  probeTimes: [37.8, 17.8, 9.8, 1.8, 13.8, 21.8, 25.8, 29.4, 33.8],
+  label: '10/10 layout v-* 9:16-native'
 });
 {
   const r = spawnSync(process.execPath, [path.join(ROOT, 'studio', 'engine', 'tempo-check.mjs'), path.join(STYLE_DIR, 'catalog-9x16-v.html')], { encoding: 'utf8' });
@@ -688,8 +686,8 @@ await auditCatalogRuntime(path.join(STYLE_DIR, 'catalog-9x16-v.html'), 1080, 192
 await auditCatalogRuntime(path.join(STYLE_DIR, 'catalog-16x9-c.html'), 1920, 1080, {
   snapTimes: C_SNAP_TIMES,
   probeExpr: C_CATALOG_PROBE,
-  probeTimes: [41.8, 21.8, 9.8, 1.8, 13.8, 17.8, 25.8, 29.8, 33.8, 37.4],
-  label: '11/11 layout c-* 16:9 full-bleed'
+  probeTimes: [37.8, 17.8, 9.8, 1.8, 13.8, 21.8, 25.8, 29.8, 33.4],
+  label: '10/10 layout c-* 16:9 full-bleed'
 });
 {
   const r = spawnSync(process.execPath, [path.join(ROOT, 'studio', 'engine', 'tempo-check.mjs'), path.join(STYLE_DIR, 'catalog-16x9-c.html'), '--long'], { encoding: 'utf8' });
@@ -700,17 +698,17 @@ await testRealVideoClipIntegration();
 await testNewMotionPrimitives();
 await testShortPrimitives();
 await testPostPunchOverlays(path.join(STYLE_DIR, 'starter-9x16.html'), [2.6, 3.6, 7.0, 10.6], { mustShow: { 2.6: ['s1-key'] }, subscrimAt: '#s3' });
-await testPostPunchOverlays(path.join(STYLE_DIR, 'catalog-9x16-v.html'), [2.8, 7.0, 10.6, 15.0, 18.6, 22.6, 26.8, 31.0, 35.2, 38.8, 42.4], { mustShow: { 10.6: ['s3-key', 's3-tag'], 22.6: ['s6-key', 's6-tag'] }, subscrimAt: '#s5' });
-await testHudReleased(path.join(STYLE_DIR, 'catalog-9x16-v.html'), 25.8, ['s3-key', 's3-tag', 's3-src', 's6-key', 's6-tag', 's6-src']);
+await testPostPunchOverlays(path.join(STYLE_DIR, 'catalog-9x16-v.html'), [2.8, 7.0, 11.0, 14.6, 18.6, 22.8, 27.0, 31.2, 34.8, 38.4], { mustShow: { 18.6: ['s5-key', 's5-tag'] }, subscrimAt: '#s4' });
+await testHudReleased(path.join(STYLE_DIR, 'catalog-9x16-v.html'), 21.8, ['s5-key', 's5-tag', 's5-src']);
 await testFreshFrameZero(path.join(STYLE_DIR, 'catalog-9x16-v.html'));
 await testFreshFrameZero(path.join(STYLE_DIR, 'catalog-16x9-c.html'));
-await testLoopClose(path.join(STYLE_DIR, 'catalog-9x16-v.html'), { hook: 's1', close: 's11' });
+await testLoopClose(path.join(STYLE_DIR, 'catalog-9x16-v.html'), { hook: 's1', close: 's10' });
 await testPostPunchOverlays(path.join(STYLE_DIR, 'starter-16x9.html'), [2.6, 3.8, 8.0, 13.6], { mustShow: { 2.6: ['s1-key', 's1-tag'] } });
 {
   const r = spawnSync(process.execPath, [path.join(ROOT, 'studio', 'engine', 'tempo-check.mjs'), path.join(STYLE_DIR, 'starter-16x9.html'), '--long'], { encoding: 'utf8' });
   assert(r.status === 0, `starter-16x9.html gagal tempo-check --long:\n${r.stdout}${r.stderr}`);
   console.log(`STARTER16_TEMPO_OK: ${r.stdout.trim()}`);
 }
-await testPostPunchOverlays(path.join(STYLE_DIR, 'catalog-16x9-c.html'), [2.8, 7.0, 10.6, 15.0, 18.6, 22.6, 26.8, 31.0, 35.2, 39.2, 43.0], { mustShow: { 10.6: ['s3-key', 's3-tag'], 22.6: ['s6-key', 's6-tag'] }, subscrimAt: '#s5' });
-await testHudReleased(path.join(STYLE_DIR, 'catalog-16x9-c.html'), 25.8, ['s3-key', 's3-tag', 's3-src', 's6-key', 's6-tag', 's6-src']);
+await testPostPunchOverlays(path.join(STYLE_DIR, 'catalog-16x9-c.html'), [2.8, 7.0, 11.0, 14.6, 18.6, 22.8, 27.0, 31.2, 35.2, 39.0], { mustShow: { 18.6: ['s5-key', 's5-tag'] }, subscrimAt: '#s4' });
+await testHudReleased(path.join(STYLE_DIR, 'catalog-16x9-c.html'), 21.8, ['s5-key', 's5-tag', 's5-src']);
 console.log('ALL_VERIFY_LAYOUTS_PASSED');

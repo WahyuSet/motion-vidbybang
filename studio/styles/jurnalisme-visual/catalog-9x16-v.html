@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Katalog 11 Layout Native Short 9:16 (v-*) Jejakala</title>
+<title>Katalog 10 Layout Native Short 9:16 (v-*) Jejakala</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,600;1,6..72,700&display=swap" rel="stylesheet">
@@ -46,50 +46,37 @@
         <div class="v-credit" id="s2-src">ILUSTRASI KARTOGRAFI</div>
       </div>
 
-      <!-- V3. v-detail-punch (8 - 12s): reticle mengunci detail, kamera punch-in lalu cut balik -->
-      <div class="ly ly-v-detail-punch" id="s3" style="left:3600px;top:0px">
-        <div class="bleed-wrap">
-          <img class="v-media" id="s3-media" src="../../assets/maps/dunia-archival.jpg" alt="Peta arsip dunia">
-          <div class="v-scrim"></div>
-        </div>
-        <div class="reticle" id="s3-reticle" style="left:620px;top:470px">
-          <div id="s3-reticle-svg"></div>
-          <div class="reticle-tag">TITIK DETAIL</div>
-        </div>
-        <!-- Teks adegan ini ada di #hud karena kamera punch-in ke detail -->
-      </div>
-
-      <!-- V4. v-stack (12 - 16s): dua foto selebar layar, dulu vs kini -->
-      <div class="ly ly-v-stack" id="s4" style="left:5400px;top:0px">
-        <div class="v-pane is-a" id="s4-pane-a">
-          <div class="bleed-wrap"><img id="s4-img-a" src="../../assets/maps/nusantara-archival.jpg" alt="Arsip lama"></div>
+      <!-- V3. v-stack (8 - 12s): dua foto selebar layar, dulu vs kini -->
+      <div class="ly ly-v-stack" id="s3" style="left:3600px;top:0px">
+        <div class="v-pane is-a" id="s3-pane-a">
+          <div class="bleed-wrap"><img id="s3-img-a" src="../../assets/maps/nusantara-archival.jpg" alt="Arsip lama"></div>
           <div class="v-label">DULU · 1883</div>
         </div>
-        <div class="v-pane is-b" id="s4-pane-b">
-          <div class="bleed-wrap"><img id="s4-img-b" src="../../assets/maps/dunia-archival.jpg" alt="Kondisi kini"></div>
+        <div class="v-pane is-b" id="s3-pane-b">
+          <div class="bleed-wrap"><img id="s3-img-b" src="../../assets/maps/dunia-archival.jpg" alt="Kondisi kini"></div>
           <div class="v-label">KINI</div>
         </div>
-        <div class="stamp" id="s4-stamp">BERUBAH</div>
-        <div class="v-credit" id="s4-src">ILUSTRASI KARTOGRAFI</div>
+        <div class="stamp" id="s3-stamp">BERUBAH</div>
+        <div class="v-credit" id="s3-src">ILUSTRASI KARTOGRAFI</div>
       </div>
 
-      <!-- V5. v-word-slam (16 - 20s): satu frasa raksasa di kertas arsip -->
-      <div class="ly ly-v-word-slam ly-surface-paper" id="s5" style="left:7200px;top:0px">
+      <!-- V4. v-word-slam (12 - 16s): satu frasa raksasa di kertas arsip -->
+      <div class="ly ly-v-word-slam ly-surface-paper" id="s4" style="left:5400px;top:0px">
         <div class="v-zone is-center">
-          <div class="v-tag" id="s5-tag">PLOT TWIST</div>
-          <div class="v-slam" id="s5-slam">Bukan <span class="em-red">gempa</span></div>
+          <div class="v-tag" id="s4-tag">PLOT TWIST</div>
+          <div class="v-slam" id="s4-slam">Bukan <span class="em-red">gempa</span></div>
         </div>
       </div>
 
-      <!-- V6. v-map-zoom (20 - 24s): peta setinggi layar, rute + pin, kamera punch ke lokasi -->
-      <div class="ly ly-v-map-zoom" id="s6" style="left:9000px;top:0px">
+      <!-- V5. v-map-zoom (16 - 20s): peta setinggi layar, rute + pin, kamera punch ke lokasi -->
+      <div class="ly ly-v-map-zoom" id="s5" style="left:7200px;top:0px">
         <div class="bleed-wrap">
-          <img class="v-media" id="s6-media" src="../../assets/maps/dunia-archival.jpg" alt="Peta arsip dunia">
+          <img class="v-media" id="s5-media" src="../../assets/maps/dunia-archival.jpg" alt="Peta arsip dunia">
           <div class="v-scrim"></div>
           <svg class="v-map-ov" width="1080" height="1920" viewBox="0 0 1080 1920" aria-label="Rute peta">
-            <path id="s6-route" d="M260 980 Q520 640 780 720" fill="none" stroke="#E2A83B" stroke-width="10" stroke-dasharray="18 12" stroke-linecap="round"/>
-            <g id="s6-pin">
-              <circle id="s6-pulse" cx="780" cy="720" r="34" fill="none" stroke="#D94632" stroke-width="5"/>
+            <path id="s5-route" d="M260 980 Q520 640 780 720" fill="none" stroke="#E2A83B" stroke-width="10" stroke-dasharray="18 12" stroke-linecap="round"/>
+            <g id="s5-pin">
+              <circle id="s5-pulse" cx="780" cy="720" r="34" fill="none" stroke="#D94632" stroke-width="5"/>
               <circle cx="780" cy="720" r="18" fill="#D94632"/>
               <text x="780" y="662" text-anchor="middle" fill="#F0ECE2" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="52">LOKASI</text>
             </g>
@@ -98,65 +85,65 @@
         <!-- Teks adegan ini ada di #hud karena kamera punch-in ke lokasi -->
       </div>
 
-      <!-- V7. v-clip (24 - 28s): footage 16:9 utuh di tengah, latar blur dari klip yang sama -->
-      <div class="ly ly-v-clip" id="s7" style="left:0px;top:2400px">
+      <!-- V6. v-clip (20 - 24s): footage 16:9 utuh di tengah, latar blur dari klip yang sama -->
+      <div class="ly ly-v-clip" id="s6" style="left:0px;top:2400px">
         <div class="bleed-wrap">
-          <img class="v-media v-clip-fill" id="s7-fill" src="../../assets/maps/eropa-mediterania-archival.jpg" alt="">
+          <img class="v-media v-clip-fill" id="s6-fill" src="../../assets/maps/eropa-mediterania-archival.jpg" alt="">
         </div>
         <div class="v-zone">
-          <div class="v-tag" id="s7-tag">REKAMAN ASLI</div>
-          <div class="line v-key in-flow" id="s7-key">Kota <span class="hl r"><i></i>terbakar</span></div>
+          <div class="v-tag" id="s6-tag">REKAMAN ASLI</div>
+          <div class="line v-key in-flow" id="s6-key">Kota <span class="hl r"><i></i>terbakar</span></div>
         </div>
-        <div class="v-clip-frame" id="s7-frame">
-          <!-- Produksi: ganti <img> dengan <video class="v-clip-media" id="s7-vid" src="..." muted playsinline> -->
-          <div class="bleed-wrap"><img class="v-clip-media" id="s7-vid" src="../../assets/maps/eropa-mediterania-archival.jpg" alt="Klip B-roll 16:9"></div>
-          <div class="v-clip-rec" id="s7-rec"><i></i>ARSIP</div>
-          <div class="clip-tc" id="s7-tc">TC 00:00:00</div>
+        <div class="v-clip-frame" id="s6-frame">
+          <!-- Produksi: ganti <img> dengan <video class="v-clip-media" id="s6-vid" src="..." muted playsinline> -->
+          <div class="bleed-wrap"><img class="v-clip-media" id="s6-vid" src="../../assets/maps/eropa-mediterania-archival.jpg" alt="Klip B-roll 16:9"></div>
+          <div class="v-clip-rec" id="s6-rec"><i></i>ARSIP</div>
+          <div class="clip-tc" id="s6-tc">TC 00:00:00</div>
         </div>
-        <div class="v-clip-loc" id="s7-loc">Surabaya · 1945</div>
-        <div class="v-credit" id="s7-src">FOOTAGE ARSIP</div>
+        <div class="v-clip-loc" id="s6-loc">Surabaya · 1945</div>
+        <div class="v-credit" id="s6-src">FOOTAGE ARSIP</div>
       </div>
 
-      <!-- V8. v-doc-scroll (28 - 32s): dokumen lebih tinggi dari layar, digulir turun ke sorotan -->
-      <div class="ly ly-v-doc-scroll" id="s8" style="left:1800px;top:2400px">
+      <!-- V7. v-doc-scroll (24 - 28s): dokumen lebih tinggi dari layar, digulir turun ke sorotan -->
+      <div class="ly ly-v-doc-scroll" id="s7" style="left:1800px;top:2400px">
         <div class="bleed-wrap">
           <div class="v-doc-window">
-            <div class="v-doc-sheet" id="s8-sheet">
+            <div class="v-doc-sheet" id="s7-sheet">
               <div class="v-doc-meta"><span>BERKAS 7/1799</span><span>RAHASIA</span></div>
               <div class="v-doc-title">Surat keputusan pembubaran</div>
               <div class="v-doc-body">
                 <p>Dengan ini dewan memutuskan bahwa seluruh kantor dagang di wilayah timur ditutup mulai akhir tahun.</p>
                 <p>Utang yang tercatat dialihkan kepada negara, termasuk kewajiban kepada para pemegang saham.</p>
                 <p>Seluruh pegawai kompeni berada di bawah perintah pemerintah sampai ada keputusan lebih lanjut.</p>
-                <p>Pasal tujuh: <span class="doc-hl" id="s8-hl"><i></i>seluruh aset diserahkan</span> kepada pemerintah kerajaan.</p>
-                <p>Ditandatangani oleh <span class="redact" id="s8-red"><i></i>Gubernur Jenderal</span> di Batavia.</p>
+                <p>Pasal tujuh: <span class="doc-hl" id="s7-hl"><i></i>seluruh aset diserahkan</span> kepada pemerintah kerajaan.</p>
+                <p>Ditandatangani oleh <span class="redact" id="s7-red"><i></i>Gubernur Jenderal</span> di Batavia.</p>
                 <p>Salinan surat ini dikirim ke seluruh residen dan dibacakan di depan umum.</p>
                 <p>Batavia, 31 Desember 1799.</p>
               </div>
             </div>
           </div>
         </div>
-        <div class="v-tag" id="s8-tag">DOKUMEN ASLI</div>
-        <div class="v-credit" id="s8-src">ILUSTRASI ARSIP</div>
+        <div class="v-tag" id="s7-tag">DOKUMEN ASLI</div>
+        <div class="v-credit" id="s7-src">ILUSTRASI ARSIP</div>
       </div>
 
-      <!-- V9. v-timeline-drop (32 - 36s): rel tahun vertikal, era aktif dibesarkan -->
-      <div class="ly ly-v-timeline-drop" id="s9" style="left:3600px;top:2400px">
+      <!-- V8. v-timeline-drop (28 - 32s): rel tahun vertikal, era aktif dibesarkan -->
+      <div class="ly ly-v-timeline-drop" id="s8" style="left:3600px;top:2400px">
         <div class="v-tl">
           <div class="v-tl-rail"></div>
-          <div class="v-tl-fill" id="s9-fill-a" style="top:188px;height:336px"></div>
-          <div class="v-tl-fill" id="s9-fill-b" style="top:524px;height:572px"></div>
-          <div class="v-tl-node is-past" id="s9-n1" style="top:150px">
+          <div class="v-tl-fill" id="s8-fill-a" style="top:188px;height:336px"></div>
+          <div class="v-tl-fill" id="s8-fill-b" style="top:524px;height:572px"></div>
+          <div class="v-tl-node is-past" id="s8-n1" style="top:150px">
             <div class="v-tl-dot"></div>
             <div class="v-tl-year">1602</div>
             <div class="v-tl-note">VOC berdiri</div>
           </div>
-          <div class="v-tl-node is-on" id="s9-n2" style="top:430px">
+          <div class="v-tl-node is-on" id="s8-n2" style="top:430px">
             <div class="v-tl-dot"></div>
             <div class="v-tl-year">1799</div>
             <div class="v-tl-note">VOC dibubarkan</div>
           </div>
-          <div class="v-tl-node" id="s9-n3" style="top:1058px">
+          <div class="v-tl-node" id="s8-n3" style="top:1058px">
             <div class="v-tl-dot"></div>
             <div class="v-tl-year">1942</div>
             <div class="v-tl-note">Belanda menyerah</div>
@@ -164,31 +151,31 @@
         </div>
       </div>
 
-      <!-- V10. v-profile (36 - 40s): potret penuh layar + nama, tahun, peran, kutipan -->
-      <div class="ly ly-v-profile" id="s10" style="left:5400px;top:2400px">
+      <!-- V9. v-profile (32 - 36s): potret penuh layar + nama, tahun, peran, kutipan -->
+      <div class="ly ly-v-profile" id="s9" style="left:5400px;top:2400px">
         <div class="bleed-wrap">
-          <img class="v-media" id="s10-media" src="../../assets/maps/dunia-archival.jpg" alt="Potret tokoh">
+          <img class="v-media" id="s9-media" src="../../assets/maps/dunia-archival.jpg" alt="Potret tokoh">
           <div class="v-scrim"></div>
         </div>
-        <div class="v-quote" id="s10-quote">"Kalimat asli tokoh dari arsip, singkat."</div>
+        <div class="v-quote" id="s9-quote">"Kalimat asli tokoh dari arsip, singkat."</div>
         <div class="v-zone is-bottom">
-          <div class="v-name" id="s10-name">Nama Tokoh</div>
-          <div class="v-meta" id="s10-meta">1883-1940 · Jurnalis</div>
+          <div class="v-name" id="s9-name">Nama Tokoh</div>
+          <div class="v-meta" id="s9-meta">1883-1940 · Jurnalis</div>
         </div>
-        <div class="v-credit" id="s10-src">POTRET ARSIP</div>
+        <div class="v-credit" id="s9-src">POTRET ARSIP</div>
       </div>
 
-      <!-- V11. v-loop-close (40 - 44s): foto dan framing sama dengan hook V1, frame akhir = frame 0 -->
-      <div class="ly ly-v-loop-close" id="s11" style="left:7200px;top:2400px">
+      <!-- V10. v-loop-close (36 - 40s): foto dan framing sama dengan hook V1, frame akhir = frame 0 -->
+      <div class="ly ly-v-loop-close" id="s10" style="left:7200px;top:2400px">
         <div class="bleed-wrap">
-          <img class="v-media" id="s11-media" src="../../assets/maps/nusantara-archival.jpg" alt="Peta arsip Nusantara">
+          <img class="v-media" id="s10-media" src="../../assets/maps/nusantara-archival.jpg" alt="Peta arsip Nusantara">
           <div class="v-scrim"></div>
         </div>
         <div class="v-zone is-bottom">
-          <div class="v-q" id="s11-q">Kenapa satu pulau lenyap?</div>
-          <div class="line v-key in-flow" id="s11-key">Ditelan <span class="hl"><i></i>laut</span></div>
+          <div class="v-q" id="s10-q">Kenapa satu pulau lenyap?</div>
+          <div class="line v-key in-flow" id="s10-key">Ditelan <span class="hl"><i></i>laut</span></div>
         </div>
-        <div class="v-credit" id="s11-src">ILUSTRASI KARTOGRAFI</div>
+        <div class="v-credit" id="s10-src">ILUSTRASI KARTOGRAFI</div>
       </div>
     </div>
   </div>
@@ -197,18 +184,13 @@
   <div class="tint-red" id="tintRed"></div>
   <div class="vig"></div>
 
-  <!-- HUD: teks overlay di luar #world untuk adegan punch-in (v-detail-punch, v-map-zoom) -->
+  <!-- HUD: teks overlay di luar #world untuk adegan punch-in (v-map-zoom) -->
   <div id="hud">
     <div class="v-zone is-bottom">
-      <div class="v-tag" id="s3-tag">PERHATIKAN</div>
-      <div class="line v-key in-flow" id="s3-key">Lihat <span class="hl"><i></i>detailnya</span></div>
+      <div class="v-tag" id="s5-tag">JALUR DAGANG</div>
+      <div class="line v-key in-flow" id="s5-key">Rute <span class="hl"><i></i>emas</span></div>
     </div>
-    <div class="v-credit" id="s3-src">ILUSTRASI KARTOGRAFI</div>
-    <div class="v-zone is-bottom">
-      <div class="v-tag" id="s6-tag">JALUR DAGANG</div>
-      <div class="line v-key in-flow" id="s6-key">Rute <span class="hl"><i></i>emas</span></div>
-    </div>
-    <div class="v-credit" id="s6-src">ILUSTRASI KARTOGRAFI</div>
+    <div class="v-credit" id="s5-src">ILUSTRASI KARTOGRAFI</div>
   </div>
 
   <div id="subWrap" class="mode-kinetic"><div id="sub" class="sub-kinetic"></div></div>

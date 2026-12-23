@@ -66,11 +66,6 @@
   text-transform:uppercase;color:var(--ink);max-width:960px;
 }
 
-/* --- c-detail-punch: reticle di titik detail foto, teks di #hud --- */
-#stage.ratio-16x9 .ly-c-detail-punch .reticle{z-index:3}
-/* Label di ATAS kotak bidik agar saat punch-in tidak jatuh ke zona subtitle */
-#stage.ratio-16x9 .ly-c-detail-punch .reticle-tag{top:auto;bottom:100%;margin-top:0;margin-bottom:12px}
-
 /* --- c-split: dua foto setinggi layar kiri/kanan (dulu-kini, mitos-fakta) --- */
 #stage.ratio-16x9 .c-pane{
   position:absolute;top:0;bottom:0;width:960px;overflow:hidden;z-index:2;
@@ -107,7 +102,7 @@
 
 /* --- Lapisan HUD 16:9: teks overlay di luar #world ---
    Teks di #hud tidak ikut membesar saat cam.punch / cam.cut. Wajib untuk adegan
-   punch-in (c-detail-punch, c-map-zoom, atau punch z >= 1.3 di layout mana pun).
+   punch-in (c-map-zoom, atau punch z >= 1.3 di layout mana pun).
    Markup: <div id="hud"> setelah .vig, sebelum #subWrap. */
 #stage.ratio-16x9 #hud{position:absolute;inset:0;z-index:15;pointer-events:none}
 #stage.ratio-16x9 #hud .in-flow{

@@ -49,38 +49,42 @@ Prinsip inti: **penonton harus MELIHAT apa yang baru saja mereka DENGAR pada det
    - **Polarity Shift Terkendali (Long Form 6-10 menit; Short lihat 3b poin 7):** Pertahankan latar *Midnight Archival* gelap sebagai basis **70-75%** durasi. Sisipkan 1-2 adegan **Kertas Arsip Hangat (`.ly-surface-paper`, 15-20% durasi)** saat memakai `cutout-hero` atau `collage-spread` agar mata penonton tetap segar, serta gunakan `chapter-poster` (`.ly-surface-crimson`) di awal bab besar atau momen *plot twist*.
    - **Smart Subtitle Suppression (16:9 Long Form):** Catat rentang detik `"subSuppress": true` pada adegan tipografi penuh seperti `chapter-poster` agar subtitle bawah tidak ganda/bertabrakan dengan teks raksasa di layar.
    - Pada Long Form, sisipkan **1 adegan `clip-*` atau `c-clip` tiap 45-90 detik** (wajib, lihat 3c; tanpa footage berlisensi tulis alasannya di `"noBroll"`).
-### 3b. Aturan Khusus Short 9:16
-Short ditonton di ponsel sambil menggulir, jadi bahasanya berbeda dari Long Form: gambar penuh layar, pergantian framing cepat, dan satu kata kunci besar per framing.
+### 3b. Aturan Khusus Short 9:16 (Standar V2 Anti-PPT Dokumenter)
+Short ditonton di ponsel sambil menggulir, jadi bahasanya berbeda dari Long Form: gambar penuh layar yang terus hidup, pergantian visual cepat sinkron kata VO, dan **bebas pola slide PPT**.
 
-1. **Tempo shot:** satu framing maks **2,5 dtk di 10 dtk pertama** dan maks **4 dtk** setelahnya. Satu adegan `beats.json` (6-12 dtk) dipecah menjadi 3-5 shot di field `shots` (lihat kontrak data). Jenis shot: `cut` (`cam.cut`, pindah instan), `punch` (`cam.punch`, zoom cepat z 1.6-2.4 ke detail), `kenburns` (`kenBurns`, gerak lambat foto, ambient), `wipe` (`maskWipe`), `slam` (`wordSlam`), `fly` (elemen masuk). `kenburns` tidak dihitung sebagai shot baru karena gerakannya lambat.
-2. **Layout:** minimal **60% durasi memakai layout full-bleed**, yaitu layout native `v-*` (tabel di bawah, pilihan pertama) atau layout lama dengan varian `.is-full` (`catalog-9x16.html`). Layout lama `.is-full` cocok untuk instrumen data dan dokumen (`stat-compare`, `map-tactical`, `doc-redact`, `timeline-track`, `dossier-split`). Minimal **4 layout berbeda**, tetap dilarang layout sama berurutan.
-3. **Gambar penuh layar sebagai default:** foto mengisi 1080x1920 (`v-*`: `.bleed-wrap` + `.v-media` + `.v-scrim`; layout lama: `.is-full` + `.bleed-wrap` + `kit.bleed()`). Kartu/kotak berbingkai kecil hanya untuk dokumen dan data.
-4. **Headline = kata kunci 1-3 kata** (`.v-key`, 132px), tidak mengulang kalimat subtitle. Angka kunci tampil raksasa (`.v-num`, 300px).
-5. **Frame cover 1,2 dtk:** wajib `v-fullbleed` atau `v-word-slam` dengan foto kontras tinggi (hindari klip abu-abu pudar) dan kata kunci sudah terbaca.
-6. **Punch-in dengan teks overlay: pakai lapisan `#hud`.** Teks di dalam `#world` ikut membesar saat `cam.punch` dan bisa jatuh ke safe zone. Taruh teks overlay adegan punch-in (tag, kata kunci, kredit) di `<div id="hud">` di luar `#world` (lihat starter dan `catalog-9x16-v.html` adegan 3 & 6), lalu tampilkan/sembunyikan per adegan dengan `say`/`unsay`/`label`/`unlabel`. Wajib untuk `v-detail-punch`, `v-map-zoom`, dan punch z >= 1.3 di layout mana pun. Label yang tetap di dunia (mis. label reticle) letakkan di atas titik zoom, bukan di bawahnya.
-7. **Permukaan kertas** (`.ly-surface-paper`) boleh 1-2 adegan di Short, terutama untuk `v-word-slam` saat twist. Subtitle tanpa box sulit terbaca di permukaan terang: `v-word-slam` kertas sudah punya gradasi gelap otomatis di belakang zona subtitle; untuk permukaan terang lain tambahkan `<div class="v-subscrim"></div>` di dalam slot.
-8. **Kredit foto:** satu posisi tetap `.v-credit` (kanan, y 1252). Kredit lengkap tetap ditulis di `metadata.md`.
+1. **Tempo visual nyata (Anti-Slideshow):** jangan biarkan **1 foto diam bertahan 6-10 detik** hanya karena teksnya yang bergerak. Ganti sudut/foto/klip/animasi nyata setiap **1,5-3 detik** (target **16-24 potongan visual** dalam satu Short, termasuk match-cut ruangan/objek tepat pada kata kunci VO). Di `beats.json`, satu framing maks **2,5 dtk di 10 dtk pertama** dan maks **4 dtk** setelahnya. Satu adegan (6-12 dtk) dipecah menjadi 3-6 shot di field `shots` (`cut`, `punch`, `kenburns`, `wipe`, `slam`, `fly`; `kenburns` tidak dihitung sebagai shot baru).
+2. **Wajib Campur Video B-Roll Bergerak (`<video>` + `kit.clip()`) & Minimal 1 Animasi Kustom (`custom-*`):**
+   - Jangan 100% JPEG diam. Sisipkan **2-3 klip video B-roll bergerak** berlisensi/domain publik (suasana alam/laut/pasir/arsip film via `kit.clip()`, di-transcode `-g 5` agar frame-exact seek cepat) supaya layar benar-benar hidup.
+   - Rancang minimal **1 adegan animasi kustom (`custom-*`)** yang *mendemonstrasikan* peristiwa/mekanisme cerita secara visual (mis. penampang arsitektur animasi, penggaris kedalaman SVG, triptych 3 kolom vertikal cepat, atau odometer tahun bergulir) — bukan sekadar angka di atas foto redup.
+3. **Hapus Pola Header Slide PPT (`[tag + judul + kredit]` di tiap adegan):**
+   - Karena subtitle Karaoke Pop sudah aktif di bawah, **dilarang menaruh tumpukan tag + judul + kredit di semua adegan**. Biarkan **>= 50-60% shot tampil bersih** (hanya foto/video full-bleed ter-grade sinematik + subtitle), dan simpan tipografi raksasa / kertas arsip `.ly-surface-paper` khusus untuk **2-4 momen hero & twist**. Kredit lengkap tetap wajib ditulis di `metadata.md`.
+4. **Layout Full-Bleed & Tanpa `detail-punch`:**
+   - Default Short adalah **100% full-bleed** memakai katalog 10 layout native `v-*` (tabel di bawah) dan layout kustom `custom-*`. **Layout `v-detail-punch` / reticle bidik sudah dihapus dan dilarang dipakai** — gunakan `v-fullbleed` atau montase multi-shot cepat sebagai gantinya.
+   - Minimal **4 layout berbeda**, tetap dilarang layout sama berurutan.
+5. **Grid `#world` Rapat (Flush Edge-to-Edge) untuk `cam.whip` Mulus:**
+   - Susun slot adegan yang berpindah lewat `cam.whip` **rapat tepi-ke-tepi** (`1080px` horizontal / `1920px` vertikal tanpa celah kosong antar slot) agar transisi `cam.whip` dengan directional motion blur mengalir tanpa menyingkap celah hitam.
+6. **Frame cover 0-1,2 dtk kontras tinggi:** wajib dimulai dari visual paling dramatis/misterius (kontras tinggi, ter-grade sinematik — hindari foto siang hari datar/pudar) dengan kata kunci pendek (1-3 kata) sudah terbaca.
+7. **Punch-in dengan teks overlay: pakai lapisan `#hud`.** Teks di dalam `#world` ikut membesar saat `cam.punch` dan bisa jatuh ke safe zone. Taruh teks overlay adegan punch-in (mis. `v-map-zoom` atau punch z >= 1.3 di layout mana pun) di `<div id="hud">` di luar `#world` (lihat starter dan `catalog-9x16-v.html` adegan `v-map-zoom`), lalu wajib `unsay`/`unlabel` sebelum adegan berikutnya agar tidak menempel.
+8. **Permukaan kertas** (`.ly-surface-paper`) boleh 1-2 adegan di Short, terutama untuk `v-word-slam` saat twist. `v-word-slam` kertas sudah punya gradasi gelap otomatis di belakang zona subtitle; untuk permukaan terang lain tambahkan `<div class="v-subscrim"></div>` di dalam slot.
 9. **Jebakan yang perlu diingat:**
-   - Media `.bleed-media` pada layout lama `.is-full` mulai **tidak terlihat** dan baru muncul lewat `kit.bleed(sel, at)`. Lupa memanggil `bleed()` = latar hitam.
-   - `label`/`unlabel` menerima array atau NodeList (`label(['#a', '#b'], t)`) dan mengenai semua elemennya. String selector tetap hanya elemen pertama yang cocok.
+   - Media `.bleed-media` pada layout lama `.is-full` mulai tidak terlihat dan baru muncul lewat `kit.bleed(sel, at)`.
+   - `label`/`unlabel` menerima array atau NodeList (`label(['#a', '#b'], t)`) dan mengenai semua elemennya.
    - Kamera `cam.punch`/`cam.cut` dengan y negatif (melihat ke atas) menggeser konten dunia ke bawah, ke arah subtitle. Cek frame setelah reframe di Visual Gate.
-   - Teks di `#hud` tidak ikut kamera. Setiap adegan yang menampilkan teks HUD wajib `unsay`/`unlabel` sebelum adegan berikutnya, termasuk adegan yang dulu terakhir lalu disusul adegan baru. Kalau lupa, teks itu menempel di semua adegan sesudahnya.
    - `kenBurns` dan tween manual (`tl.fromTo`) yang mulai setelah detik 0 dengan nilai `from` bukan bawaan: tambahkan `tl.set(sel, from, 0)` supaya scrub maju dan mundur memberi nilai yang sama.
-10. **Penutup loop (`v-loop-close`):** pakai foto yang sama dengan hook. `kenBurns` adegan ini berakhir di transform awal media hook (kebalikan dari kenBurns hook), semua teks keluar paling lambat 0,5 dtk sebelum akhir, lalu `cam.look` mengembalikan kamera ke keadaan hook di detik 0 (posisi relatif slot dan z sama) tepat di detik terakhir. Saat video diulang, sambungannya tidak terlihat. Kata kunci menjawab pertanyaan utama; `.v-q` boleh menggemakan pertanyaannya dalam teks mono kecil di atasnya.
+10. **Penutup loop (`v-loop-close`):** pakai foto yang sama dengan frame 0 hook. `kenBurns` adegan ini berakhir di transform awal media hook, semua teks keluar paling lambat 0,5 dtk sebelum akhir, lalu `cam.look` mengembalikan kamera ke keadaan hook di detik 0 tepat di detik terakhir agar sambungan loop tidak terlihat.
 
-**Katalog 11 Layout Native Short (`studio/styles/jurnalisme-visual/layouts-v.css`, blueprint di `catalog-9x16-v.html`):**
+**Katalog 10 Layout Native Short (`studio/styles/jurnalisme-visual/layouts-v.css`, blueprint di `catalog-9x16-v.html`):**
 
 | ID `layout` | Kategori | Kapan Dipakai & Primitif Utama |
 |---|---|---|
-| `v-fullbleed` | Native 9:16 | Hook, cover, atau foto kuat: foto penuh + kata kunci di zona bawah (`kenBurns`, `say`, `cam.punch`) |
-| `v-bignum` | Native 9:16 | Satu angka kunci raksasa di atas foto redup (`counter`, `fly`, `wordSlam`) |
-| `v-detail-punch` | Native 9:16 | Menunjuk detail di foto: reticle lalu kamera menukik dan cut balik (`reticleLock`, `cam.punch`, `cam.cut`) |
+| `v-fullbleed` | Native 9:16 | Hook, cover, montase multi-shot cepat, atau foto kuat penuh layar (`kenBurns`, `maskWipe`, `say`, `cam.punch`) |
+| `v-bignum` | Native 9:16 | Satu angka/odometer tahun raksasa di atas foto/video (`counter`, `fly`, `wordSlam`) |
 | `v-stack` | Native 9:16 | Dulu vs kini, mitos vs fakta: 2 foto selebar layar ditumpuk (`maskWipe`, `stampSlam`) |
 | `v-word-slam` | Native 9:16 | Twist atau bantahan: 1-3 kata raksasa, cocok di `.ly-surface-paper` (`wordSlam`, `spliceFlash`) |
 | `v-map-zoom` | Native 9:16 | Lokasi atau rute: peta setinggi layar lalu kamera menukik ke pin (`mapRoute`, `cam.punch`, `cam.cut`) |
-| `v-clip` | Native 9:16 | B-roll 16:9 utuh di tengah, latar blur dari klip yang sama, REC + timecode + lokasi; footage di dalam `.v-clip-frame` dibungkus `.bleed-wrap`. Footage vertikal: pakai `v-fullbleed` dengan `<video class="v-media">` (`clip({ tcSel })`, `maskWipe`, `kenBurns`) |
-| `v-doc-scroll` | Native 9:16 | Surat, pasal, kliping: lembar lebih tinggi dari layar digulir turun di jendela y 196..1240, berhenti di baris sorotan atau sensor. Lembar HTML (`.v-doc-body`) atau scan `<img class="v-doc-scan">`; atur jarak gulir per dokumen di Visual Gate (`tl.fromTo` y, `docHighlight`, `redactReveal`) |
-| `v-timeline-drop` | Native 9:16 | Urutan 3-4 tahun di rel vertikal, satu era aktif (`.is-on`) dibesarkan, era lewat `.is-past`; rel terisi per segmen dan kamera turun pelan (`label`, `barGrow({ axis: 'y' })`, `cam.look`) |
+| `v-clip` | Native 9:16 | B-roll 16:9 utuh di tengah + latar blur, atau gunakan `<video class="v-media">` full-bleed langsung di `v-fullbleed` (`clip({ tcSel })`, `maskWipe`, `kenBurns`) |
+| `v-doc-scroll` | Native 9:16 | Surat, pasal, kliping: lembar lebih tinggi dari layar digulir turun di jendela y 196..1240, berhenti di baris sorotan atau sensor (`tl.fromTo` y, `docHighlight`, `redactReveal`) |
+| `v-timeline-drop` | Native 9:16 | Urutan 3-4 tahun di rel vertikal, satu era aktif (`.is-on`) dibesarkan, era lewat `.is-past` (`label`, `barGrow({ axis: 'y' })`, `cam.look`) |
 | `v-profile` | Native 9:16 | Perkenalan tokoh: potret penuh layar, kutipan asli di atas (`.v-quote`), nama + tahun + peran di zona bawah (`kenBurns`, `say`, `label`) |
 | `v-loop-close` | Native 9:16 | Penutup Short: jawaban pertanyaan utama di atas foto hook, lalu kembali tepat ke frame 0 (lihat poin 10) (`kenBurns`, `say`, `unsay`, `cam.look`) |
 
@@ -92,19 +96,18 @@ Long ditonton 6-10 menit di layar lebar. Masalah yang ditemukan di episode lama:
 3. **B-roll tiap 45-90 dtk:** episode > 180 dtk wajib punya adegan `clip-*` atau `c-clip` di setiap jendela 90 dtk. Bila footage berlisensi memang tidak ada, isi `"noBroll": "<alasan>"` di akar `beats.json` dan sebutkan di Checkpoint 1.
 4. **Full-bleed >= 50% durasi:** `c-*` (tabel di bawah), `hero-bleed`, `chapter-poster`, atau `clip-annotated`. Kotak foto + kartu (`dossier-split` dan sejenisnya) dipakai untuk dokumen dan data, bukan default.
 5. **Peta wajib memakai baseplate** `studio/assets/maps/` atau peta arsip berlisensi, bukan poligon yang digambar tangan.
-6. **Punch-in dengan teks overlay memakai `#hud`** seperti 3b poin 6 (`layouts-c.css` menyediakan `#hud` untuk 16:9). Wajib untuk `c-detail-punch`, `c-map-zoom`, dan punch z >= 1.3.
+6. **Punch-in dengan teks overlay memakai `#hud`** seperti 3b poin 7 (`layouts-c.css` menyediakan `#hud` untuk 16:9). Wajib untuk `c-map-zoom` dan punch z >= 1.3. Layout `c-detail-punch` sudah dihapus dan dilarang dipakai; gunakan `c-fullbleed`.
 7. **Disiplin teks: satu kalimat hidup di satu tempat.**
    - Kalimat VO lengkap hanya ada di subtitle (editorial **44px**).
    - Headline maks **6 kata** dan tidak menggemakan VO: headline >= 4 kata yang muncul utuh di VO adegannya ditolak lint (`headline-echo`). Kata kunci 1-3 kata yang diambil dari VO tetap boleh.
    - Isi kartu opsional dan tidak boleh mengulang subtitle; pakai kartu untuk data yang tidak diucapkan (sumber, koordinat, satuan).
 
-**Katalog 11 Layout Full-Bleed Long (`studio/styles/jurnalisme-visual/layouts-c.css`, blueprint di `catalog-16x9-c.html`, starter `starter-16x9.html`):**
+**Katalog 10 Layout Full-Bleed Long (`studio/styles/jurnalisme-visual/layouts-c.css`, blueprint di `catalog-16x9-c.html`, starter `starter-16x9.html`):**
 
 | ID `layout` | Kategori | Kapan Dipakai & Primitif Utama |
 |---|---|---|
 | `c-fullbleed` | Full-bleed 16:9 | Hook, ganti bab, foto kuat: foto penuh + kata kunci lower-third kiri bawah (`kenBurns`, `say`, `cam.punch`) |
 | `c-bignum` | Full-bleed 16:9 | Satu angka kunci raksasa di kiri, foto redup (`counter`, `fly`) |
-| `c-detail-punch` | Full-bleed 16:9 | Menunjuk detail foto: reticle, kamera menukik lalu cut balik; teks di `#hud` (`reticleLock`, `cam.punch`, `cam.cut`) |
 | `c-split` | Full-bleed 16:9 | Dulu vs kini, mitos vs fakta: dua foto setinggi layar kiri/kanan dengan garis aksen (`maskWipe`, `stampSlam`) |
 | `c-word-slam` | Full-bleed 16:9 | Twist atau bantahan: frasa raksasa, cocok di `.ly-surface-paper` (scrim subtitle otomatis) (`wordSlam`, `spliceFlash`) |
 | `c-map-zoom` | Full-bleed 16:9 | Lokasi atau rute: baseplate peta penuh + rute/pin SVG, kamera menukik ke pin; teks di `#hud` (`mapRoute`, `cam.punch`, `cam.cut`) |
