@@ -56,14 +56,14 @@ Short ditonton di ponsel sambil menggulir, jadi bahasanya berbeda dari Long Form
 2. **Wajib Campur Video B-Roll Bergerak (`<video>` + `kit.clip()`) & Minimal 1 Animasi Kustom (`custom-*`):**
    - Jangan 100% JPEG diam. Sisipkan **2-3 klip video B-roll bergerak** berlisensi/domain publik (suasana alam/laut/pasir/arsip film via `kit.clip()`, di-transcode `-g 5` agar frame-exact seek cepat) supaya layar benar-benar hidup.
    - Rancang minimal **1 adegan animasi kustom (`custom-*`)** yang *mendemonstrasikan* peristiwa/mekanisme cerita secara visual (mis. penampang arsitektur animasi, penggaris kedalaman SVG, triptych 3 kolom vertikal cepat, atau odometer tahun bergulir) — bukan sekadar angka di atas foto redup.
-3. **Hapus Pola Header Slide PPT (`[tag + judul + kredit]` di tiap adegan):**
-   - Karena subtitle Karaoke Pop sudah aktif di bawah, **dilarang menaruh tumpukan tag + judul + kredit di semua adegan**. Biarkan **>= 50-60% shot tampil bersih** (hanya foto/video full-bleed ter-grade sinematik + subtitle), dan simpan tipografi raksasa / kertas arsip `.ly-surface-paper` khusus untuk **2-4 momen hero & twist**. Kredit lengkap tetap wajib ditulis di `metadata.md`.
+3. **Minim Teks di Layar (Hapus Header Slide PPT):**
+   - Karena subtitle Karaoke Pop sudah aktif di bawah, **kurangi teks di dalam layar ke hal yang benar-benar penting saja**. Dilarang menaruh tumpukan `[v-tag + v-key + v-credit]` di semua adegan (hindari eyebrow `v-tag` dan baris kredit di layar; kredit lengkap tetap wajib di `metadata.md`). Biarkan **>= 50-60% shot tampil bersih** (hanya foto/video full-bleed ter-grade sinematik + subtitle), dan batasi teks layar ke maksimal 1 elemen kunci singkat (1-3 kata) di momen hero & twist.
 4. **Layout Full-Bleed & Tanpa `detail-punch`:**
    - Default Short adalah **100% full-bleed** memakai katalog 10 layout native `v-*` (tabel di bawah) dan layout kustom `custom-*`. **Layout `v-detail-punch` / reticle bidik sudah dihapus dan dilarang dipakai** — gunakan `v-fullbleed` atau montase multi-shot cepat sebagai gantinya.
    - Minimal **4 layout berbeda**, tetap dilarang layout sama berurutan.
 5. **Grid `#world` Rapat (Flush Edge-to-Edge) untuk `cam.whip` Mulus:**
    - Susun slot adegan yang berpindah lewat `cam.whip` **rapat tepi-ke-tepi** (`1080px` horizontal / `1920px` vertikal tanpa celah kosong antar slot) agar transisi `cam.whip` dengan directional motion blur mengalir tanpa menyingkap celah hitam.
-6. **Frame cover 0-1,2 dtk kontras tinggi:** wajib dimulai dari visual paling dramatis/misterius (kontras tinggi, ter-grade sinematik — hindari foto siang hari datar/pudar) dengan kata kunci pendek (1-3 kata) sudah terbaca.
+6. **Frame cover 0,0-1,5 dtk (termasuk cover 1,2 dtk) kontras tinggi & Visual Hook Konflik:** wajib `v-fullbleed` atau `v-word-slam` dengan visual paling dramatis/misterius (kontras tinggi, ter-grade sinematik, hindari foto siang hari datar atau klip abu-abu pudar). Headline berupa kata kunci pendek **1-3 kata** (`.v-key`, 132px, tidak mengulang subtitle) yang langsung memancing konflik/rasa penasaran (mis. `SALJU DI JUNI?`, `BUKAN PESUGIHAN?`, `TUKAR MANHATTAN?`), **dilarang hanya menaruh label tahun atau nama lokasi datar** (`Juni 1816`, `Malang 1871`). Untuk Short 40-55 dtk, rencanakan **6-8 adegan** padat.
 7. **Punch-in dengan teks overlay: pakai lapisan `#hud`.** Teks di dalam `#world` ikut membesar saat `cam.punch` dan bisa jatuh ke safe zone. Taruh teks overlay adegan punch-in (mis. `v-map-zoom` atau punch z >= 1.3 di layout mana pun) di `<div id="hud">` di luar `#world` (lihat starter dan `catalog-9x16-v.html` adegan `v-map-zoom`), lalu wajib `unsay`/`unlabel` sebelum adegan berikutnya agar tidak menempel.
 8. **Permukaan kertas** (`.ly-surface-paper`) boleh 1-2 adegan di Short, terutama untuk `v-word-slam` saat twist. `v-word-slam` kertas sudah punya gradasi gelap otomatis di belakang zona subtitle; untuk permukaan terang lain tambahkan `<div class="v-subscrim"></div>` di dalam slot.
 9. **Jebakan yang perlu diingat:**
@@ -77,16 +77,16 @@ Short ditonton di ponsel sambil menggulir, jadi bahasanya berbeda dari Long Form
 
 | ID `layout` | Kategori | Kapan Dipakai & Primitif Utama |
 |---|---|---|
-| `v-fullbleed` | Native 9:16 | Hook, cover, montase multi-shot cepat, atau foto kuat penuh layar (`kenBurns`, `maskWipe`, `say`, `cam.punch`) |
-| `v-bignum` | Native 9:16 | Satu angka/odometer tahun raksasa di atas foto/video (`counter`, `fly`, `wordSlam`) |
-| `v-stack` | Native 9:16 | Dulu vs kini, mitos vs fakta: 2 foto selebar layar ditumpuk (`maskWipe`, `stampSlam`) |
-| `v-word-slam` | Native 9:16 | Twist atau bantahan: 1-3 kata raksasa, cocok di `.ly-surface-paper` (`wordSlam`, `spliceFlash`) |
-| `v-map-zoom` | Native 9:16 | Lokasi atau rute: peta setinggi layar lalu kamera menukik ke pin (`mapRoute`, `cam.punch`, `cam.cut`) |
-| `v-clip` | Native 9:16 | B-roll 16:9 utuh di tengah + latar blur, atau gunakan `<video class="v-media">` full-bleed langsung di `v-fullbleed` (`clip({ tcSel })`, `maskWipe`, `kenBurns`) |
-| `v-doc-scroll` | Native 9:16 | Surat, pasal, kliping: lembar lebih tinggi dari layar digulir turun di jendela y 196..1240, berhenti di baris sorotan atau sensor (`tl.fromTo` y, `docHighlight`, `redactReveal`) |
-| `v-timeline-drop` | Native 9:16 | Urutan 3-4 tahun di rel vertikal, satu era aktif (`.is-on`) dibesarkan, era lewat `.is-past` (`label`, `barGrow({ axis: 'y' })`, `cam.look`) |
-| `v-profile` | Native 9:16 | Perkenalan tokoh: potret penuh layar, kutipan asli di atas (`.v-quote`), nama + tahun + peran di zona bawah (`kenBurns`, `say`, `label`) |
-| `v-loop-close` | Native 9:16 | Penutup Short: jawaban pertanyaan utama di atas foto hook, lalu kembali tepat ke frame 0 (lihat poin 10) (`kenBurns`, `say`, `unsay`, `cam.look`) |
+| `v-fullbleed` | Native 9:16 | Hook, cover, montase multi-shot cepat, foto/video vertikal penuh layar + 1 kata kunci penting (`kenBurns`, `maskWipe`, `say`, `cam.punch`) |
+| `v-bignum` | Native 9:16 | Satu angka/odometer tahun raksasa + satuan singkat di atas foto/video penuh layar (`counter`, `fly`, `wordSlam`) |
+| `v-stack` | Native 9:16 | Dulu vs kini, mitos vs fakta: 2 foto full-bleed 50/50 penuh layar (0..960 & 960..1920) + label singkat (`maskWipe`, `stampSlam`) |
+| `v-word-slam` | Native 9:16 | Twist atau bantahan: 1-3 kata raksasa di atas foto dramatis full-bleed (opsional `.ly-surface-paper` untuk kertas arsip) (`wordSlam`, `spliceFlash`) |
+| `v-map-zoom` | Native 9:16 | Lokasi atau rute: peta penuh layar + rute/pin SVG, kamera menukik ke pin, 1 kata kunci di `#hud` (`mapRoute`, `cam.punch`, `cam.cut`) |
+| `v-clip` | Native 9:16 | Klip B-roll bergerak full-bleed 1080x1920 (`<video class="v-media">`) + chip `ARSIP` & timecode + 1 kata kunci opsional (`clip({ tcSel })`, `maskWipe`, `kenBurns`) |
+| `v-doc-scroll` | Native 9:16 | Surat, pasal, kliping: lembar arsip full-bleed tepi-ke-tepi (scrim gelap atas-bawah otomatis), digulir turun ke sorotan/sensor (`tl.fromTo` y, `docHighlight`, `redactReveal`) |
+| `v-timeline-drop` | Native 9:16 | Urutan 3-4 tahun di rel vertikal di atas foto arsip full-bleed, era aktif (`.is-on`) dibesarkan, catatan 1-2 kata (`label`, `barGrow({ axis: 'y' })`, `cam.look`) |
+| `v-profile` | Native 9:16 | Perkenalan tokoh: potret penuh layar, kutipan super singkat di atas (`.v-quote`), nama + tahun/peran di zona bawah (`kenBurns`, `say`, `label`) |
+| `v-loop-close` | Native 9:16 | Penutup Short: 1 frasa jawaban singkat di atas foto hook, lalu kembali tepat ke frame 0 (lihat poin 10) (`kenBurns`, `say`, `unsay`, `cam.look`) |
 
 ### 3c. Aturan Khusus Long 16:9
 Long ditonton 6-10 menit di layar lebar. Masalah yang ditemukan di episode lama: adegan rata-rata 21 dtk (13-28), jeda diam sampai 38 dari 84 dtk dalam satu bab, nol B-roll, satu komposisi kotak foto + kartu + headline + subtitle di hampir semua frame, dan satu kalimat muncul 3 kali (headline, kartu, subtitle). Aturan berikut dicek mesin oleh `node studio/engine/lint-vo.mjs projects/<slug>/long/beats.json`.

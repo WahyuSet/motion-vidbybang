@@ -272,13 +272,13 @@ async function auditCatalogRuntime(htmlFile, expectW, expectH, {
             el.classList.contains('rw-node') || el.classList.contains('rw-anchor') ||
             el.classList.contains('v-key') || el.classList.contains('v-num') ||
             el.classList.contains('v-num-label') || el.classList.contains('v-credit') ||
-            el.classList.contains('v-tag') || el.classList.contains('v-pane') ||
+            el.classList.contains('v-tag') ||
             el.classList.contains('v-label') || el.classList.contains('v-slam') ||
             el.classList.contains('c-key') || el.classList.contains('c-num') ||
             el.classList.contains('c-num-label') || el.classList.contains('c-credit') ||
             el.classList.contains('c-tag') || el.classList.contains('c-label') ||
             el.classList.contains('c-slam') || el.classList.contains('v-q') ||
-            el.classList.contains('v-clip-frame') || el.classList.contains('v-clip-loc') ||
+            el.classList.contains('v-clip-tc') || el.classList.contains('v-clip-loc') ||
             el.classList.contains('v-clip-rec') || el.classList.contains('v-tl-node') ||
             el.classList.contains('v-quote') || el.classList.contains('v-name') ||
             el.classList.contains('v-meta') || el.classList.contains('c-clip-rec') ||
@@ -556,7 +556,7 @@ async function testShortPrimitives() {
   }
 }
 
-const OVERLAY_TEXT = '.v-credit, .v-key, .v-tag, .v-num, .v-num-label, .v-slam, .v-q, .v-clip-loc, .v-clip-rec, .v-tl-node, .v-quote, .v-name, .v-meta, .c-credit, .c-key, .c-tag, .c-num, .c-num-label, .c-slam, .c-clip-rec, .c-clip-tc, .c-quote, .c-profile-name, .c-profile-meta, .c-doc-heading, .c-doc-ref, .c-tl-year, .c-tl-note, .c-tri-sub, .c-tri-label, .reticle-tag';
+const OVERLAY_TEXT = '.v-credit, .v-key, .v-tag, .v-num, .v-num-label, .v-slam, .v-q, .v-clip-loc, .v-clip-rec, .v-clip-tc, .v-tl-node, .v-quote, .v-name, .v-meta, .c-credit, .c-key, .c-tag, .c-num, .c-num-label, .c-slam, .c-clip-rec, .c-clip-tc, .c-quote, .c-profile-name, .c-profile-meta, .c-doc-heading, .c-doc-ref, .c-tl-year, .c-tl-note, .c-tri-sub, .c-tri-label, .reticle-tag';
 const HUD_TEXT = '#hud .v-credit, #hud .v-key, #hud .v-tag, #hud .c-credit, #hud .c-key, #hud .c-tag, #hud .c-num, #hud .c-num-label, #hud .c-slam';
 const WORLD_TEXT = '#world .reticle-tag, #world .stamp, #world .v-label, #world .credit, #world .v-credit, #world .v-key, #world .v-tag, #world .c-label, #world .c-credit, #world .c-key, #world .c-tag, #world .c-num, #world .c-num-label, #world .c-slam';
 
@@ -669,6 +669,39 @@ async function testLoopClose(htmlFile, { hook, close }) {
   }
 }
 
+/* Memastikan 100% layout v-* benar-benar full-bleed edge-to-edge 1080x1920 tanpa bingkai kosong. */
+async function testFullBleedCoverage(htmlFile, times) {
+  const cdp = await launchCdp({ width: 1080, height: 1920, gpu: false });
+  try {
+    await cdp.navigate(pathToFileURL(path.resolve(htmlFile)).href + '?clean=1');
+    await cdp.waitOpenerReady();
+    const { W, H } = JSON.parse(await cdp.evalJs(`JSON.stringify({ W: window.OPENER.W, H: window.OPENER.H })`));
+    await cdp.setViewport(W, H);
+    for (let i = 0; i < times.length; i++) {
+      const t = times[i];
+      const slotId = `s${i + 1}`;
+      const ok = JSON.parse(await cdp.evalJs(`(async()=>{ window.OPENER.seek(${t}); await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+        const slot = document.getElementById('${slotId}');
+        const panes = [...slot.querySelectorAll('.v-pane')];
+        if (panes.length >= 2) {
+          const rs = panes.map(p => p.getBoundingClientRect());
+          const minL = Math.min(...rs.map(r => r.left)), maxR = Math.max(...rs.map(r => r.right));
+          const minT = Math.min(...rs.map(r => r.top)), maxB = Math.max(...rs.map(r => r.bottom));
+          return JSON.stringify({ full: minL <= 2 && maxR >= ${W} - 2 && minT <= 2 && maxB >= ${H} - 2, box: [minL, minT, maxR, maxB].map(Math.round) });
+        }
+        const media = slot.querySelector('.bleed-wrap > .v-media, .bleed-wrap > .v-doc-window');
+        if (!media) return JSON.stringify({ full: false, box: null });
+        const r = media.getBoundingClientRect();
+        return JSON.stringify({ full: r.left <= 2 && r.right >= ${W} - 2 && r.top <= 2 && r.bottom >= ${H} - 2, box: [r.left, r.top, r.right, r.bottom].map(Math.round) });
+      })()`, true));
+      assert(ok.full, `${path.basename(htmlFile)} @ ${t}s (${slotId}) belum full-bleed 1080x1920: ${JSON.stringify(ok.box)}`);
+    }
+    console.log(`FULLBLEED_OK (${path.basename(htmlFile)}): ${times.length}/${times.length} layout mengisi penuh 1080x1920`);
+  } finally {
+    await cdp.close();
+  }
+}
+
 await checkStaticHygiene();
 await auditCatalogRuntime(path.join(STYLE_DIR, 'catalog-16x9.html'), 1920, 1080);
 await auditCatalogRuntime(path.join(STYLE_DIR, 'catalog-9x16.html'), 1080, 1920);
@@ -697,9 +730,10 @@ await auditCatalogRuntime(path.join(STYLE_DIR, 'catalog-16x9-c.html'), 1920, 108
 await testRealVideoClipIntegration();
 await testNewMotionPrimitives();
 await testShortPrimitives();
-await testPostPunchOverlays(path.join(STYLE_DIR, 'starter-9x16.html'), [2.6, 3.6, 7.0, 10.6], { mustShow: { 2.6: ['s1-key'] }, subscrimAt: '#s3' });
-await testPostPunchOverlays(path.join(STYLE_DIR, 'catalog-9x16-v.html'), [2.8, 7.0, 11.0, 14.6, 18.6, 22.8, 27.0, 31.2, 34.8, 38.4], { mustShow: { 18.6: ['s5-key', 's5-tag'] }, subscrimAt: '#s4' });
-await testHudReleased(path.join(STYLE_DIR, 'catalog-9x16-v.html'), 21.8, ['s5-key', 's5-tag', 's5-src']);
+await testPostPunchOverlays(path.join(STYLE_DIR, 'starter-9x16.html'), [2.6, 3.6, 7.0, 10.6], { mustShow: { 2.6: ['s1-key'] } });
+await testPostPunchOverlays(path.join(STYLE_DIR, 'catalog-9x16-v.html'), [2.8, 7.0, 11.0, 14.6, 18.6, 22.8, 27.0, 31.2, 34.8, 38.4], { mustShow: { 18.6: ['s5-key'] }, subscrimAt: '#s7' });
+await testHudReleased(path.join(STYLE_DIR, 'catalog-9x16-v.html'), 21.8, ['s5-key']);
+await testFullBleedCoverage(path.join(STYLE_DIR, 'catalog-9x16-v.html'), V_SNAP_TIMES);
 await testFreshFrameZero(path.join(STYLE_DIR, 'catalog-9x16-v.html'));
 await testFreshFrameZero(path.join(STYLE_DIR, 'catalog-16x9-c.html'));
 await testLoopClose(path.join(STYLE_DIR, 'catalog-9x16-v.html'), { hook: 's1', close: 's10' });

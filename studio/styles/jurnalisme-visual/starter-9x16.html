@@ -15,7 +15,8 @@
 <svg id="filters" aria-hidden="true"><defs></defs></svg>
 
 <!--
-  Starter Short 9:16 berbasis layout native v-* (lihat catalog-9x16-v.html untuk 6 layout lengkap).
+  Starter Short 9:16 berbasis 10 layout native full-bleed v-* (lihat catalog-9x16-v.html).
+  Grid #world rapat tepi-ke-tepi (kelipatan 1080px horizontal) agar cam.whip mulus.
   Aturan tempo: satu framing maks 2,5 dtk di 10 dtk pertama, maks 4 dtk setelahnya.
   Cek dengan: node studio/engine/tempo-check.mjs <file.html>
 -->
@@ -34,25 +35,27 @@
         <!-- Teks adegan ini ada di #hud (bawah) karena adegan memakai cam.punch -->
       </div>
 
-      <!-- ADEGAN 2 · v-bignum (4 - 8s): angka kunci raksasa -->
-      <div class="ly ly-v-bignum" id="s2" style="left:1800px;top:0px">
+      <!-- ADEGAN 2 · v-bignum (4 - 8s): angka kunci raksasa di atas foto penuh -->
+      <div class="ly ly-v-bignum" id="s2" style="left:1080px;top:0px">
         <div class="bleed-wrap">
-          <!-- GANTI: foto pendukung (tampil redup 35%) -->
+          <!-- GANTI: foto pendukung full-bleed -->
           <img class="v-media" id="s2-media" src="../../assets/maps/dunia-archival.jpg" alt="GANTI: deskripsi foto">
           <div class="v-scrim"></div>
         </div>
         <div class="v-zone is-center">
-          <div class="v-tag" id="s2-tag">GANTI: KONTEKS ANGKA</div>
           <div class="v-num" id="s2-num">0</div>
-          <div class="v-num-label" id="s2-label">GANTI: satuan angka</div>
+          <div class="v-num-label" id="s2-label">GANTI: satuan singkat</div>
         </div>
-        <div class="v-credit" id="s2-src">GANTI: KREDIT / LISENSI</div>
       </div>
 
-      <!-- ADEGAN 3 · v-word-slam (8 - 12s): twist / bantahan di kertas arsip -->
-      <div class="ly ly-v-word-slam ly-surface-paper" id="s3" style="left:3600px;top:0px">
+      <!-- ADEGAN 3 · v-word-slam (8 - 12s): twist / bantahan di atas foto penuh (opsional tambah .ly-surface-paper) -->
+      <div class="ly ly-v-word-slam" id="s3" style="left:2160px;top:0px">
+        <div class="bleed-wrap">
+          <!-- GANTI: foto kontras dramatis untuk twist -->
+          <img class="v-media" id="s3-media" src="../../assets/maps/eropa-mediterania-archival.jpg" alt="GANTI: deskripsi foto twist">
+          <div class="v-scrim"></div>
+        </div>
         <div class="v-zone is-center">
-          <div class="v-tag" id="s3-tag">GANTI: LABEL TWIST</div>
           <div class="v-slam" id="s3-slam">GANTI <span class="em-red">twist</span></div>
         </div>
       </div>
@@ -67,11 +70,9 @@
        Pakai untuk adegan dengan punch-in; tampilkan & sembunyikan per adegan. -->
   <div id="hud">
     <div class="v-zone is-bottom">
-      <div class="v-tag" id="s1-tag">GANTI: LOKASI · TAHUN</div>
       <!-- GANTI: kata kunci 1-3 kata, jangan mengulang kalimat subtitle -->
       <div class="line v-key in-flow" id="s1-key">Kata <span class="hl"><i></i>kunci</span></div>
     </div>
-    <div class="v-credit" id="s1-src">GANTI: KREDIT / LISENSI</div>
   </div>
 
   <div id="subWrap" class="mode-kinetic"><div id="sub" class="sub-kinetic"></div></div>
@@ -110,34 +111,29 @@ const kit = StudioKit.createStage({
   maxWords: 4
 });
 
-const { tl, cam, slotOf, fly, say, unsay, label, unlabel, counter, kenBurns, wordSlam, spliceFlash } = kit;
+const { tl, cam, slotOf, fly, say, unsay, label, counter, kenBurns, wordSlam, spliceFlash } = kit;
 const p1 = slotOf('#s1'), p2 = slotOf('#s2'), p3 = slotOf('#s3');
 
 // ADEGAN 1 · Hook (0 - 4s): cover di 1,2 dtk harus sudah lengkap
 tl.set(cam.state, { x: p1.x, y: p1.y, z: 1.0, onUpdate: cam.apply }, 0);
 kenBurns('#s1-media', 0, 4.0, { to: { scale: 1.14, x: 0, y: -40 } });
-label('#s1-tag', 0.10);
 say('#s1-key', 0.25, { dur: 0.34, st: 0.05 });
-label('#s1-src', 0.60);
 cam.punch(2.0, p1.x, p1.y - 160, 1.45, 0.28);           // shot 2: punch ke detail foto (teks aman di #hud)
-cam.cut(3.4, p1.x, p1.y + 120, 1.04);                   // shot 3: hard cut reframe
+cam.cut(3.4, p1.x, p1.y + 96, 1.14);                    // shot 3: hard cut reframe tetap full-bleed
 unsay('#s1-key', 3.70);                                 // teks HUD adegan 1 keluar sebelum adegan 2
-unlabel(['#s1-tag', '#s1-src'], 3.70);
 
 // ADEGAN 2 · Angka (4 - 8s)
 cam.cut(4.0, p2.x, p2.y, 1.0);
 kenBurns('#s2-media', 4.0, 8.0, { from: { scale: 1.1, x: 0, y: 0 }, to: { scale: 1.0, x: 0, y: 0 } });
-label('#s2-tag', 4.10);
 fly('#s2-num', 4.20, { from: { x: 0, y: 0, scale: 0.82 }, dur: 0.40, floatAmp: 0 });
 counter('#s2-num', 4.25, { from: 0, to: 4000, dur: 1.2 });   // GANTI: angka nyata
 label('#s2-label', 5.00);
-label('#s2-src', 5.10);
-cam.punch(6.6, p2.x, p2.y + 140, 1.10, 0.28);
+cam.punch(6.6, p2.x, p2.y + 70, 1.10, 0.28);
 
 // ADEGAN 3 · Twist (8 - 12s)
 spliceFlash(8.0, { dur: 0.30, tone: 'amber' });
 cam.cut(8.0, p3.x, p3.y, 1.0);
-label('#s3-tag', 8.15);
+kenBurns('#s3-media', 8.0, 12.0, { from: { scale: 1.08, x: 0, y: 0 }, to: { scale: 1.0, x: 0, y: -24 } });
 wordSlam('#s3-slam', 8.40, { scaleFrom: 2.2, dur: 0.32, shakeAmp: 8 });
 cam.punch(10.2, p3.x, p3.y, 1.08, 0.30);
 

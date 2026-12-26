@@ -1,9 +1,9 @@
 /* =========================================================================
    Style Pack #1: Jurnalisme Visual - Layout Native Short 9:16 (prefiks v-)
-   Dirancang khusus 1080x1920, bukan turunan 16:9:
-   - Media penuh layar (.bleed-wrap) sebagai default, teks overlay di atasnya
+   100% Full-Bleed edge-to-edge 1080x1920 di seluruh 10 layout:
+   - Media/dokumen mengisi seluruh 1080x1920 (.bleed-wrap / .v-pane penuh)
    - Zona teks y 116..1240, baris kredit tetap y 1252, subtitle kinetic y ~1333..1490
-   - Safe zone bawah 400px tetap kosong dari teks konten
+   - Safe zone bawah 400px tetap kosong dari teks konten, ditutup scrim gelap tajam
    Katalog: catalog-9x16-v.html · Timeline: catalog-v-timeline.js
    ========================================================================= */
 
@@ -54,8 +54,13 @@
   text-shadow:0 2px 10px rgba(0,0,0,.9);
 }
 
-/* --- v-bignum: angka raksasa --- */
-#stage.ratio-9x16 .ly-v-bignum .v-media{opacity:.35;filter:grayscale(.4)}
+/* --- v-bignum: angka raksasa di atas foto arsip penuh layar --- */
+#stage.ratio-9x16 .ly-v-bignum .v-media{opacity:.46;filter:grayscale(.32) contrast(1.08)}
+#stage.ratio-9x16 .ly-v-bignum .v-scrim{
+  background:
+    radial-gradient(85% 60% at 50% 42%,rgba(8,11,16,.24) 0%,rgba(8,11,16,.84) 100%),
+    linear-gradient(180deg,rgba(8,11,16,.74) 0%,rgba(8,11,16,0) 18%,rgba(8,11,16,0) 56%,rgba(8,11,16,.94) 100%);
+}
 #stage.ratio-9x16 .v-num{
   opacity:0;font-weight:800;font-size:300px;line-height:.9;letter-spacing:-.02em;
   color:var(--accent);font-variant-numeric:tabular-nums;
@@ -64,32 +69,60 @@
 #stage.ratio-9x16 .v-num-label{
   opacity:0;font-weight:700;font-size:44px;line-height:1.1;letter-spacing:.06em;
   text-transform:uppercase;color:var(--ink);max-width:820px;
+  text-shadow:0 4px 18px rgba(0,0,0,.88);
 }
 
-/* --- v-stack: dua foto selebar layar, ditumpuk --- */
+/* --- v-stack: dua foto full-bleed 50/50 penuh layar (0..960 & 960..1920) --- */
 #stage.ratio-9x16 .v-pane{
-  position:absolute;left:0;right:0;height:540px;overflow:hidden;z-index:2;
-  box-shadow:0 18px 48px rgba(0,0,0,.6);
+  position:absolute;left:0;right:0;height:960px;overflow:hidden;z-index:2;
 }
-#stage.ratio-9x16 .v-pane.is-a{top:116px}
-#stage.ratio-9x16 .v-pane.is-b{top:676px;border-top:6px solid var(--accent)}
-#stage.ratio-9x16 .v-pane img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#stage.ratio-9x16 .v-pane.is-a{top:0}
+#stage.ratio-9x16 .v-pane.is-b{top:960px;border-top:6px solid var(--accent)}
+#stage.ratio-9x16 .v-pane img,
+#stage.ratio-9x16 .v-pane video{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;
+}
+#stage.ratio-9x16 .v-pane.is-a::after{
+  content:'';position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:linear-gradient(180deg,
+    rgba(8,11,16,.76) 0%,rgba(8,11,16,0) 20%,
+    rgba(8,11,16,0) 68%,rgba(8,11,16,.84) 100%);
+}
+#stage.ratio-9x16 .v-pane.is-b::after{
+  content:'';position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:linear-gradient(180deg,
+    rgba(8,11,16,.58) 0%,rgba(8,11,16,.08) 18%,
+    rgba(8,11,16,.18) 28%,rgba(8,11,16,.84) 44%,rgba(8,11,16,.95) 100%);
+}
 #stage.ratio-9x16 .v-label{
-  position:absolute;left:64px;bottom:24px;z-index:3;
+  position:absolute;left:64px;bottom:28px;z-index:4;
   font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:32px;
   letter-spacing:.08em;text-transform:uppercase;color:var(--ink);
-  padding:6px 14px;background:rgba(13,17,23,.86);
+  padding:6px 14px;background:rgba(13,17,23,.88);
 }
-#stage.ratio-9x16 .v-pane.is-b .v-label{color:var(--bg-1);background:var(--accent)}
-#stage.ratio-9x16 .ly-v-stack .stamp{right:64px;top:1020px;font-size:72px;z-index:6}
+#stage.ratio-9x16 .v-pane.is-b .v-label{
+  top:28px;bottom:auto;color:var(--bg-1);background:var(--accent);
+}
+#stage.ratio-9x16 .ly-v-stack .stamp{right:64px;top:900px;font-size:72px;z-index:6}
 
-/* --- v-word-slam: satu kata/frasa raksasa --- */
+/* --- v-word-slam: satu kata/frasa raksasa di atas foto penuh layar --- */
+#stage.ratio-9x16 .ly-v-word-slam .v-media{
+  opacity:.42;filter:grayscale(.52) contrast(1.18) brightness(.78);
+}
+#stage.ratio-9x16 .ly-v-word-slam .v-scrim{
+  background:
+    radial-gradient(88% 62% at 50% 42%,rgba(8,11,16,.28) 0%,rgba(8,11,16,.88) 100%),
+    linear-gradient(180deg,rgba(8,11,16,.76) 0%,rgba(8,11,16,0) 18%,rgba(8,11,16,0) 56%,rgba(8,11,16,.95) 100%);
+}
 #stage.ratio-9x16 .v-slam{
   opacity:0;font-weight:800;font-size:220px;line-height:.9;letter-spacing:-.02em;
   text-transform:uppercase;text-wrap:balance;color:var(--ink);
-  transform-origin:50% 55%;
+  transform-origin:50% 55%;text-shadow:0 12px 44px rgba(0,0,0,.88);
 }
+#stage.ratio-9x16 .v-slam .em-red{color:var(--danger)}
+#stage.ratio-9x16 .v-slam .em-accent{color:var(--accent)}
 #stage.ratio-9x16 .ly-surface-paper .v-tag{background:var(--chip-bg)}
+#stage.ratio-9x16 .ly-surface-paper .v-slam{text-shadow:none}
 #stage.ratio-9x16 .ly-surface-paper .v-slam .em-red{color:var(--danger)}
 
 /* --- v-map-zoom: peta setinggi layar + pin & rute --- */
@@ -118,87 +151,101 @@
    Gelombang 2: v-clip, v-doc-scroll, v-timeline-drop, v-profile, v-loop-close
    ========================================================================= */
 
-/* --- v-clip: footage 16:9 utuh di tengah, latar blur dari klip yang sama ---
-   .v-clip-fill = salinan klip/still yang sama, di-blur sebagai pengisi atas-bawah.
-   Footage di dalam .v-clip-frame dibungkus .bleed-wrap (media boleh lewat tepi saat kenBurns).
-   Footage vertikal 9:16: pakai v-fullbleed dengan <video class="v-media">. */
-#stage.ratio-9x16 .ly-v-clip .v-clip-fill{
-  inset:-90px;width:calc(100% + 180px);height:calc(100% + 180px);
-  filter:blur(38px) brightness(.42) saturate(.85);
+/* --- v-clip: footage B-roll full-bleed 1080x1920 + HUD arsip & timecode --- */
+#stage.ratio-9x16 .ly-v-clip .v-scrim{
+  background:linear-gradient(180deg,
+    rgba(8,11,16,.80) 0%,rgba(8,11,16,.24) 14%,rgba(8,11,16,0) 24%,
+    rgba(8,11,16,0) 50%,rgba(8,11,16,.84) 70%,rgba(8,11,16,.95) 100%);
 }
-#stage.ratio-9x16 .ly-v-clip .v-zone{bottom:auto;height:330px;justify-content:flex-end}
-#stage.ratio-9x16 .v-clip-frame{
-  position:absolute;left:0;right:0;top:480px;height:608px;z-index:3;overflow:hidden;
-  background:#05070A;border-top:4px solid var(--accent);border-bottom:4px solid var(--accent);
-  box-shadow:0 24px 64px rgba(0,0,0,.65);
+#stage.ratio-9x16 .v-clip-hud{
+  position:absolute;left:64px;top:116px;z-index:5;
+  display:flex;align-items:center;gap:14px;
 }
-#stage.ratio-9x16 .v-clip-media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-#stage.ratio-9x16 .v-clip-frame .clip-tc{position:absolute;right:64px;top:24px;z-index:2}
 #stage.ratio-9x16 .v-clip-rec{
-  position:absolute;left:64px;top:24px;z-index:2;opacity:0;
-  display:flex;align-items:center;gap:12px;padding:9px 16px;background:var(--chip-bg);
-  font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:30px;letter-spacing:.1em;color:var(--ink);
+  opacity:0;display:flex;align-items:center;gap:12px;padding:9px 16px;
+  background:var(--chip-bg);
+  font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:30px;
+  letter-spacing:.1em;color:var(--ink);
 }
-#stage.ratio-9x16 .v-clip-rec i{width:18px;height:18px;border-radius:50%;background:var(--danger)}
+#stage.ratio-9x16 .v-clip-rec i{width:18px;height:18px;border-radius:50%;background:var(--danger);display:block}
+#stage.ratio-9x16 .v-clip-tc{
+  opacity:0;padding:9px 16px;background:var(--chip-bg);
+  font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:30px;
+  letter-spacing:.08em;color:var(--accent);font-variant-numeric:tabular-nums;
+}
+#stage.ratio-9x16 .ly-v-clip .v-key{font-size:124px}
 #stage.ratio-9x16 .v-clip-loc{
-  position:absolute;left:64px;top:1122px;z-index:4;opacity:0;
+  position:relative;opacity:0;
   font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:34px;letter-spacing:.08em;
-  text-transform:uppercase;color:var(--accent);text-shadow:0 2px 12px rgba(0,0,0,.9);
+  text-transform:uppercase;color:var(--accent);text-shadow:0 2px 12px rgba(0,0,0,.92);
 }
 
-/* --- v-doc-scroll: dokumen lebih tinggi dari layar, digulir turun ---
-   .v-doc-window memotong dokumen di zona teks (y 116..1240) agar tidak pernah
-   masuk zona subtitle. Ia hidup di dalam .bleed-wrap karena dokumen berperan
-   sebagai media: isinya boleh lewat tepi jendela saat digulir. Lembar bisa berupa
-   HTML (.v-doc-sheet berisi .v-doc-body) atau scan <img class="v-doc-scan">. */
-#stage.ratio-9x16 .ly-v-doc-scroll .bleed-wrap{background:var(--bg-1)}
+/* --- v-doc-scroll: lembar dokumen full-bleed tepi-ke-tepi, digulir turun ---
+   .v-doc-window mengisi 1080x1920 penuh di dalam .bleed-wrap; ::after memberi
+   vignette gelap atas-bawah agar watermark JEJAKALA & subtitle tetap tajam. */
+#stage.ratio-9x16 .ly-v-doc-scroll .bleed-wrap{background:#E5DCC7}
 #stage.ratio-9x16 .v-doc-window{
-  position:absolute;left:64px;right:64px;top:196px;height:1044px;overflow:hidden;
-  box-shadow:0 24px 64px rgba(0,0,0,.6);
+  position:absolute;inset:0;overflow:hidden;background:#E5DCC7;
 }
 #stage.ratio-9x16 .v-doc-sheet{
-  position:absolute;left:0;top:0;width:100%;
-  background:linear-gradient(180deg,#EFE9DB 0%,#E7DFCB 100%);color:#12161E;
-  padding:56px 56px 72px;will-change:transform;
+  position:absolute;left:0;right:0;top:0;min-height:2500px;
+  background:linear-gradient(180deg,#EFE9DB 0%,#E5DCC7 100%);color:#12161E;
+  padding:230px 64px 860px;will-change:transform;
 }
-#stage.ratio-9x16 .v-doc-scan{display:block;width:100%;height:auto}
+#stage.ratio-9x16 .v-doc-scan{display:block;width:100%;height:auto;will-change:transform}
 #stage.ratio-9x16 .v-doc-meta{
   display:flex;justify-content:space-between;gap:24px;
   font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:30px;letter-spacing:.06em;
   color:#3B4657;border-bottom:3px solid rgba(18,22,30,.3);padding-bottom:18px;
 }
-#stage.ratio-9x16 .v-doc-title{font-weight:800;font-size:64px;line-height:1.02;margin-top:30px;text-transform:uppercase}
+#stage.ratio-9x16 .v-doc-title{font-weight:800;font-size:68px;line-height:1.02;margin-top:30px;text-transform:uppercase}
 #stage.ratio-9x16 .v-doc-body{
-  font-family:"IBM Plex Mono",monospace;font-size:38px;line-height:1.55;margin-top:30px;color:#1D2430;
+  font-family:"IBM Plex Mono",monospace;font-size:44px;line-height:1.52;margin-top:34px;color:#1D2430;
 }
-#stage.ratio-9x16 .v-doc-body p{margin:0 0 34px}
+#stage.ratio-9x16 .v-doc-body p{margin:0 0 38px}
 #stage.ratio-9x16 .v-doc-body .doc-hl{color:#12161E}
 #stage.ratio-9x16 .v-doc-body .redact{color:#12161E}
-#stage.ratio-9x16 .ly-v-doc-scroll .v-tag{position:absolute;left:64px;top:116px;z-index:4}
-#stage.ratio-9x16 .ly-v-doc-scroll .v-credit{top:1252px}
+#stage.ratio-9x16 .ly-v-doc-scroll::after{
+  content:'';position:absolute;inset:0;z-index:3;pointer-events:none;
+  background:linear-gradient(180deg,
+    rgba(8,11,16,.94) 0%,rgba(8,11,16,.72) 4.8%,rgba(8,11,16,0) 10.5%,
+    rgba(8,11,16,0) 52%,rgba(8,11,16,.72) 64%,rgba(8,11,16,.94) 72%,rgba(8,11,16,1) 100%);
+}
+#stage.ratio-9x16 .ly-v-doc-scroll .v-tag{
+  position:absolute;left:64px;top:116px;z-index:5;background:rgba(13,17,23,.90);
+}
+#stage.ratio-9x16 .ly-v-doc-scroll .v-credit{top:1252px;z-index:5}
 
-/* --- v-timeline-drop: rel tahun vertikal, satu era aktif dibesarkan ---
+/* --- v-timeline-drop: rel tahun vertikal di atas foto arsip penuh layar ---
    Posisi tiap .v-tl-node diatur lewat style top (koordinat slot, zona y 116..1240). */
+#stage.ratio-9x16 .ly-v-timeline-drop .v-media{opacity:.42;filter:grayscale(.35) contrast(1.08)}
+#stage.ratio-9x16 .ly-v-timeline-drop .v-scrim{
+  background:
+    radial-gradient(85% 65% at 50% 42%,rgba(8,11,16,.24) 0%,rgba(8,11,16,.84) 100%),
+    linear-gradient(180deg,rgba(8,11,16,.78) 0%,rgba(8,11,16,0) 16%,rgba(8,11,16,0) 58%,rgba(8,11,16,.94) 100%);
+}
 #stage.ratio-9x16 .v-tl{position:absolute;left:0;right:0;top:0;bottom:0;z-index:4}
 #stage.ratio-9x16 .v-tl-rail,
 #stage.ratio-9x16 .v-tl-fill{position:absolute;left:117px;top:188px;width:6px;height:908px}
-#stage.ratio-9x16 .v-tl-rail{background:rgba(240,236,226,.18)}
+#stage.ratio-9x16 .v-tl-rail{background:rgba(240,236,226,.24)}
 #stage.ratio-9x16 .v-tl-fill{background:var(--accent);transform-origin:50% 0}
 #stage.ratio-9x16 .v-tl-node{position:absolute;left:96px;right:64px;opacity:0}
 #stage.ratio-9x16 .v-tl-dot{
   position:absolute;left:0;top:14px;width:48px;height:48px;border-radius:50%;
-  background:var(--bg-1);border:6px solid rgba(240,236,226,.35);
+  background:var(--bg-1);border:6px solid rgba(240,236,226,.44);
 }
 #stage.ratio-9x16 .v-tl-node.is-past .v-tl-dot{background:var(--accent);border-color:var(--accent)}
-#stage.ratio-9x16 .v-tl-node.is-on .v-tl-dot{top:70px;border-color:var(--accent);box-shadow:0 0 0 12px rgba(226,168,59,.18)}
+#stage.ratio-9x16 .v-tl-node.is-on .v-tl-dot{top:70px;border-color:var(--accent);box-shadow:0 0 0 12px rgba(226,168,59,.22)}
 #stage.ratio-9x16 .v-tl-year{
   margin-left:96px;font-weight:800;font-size:76px;line-height:1;letter-spacing:-.01em;
-  color:var(--mute);font-variant-numeric:tabular-nums;
+  color:rgba(240,236,226,.72);font-variant-numeric:tabular-nums;
+  text-shadow:0 4px 18px rgba(0,0,0,.85);
 }
-#stage.ratio-9x16 .v-tl-node.is-on .v-tl-year{font-size:220px;line-height:.9;color:var(--ink);text-shadow:0 10px 40px rgba(0,0,0,.7)}
+#stage.ratio-9x16 .v-tl-node.is-on .v-tl-year{font-size:220px;line-height:.9;color:var(--ink);text-shadow:0 10px 40px rgba(0,0,0,.8)}
 #stage.ratio-9x16 .v-tl-note{
   margin:10px 0 0 96px;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:32px;
-  letter-spacing:.06em;text-transform:uppercase;color:var(--mute);
+  letter-spacing:.06em;text-transform:uppercase;color:rgba(240,236,226,.74);
+  text-shadow:0 2px 12px rgba(0,0,0,.92);
 }
 #stage.ratio-9x16 .v-tl-node.is-on .v-tl-note{font-size:40px;color:var(--accent);margin-top:18px}
 
