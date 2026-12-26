@@ -1,6 +1,6 @@
 ---
 name: studio-auto-short
-description: Orkestrator automation harian (unattended) khusus Short 9:16 (55-75 dtk, atau 80-110 dtk bila >= 2 twist) untuk channel Jejakala. Hanya aktif saat prompt diawali "MODE: AUTONOMOUS SHORT". Tidak mengubah alur manual interaktif.
+description: Orkestrator automation harian (unattended) khusus Short 9:16 (40-55 dtk, 95-135 kata, gaya storytelling eskalasi) untuk channel Jejakala. Hanya aktif saat prompt diawali "MODE: AUTONOMOUS SHORT". Tidak mengubah alur manual interaktif.
 ---
 
 # Skill Autonomous: Daily Short 9:16 (Jejakala)
@@ -8,7 +8,7 @@ description: Orkestrator automation harian (unattended) khusus Short 9:16 (55-75
 Skill ini **hanya** berjalan ketika prompt secara eksplisit memuat header `MODE: AUTONOMOUS SHORT` (dipicu oleh Antigravity Scheduled Automation harian pukul 15:00 WIB untuk target tayang 19:00 WIB). Pada sesi manual tanpa header ini, **tetap ikuti alur interaktif 6 tahap + 3 Checkpoint wajib di `AGENTS.md`**.
 
 ## Guardrail Mutlak
-1. **Format Terkunci:** Khusus **Short 9:16 (`1080x1920`)**. Durasi default **55-75 detik (125-170 kata)**; **80-110 detik (175-240 kata)** hanya bila naskah punya **>= 2 twist** (lihat Struktur Short Wajib di `studio-narasi`). Jangan membuat Long Form 16:9 pada run ini.
+1. **Format Terkunci:** Khusus **Short 9:16 (`1080x1920`)**. Target durasi **40-55 detik (95-135 kata, plafon keras audio TTS 60 detik)** dengan gaya **Storytelling Eskalasi** (lihat Struktur Short Wajib di `studio-narasi`). Jangan membuat Short > 60 detik maupun Long Form 16:9 pada run ini.
 2. **NO RASIS / NO SARA:** Dilarang keras memilih topik atau menulis kalimat yang menyinggung ras, agama, suku, antargolongan, ujaran kebencian, klaim sejarah tak terverifikasi, atau provokasi sektarian. Seluruh narasi wajib berbasis fakta arsip/sejarah yang netral dan edukatif.
 3. **Anti-Duplikat:** Selalu periksa `projects/topics-log.json` dan daftar folder `projects/*` sebelum menetapkan slug/topik.
 4. **Hukum Visual Bang Motion Tetap Berlaku:** Palet 3 *Midnight Archival* (`#0D1117 -> #151D28`, `#F0ECE2`, `#E2A83B`, `#D94632`), watermark `JEJAKALA`, tanpa em dash (`—`), tanpa `<section>` slide, tanpa `Date.now()` / `Math.random()`, safe zone bawah `400px`, subtitle Karaoke Pop di `bottom: 430px`.
@@ -21,16 +21,18 @@ Skill ini **hanya** berjalan ketika prompt secara eksplisit memuat header `MODE:
 ### Langkah 0 · Kurasi Topik Harian
 1. Baca `projects/topics-inbox.txt` dan `projects/topics-log.json`.
 2. Jika `topics-inbox.txt` memiliki baris non-komentar (`#`) pertama, ambil baris itu sebagai topik utama (dan hapus baris tersebut dari `topics-inbox.txt` hanya setelah tahap akhir selesai).
-3. Jika `topics-inbox.txt` kosong, gunakan `search_web` untuk mencari **1 topik sejarah unik & jarang diketahui** dengan **rotasi wilayah & tema** (hindari mengulang wilayah/era yang sama dengan 2 episode terakhir di `topics-log.json`): Sejarah Nusantara terlupakan, peradaban dunia non-mainstream (Afrika, Amerika Pra-Kolumbus, Jalur Sutra, Timur Tengah klasik, Oseania), prasejarah/arkeologi/teknologi kuno, taktik perang & insiden diplomasi unik, atau debunking mitos populer berbasis arsip.
+3. Jika `topics-inbox.txt` kosong, gunakan `search_web` untuk mencari **1 topik sejarah unik & punya daya tarik tinggi di Shorts feed Indonesia** dengan bobot kurasi berbasis analitik (~70% Lokal/Nusantara, ~30% Dunia Ekstrem; cek 3-4 episode terakhir di `topics-log.json` agar tetap bervariasi dan tidak mengulang sub-tema yang sama berturut-turut):
+   - **Prioritas Utama (~70% · Sejarah & Misteri Lokal Nusantara):** sejarah jalur/hutan/tempat ikonik dan asal-usul mitos berbasis arsip (pola *Alas Roban*, *Alas Purwo*, *Gunung Kawi*), kisah mengejutkan kolonial/perdagangan Nusantara (pola *Pulau Run*), peristiwa olahraga/diplomasi/tokoh Nusantara tak terduga (pola *PSSI 1938*), tragedi atau teknologi maritim/arsitektur Nusantara yang terlupakan.
+   - **Prioritas Kedua (~30% · Sejarah Dunia Ekstrem & Ikonik):** kisah survival mustahil (pola *Endurance*), sosok/fenomena global yang sudah akrab di telinga audiens Indonesia (pola *Vlad/Dracula*), atau insiden/operasi perang berisiko tinggi. **Hindari** trivia lokal Eropa/asing yang terlalu jauh dari konteks audiens feed Indonesia.
 4. Verifikasi fakta inti (tahun, lokasi, tokoh, angka) lewat minimal 2 sumber kredibel via `search_web`, pastikan punya minimal 3 foto arsip berlisensi (Visual-First), pastikan lulus filter **NO RASIS / NO SARA**, dan pastikan slug (`kebab-case`) belum pernah ada di `projects/topics-log.json` maupun folder `projects/`.
 
-### Langkah 1 · Naskah Short Lisan Mengalir (`studio-narasi`)
-Terapkan seluruh aturan bahasa lisan mengalir anti-AI & anti-kalke di `.agents/skills/studio-narasi/SKILL.md` (5 ketukan cerita, variasi ritme pendek + mengalir 15-22 kata, pelaku aktif jelas, ramah lidah TTS tanpa istilah asing berbelit, nol em dash, dan jalankan loop **Draft -> Audit -> Final**):
+### Langkah 1 · Naskah Short Storytelling Eskalasi (`studio-narasi`)
+Terapkan seluruh aturan storytelling & bahasa lisan mengalir anti-AI di `.agents/skills/studio-narasi/SKILL.md` (masuk dari tokoh/adegan, rantai sebab-akibat *tapi/akibatnya/celakanya*, maks 2-3 angka kunci, tanpa template berulang `"Masalahnya..."`, ramah lidah TTS, nol em dash, dan jalankan loop **Draft -> Audit -> Final**):
 - Buat folder `projects/<slug>/` (`assets/`, `short/`, `qa/short/`, `dist/`).
-- Ikuti **Struktur Short Wajib** di `studio-narasi`: 3 kandidat hook, Pertanyaan Utama yang baru terjawab di ±80% durasi, re-hook tiap 15-25 dtk (minimal 2), penutup loop ke kalimat pertama.
-- Tulis `projects/<slug>/vo-script.md` (berisi `## Daftar Ejaan Resmi` untuk Whisper `--script`, `## Hook Kandidat`, `## Struktur Short`, `## Peta Visual Short`, + naskah Short **125-170 kata**, atau **175-240 kata** bila >= 2 twist).
-- Tulis `projects/<slug>/vo-short-clean.txt` (murni teks lisan bersih hasil revisi Final tanpa heading, nomor, atau markdown).
-- Jalankan `node studio/engine/lint-vo.mjs projects/<slug>/vo-short-clean.txt` (tambahkan `--twist2` bila naskah >= 2 twist). Jika `LINT_FAIL`, perbaiki naskah lalu ulangi lint sebelum TTS (maks 2x; jika tetap gagal, ikuti Fail-Safe `NEEDS_REVIEW`).
+- Ikuti **Struktur Short Wajib** di `studio-narasi`: 3 kandidat hook (< 3 dtk, maks 12 kata, konflik di 5 kata pertama), Pertanyaan Utama yang baru terjawab di ±75-85% durasi, 1-2 re-hook organik tiap 12-18 dtk, penutup tajam (Loop Alami kalimat utuh atau Ironi + Pancingan Komentar).
+- Tulis `projects/<slug>/vo-script.md` (berisi `## Daftar Ejaan Resmi` untuk Whisper `--script`, `## Hook Kandidat`, `## Struktur Short`, `## Peta Visual Short` dengan Visual Hook Konflik di frame awal, + naskah Short **95-135 kata**, optimal **105-130 kata**).
+- Tulis `projects/<slug>/vo-short-clean.txt` (murni teks lisan bersih hasil revisi Final tanpa heading, nomor, atau markdown; pisahkan antar ketukan dengan baris kosong `\n\n` agar `tts.mjs` menjaga jeda dramatis).
+- Jalankan `node studio/engine/lint-vo.mjs projects/<slug>/vo-short-clean.txt`. Jika `LINT_FAIL` (`word-count`, `hook-length`, kata terlarang, dll.), perbaiki naskah lalu ulangi lint sebelum TTS (maks 2x; jika tetap gagal, ikuti Fail-Safe `NEEDS_REVIEW`).
 
 ### Langkah 2 · TTS Otomatis & Auto-Sync Whisper
 ```bash
@@ -38,11 +40,11 @@ node studio/engine/tts.mjs projects/<slug>/vo-short-clean.txt projects/<slug>/as
 # Pakai python3 di Linux cloud (Remote Agents) atau python di Windows
 python3 studio/engine/align-vo.py projects/<slug>/assets/vo-short.wav --out-dir projects/<slug>/short --script projects/<slug>/vo-script.md --text projects/<slug>/vo-short-clean.txt --fps 30
 ```
-- Catat `provider` dan `durationSec` dari output `TTS_OK`. Batas wajar `durationSec`: **50-80** (default 1 twist) atau **75-115** (mode >= 2 twist). Di luar batas itu, perbaiki panjang `vo-short-clean.txt` sekali lalu ulangi Langkah 2.
+- `tts.mjs` otomatis memakai profil `short` (jeda paragraf terjaga + tempo sigap) saat membaca berkas `vo-short-clean.txt`. Catat `provider` dan `durationSec` dari output `TTS_OK`. Batas wajar `durationSec`: **38-60 detik** (ideal 40-55 dtk). Bila > 60 detik atau < 38 detik, padatkan/sesuaikan `vo-short-clean.txt` sekali lalu ulangi Langkah 2.
 - Dengan `--text`, kata subtitle otomatis sama dengan naskah bersih. Tetap baca sekilas `short/subtitles.srt`; bila masih ada yang janggal (mis. timing satu kata), perbaiki di `subtitles.srt`, `vo-align.json`, dan `vo-align.js`.
 
 ### Langkah 3 · Beat Sheet & Audio Plan (`studio-see-what-you-say`)
-- Susun `projects/<slug>/short/beats.json` berisi **7-10 adegan** mengikuti **Standar V2 Anti-PPT Short 9:16** (`studio-see-what-you-say` bagian 3b): 100% full-bleed (`v-*` dan `custom-*`, **tanpa `v-detail-punch`**), minimal 4 layout berbeda, dilarang layout sama berurutan, ganti visual nyata (foto/video/animasi) tiap 1,5-3 dtk dengan `shots` (maks 2,5 dtk di 10 dtk pertama dan maks 4 dtk setelahnya), campur 2-3 klip video B-roll bergerak + minimal 1 animasi kustom (`custom-*`), hindari menumpuk header `[tag + judul + kredit]` di tiap adegan, 1-2 adegan kertas arsip `.ly-surface-paper` untuk twist, **frame `0-1,2s`** kontras tinggi/dramatis, dan adegan terakhir memakai `v-loop-close` kembali mulus ke frame 0.
+- Susun `projects/<slug>/short/beats.json` berisi **6-8 adegan** (untuk durasi 40-55 dtk) mengikuti **Standar V2 Anti-PPT Short 9:16** (`studio-see-what-you-say` bagian 3b): 100% full-bleed edge-to-edge (`v-*` dan `custom-*`, **tanpa `v-detail-punch`**), minimal 4 layout berbeda, dilarang layout sama berurutan, ganti visual nyata (foto/video/animasi) tiap 1,5-3 dtk dengan `shots` (maks 2,5 dtk di 10 dtk pertama dan maks 4 dtk setelahnya), campur 2-3 klip video B-roll bergerak + minimal 1 animasi kustom (`custom-*`), minim teks di layar (tanpa tumpukan eyebrow `v-tag` dan `v-credit`, cukup 1 teks kunci 1-3 kata di momen penting saja), dan **frame `0.0-1.5s` (termasuk cover `1.2s`)** memakai `v-fullbleed` atau `v-word-slam` kontras tinggi/dramatis dengan **Visual Hook Konflik** (bukan sekadar tahun/nama lokasi). Bila memakai Penutup Loop Alami, adegan terakhir memakai `v-loop-close` kembali mulus ke frame 0 (3b poin 10).
 - Jalankan `node studio/engine/lint-vo.mjs projects/<slug>/short/beats.json` dan perbaiki headline sampai `LINT_OK`.
 - Susun `projects/<slug>/short/audio.json` memakai BGM & SFX yang benar-benar ada di `studio/sound-pack/` (BGM volume `0.10-0.14`, SFX `0.18-0.28`, `chapters: ["../dist/<slug>-9x16-video.mp4"]`, `vo: "../assets/vo-short.wav"`).
 
@@ -92,7 +94,7 @@ ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,pi
 Pastikan `width=1080`, `height=1920`, `pix_fmt=yuv420p`, `color_space=bt709`, ada stream audio `aac`, dan durasi sesuai VO.
 
 ### Langkah 7 · Metadata, Auto-Schedule Buffer (19:00 WIB), Log, & Monitoring Telegram
-1. Tulis `projects/<slug>/dist/metadata.md` (judul Short <= 65 karakter, caption 3-4 kalimat + pertanyaan diskusi + kredit lisensi dari `assets-manifest.json` + hashtag `#Shorts #Sejarah #Jejakala`, tanpa em dash), salin `short/subtitles.srt` ke `dist/subtitles-short.srt`, dan tulis teks siap kirim ke `projects/<slug>/dist/buffer-caption.txt` (judul + caption singkat + `#Shorts` + 5 hashtag).
+1. Tulis `projects/<slug>/dist/metadata.md` (judul Short <= 65 karakter **wajib Anti-Spoiler** sesuai `studio-paket-metadata`: jual kontras/misteri dan dilarang membocorkan jawaban twist akhir; caption 3-4 kalimat + pertanyaan diskusi singkat + kredit lisensi dari `assets-manifest.json` + hashtag `#Shorts #Sejarah #Jejakala`, tanpa em dash), salin `short/subtitles.srt` ke `dist/subtitles-short.srt`, dan tulis teks siap kirim ke `projects/<slug>/dist/buffer-caption.txt` (judul anti-spoiler + caption singkat + `#Shorts` + 5 hashtag).
 2. Buat `projects/<slug>/thumb.json` (pakai foto hero terbaik & judul 3-5 kata besar sesuai `.agents/skills/studio-paket-metadata/SKILL.md`, utamakan preset full-bleed seperti `full-hero`, `portrait-stat`, `versus-clash`, `map-mystery`, `doc-evidence`, atau `spotlight-red`), lalu render cover 9:16 untuk lampiran Telegram:
    ```bash
    node studio/engine/render-thumb.mjs projects/<slug>/thumb.json

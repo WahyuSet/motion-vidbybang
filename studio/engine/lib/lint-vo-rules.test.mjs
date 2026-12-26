@@ -6,6 +6,7 @@ const rules = r => r.issues.map(i => i.rule);
 // Uji aturan frasa pada kalimat tunggal: abaikan word-count Long (780-1400 kata).
 const phrase = r => r.issues.filter(i => i.rule !== 'word-count');
 const words = n => Array.from({ length: n }, (_, i) => `kata${i}`).join(' ') + '.';
+const shortWithHook = (hookLen, totalLen) => words(hookLen) + ' ' + words(Math.max(1, totalLen - hookLen));
 
 test('flags banned opener', () => {
   const r = lintText('Bayangin, ada tembok batu raksasa di Afrika.', { kind: 'vo-long' });
@@ -48,9 +49,12 @@ test('allows flowing sentence', () => {
   assert.deepEqual(phrase(r), []);
 });
 
-test('word-count for short', () => {
-  assert.ok(rules(lintText(words(100), { kind: 'vo-short' })).includes('word-count'));
-  assert.equal(rules(lintText(words(150), { kind: 'vo-short' })).includes('word-count'), false);
+test('word-count for short (95-135 words)', () => {
+  assert.ok(rules(lintText(shortWithHook(8, 90), { kind: 'vo-short' })).includes('word-count'));
+  assert.equal(lintText(shortWithHook(8, 95), { kind: 'vo-short' }).ok, true);
+  assert.equal(lintText(shortWithHook(10, 115), { kind: 'vo-short' }).ok, true);
+  assert.equal(lintText(shortWithHook(12, 135), { kind: 'vo-short' }).ok, true);
+  assert.ok(rules(lintText(shortWithHook(8, 140), { kind: 'vo-short' })).includes('word-count'));
 });
 
 test('staccato ignores ordinary short sentences', () => {
@@ -59,15 +63,19 @@ test('staccato ignores ordinary short sentences', () => {
   }
 });
 
-test('short default range is 120-175 words (1 twist)', () => {
-  assert.ok(rules(lintText(words(185), { kind: 'vo-short' })).includes('word-count'));
-  assert.equal(rules(lintText(words(170), { kind: 'vo-short' })).includes('word-count'), false);
+test('hook-length flags short opener over 12 words and ignores thousands dot', () => {
+  const longHook = 'Pulau di Maluku ini panjangnya cuma tiga kilometer dan demi pulau inilah Belanda rela melepas Manhattan. ' + words(100);
+  assert.ok(rules(lintText(longHook, { kind: 'vo-short' })).includes('hook-length'));
+  const crispHook = 'Kapal seberat 1.500 ton ini remuk dijepit es Antartika. ' + words(100);
+  assert.equal(rules(lintText(crispHook, { kind: 'vo-short' })).includes('hook-length'), false);
+  // Long Form dan headline tidak terkena aturan hook-length Short.
+  assert.equal(rules(lintText(longHook, { kind: 'vo-long' })).includes('hook-length'), false);
+  assert.equal(rules(lintText(words(15), { kind: 'headline' })).includes('hook-length'), false);
 });
 
-test('twist2 mode allows 175-240 words', () => {
-  assert.equal(rules(lintText(words(185), { kind: 'vo-short', twists: 2 })).includes('word-count'), false);
-  assert.ok(rules(lintText(words(160), { kind: 'vo-short', twists: 2 })).includes('word-count'));
-  assert.ok(rules(lintText(words(250), { kind: 'vo-short', twists: 2 })).includes('word-count'));
+test('flags textbook pattern jawabannya ada pada', () => {
+  const r = lintText('Jawabannya ada pada pala yang tumbuh di Banda.', { kind: 'vo-long' });
+  assert.ok(rules(r).includes('banned-pattern'));
 });
 
 test('vo-long word range', () => {

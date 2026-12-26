@@ -1,6 +1,6 @@
 ---
 name: studio-narasi
-description: Menulis naskah voiceover sejarah dan fakta investigatif berbahasa lisan Indonesia yang mengalir, padat, bebas gaya AI dan terjemahan kaku, terstruktur dalam 1 Riset -> 2 Output (Long 16:9 6-10 menit, 4-8 bab, <= 90 dtk/bab dan Short 9:16 55-75 dtk, atau 80-110 dtk bila punya >= 2 twist). Gunakan di Tahap 1 setiap episode baru.
+description: Menulis naskah voiceover sejarah dan fakta investigatif berbahasa lisan Indonesia yang mengalir, padat, bebas gaya AI dan terjemahan kaku, terstruktur dalam 1 Riset -> 2 Output (Long 16:9 6-10 menit, 4-8 bab, <= 90 dtk/bab dan Short 9:16 40-55 dtk, 95-135 kata, gaya storytelling eskalasi). Gunakan di Tahap 1 setiap episode baru.
 ---
 
 # Skill 1: Narasi Lisan (Long & Short)
@@ -24,22 +24,27 @@ Long ditonton 6-10 menit. Penonton bertahan karena ada pertanyaan yang belum ter
 5. **`vo-script.md` Long wajib memuat** `## Pertanyaan Utama`, dan tiap `### Bab N` memuat baris `Pertanyaan bab:` dan `Penarik:` (catatan kerja, tidak dibacakan dan tidak masuk `vo-long-clean.txt`; lint tidak menghitungnya sebagai kata bab).
 6. **Lint wajib sebelum Tahap 2:** `node studio/engine/lint-vo.mjs projects/<slug>/vo-long-clean.txt projects/<slug>/vo-script.md` harus `LINT_OK`. Lint memeriksa jumlah kata Long (780-1400), jumlah bab (4-8), dan panjang tiap bab (maks 170 kata). Setelah Tahap 2, `chapters.json` juga dicek (maks 90 dtk per bab, lihat `studio-produksi-visual`).
 
-## Struktur Short Wajib (9:16)
-Short ditonton sambil menggulir. Penonton memutuskan bertahan atau pergi di 2 detik pertama, dan pergi begitu rasa penasarannya terjawab. Karena itu jawaban utama ditahan sampai menjelang akhir.
+## Struktur Short Wajib (9:16 · Storytelling Eskalasi)
+Short ditonton sambil menggulir. Penonton memutuskan bertahan atau pergi di **2,5 detik pertama**, dan pergi begitu rasa penasarannya terjawab atau ritmenya melambat. Short bukan rangkuman Wikipedia yang dibacakan; Short adalah **cerita pendek bertekanan tinggi** dengan tokoh/adegan konkret dan eskalasi konflik.
 
-1. **Hook (0-3 dtk) berpasangan dengan frame pertama:** kalimat pertama menyebut gambar konkret atau angka dengan taruhan yang langsung tampil di layar. Tulis **3 kandidat hook** di `## Hook Kandidat`, lalu tandai satu yang dipilih beserta alasan satu baris. Dilarang membuka dengan *Bayangin*, *Bayangkan*, *Tahukah*, *Halo*, atau *Di video ini*.
-   - Buruk: *"Bayangin, ada tembok batu raksasa setinggi sebelas meter di Afrika..."* (pembuka klise, gambar belum spesifik).
-   - Baik: *"Tembok setinggi sebelas meter ini berdiri lima ratus tahun, dan tidak ada setetes semen pun di antara batunya."* (frame pertama: foto tembok).
-2. **Pertanyaan Utama (paling lambat detik 5):** satu pertanyaan yang membuat penonton bertahan. Jawabannya **baru boleh keluar di ±75-85% durasi**. Contoh kegagalan: Great Zimbabwe menjawab "siapa pembangunnya" di detik 22 dari 56, sisanya jadi epilog.
-3. **Bukti bertahap + re-hook tiap 15-25 dtk (minimal 2 re-hook):** setiap bukti mendekatkan ke jawaban tanpa membukanya. Sisipkan kalimat yang membuka celah baru (*"Masalahnya, ..."*, *"Yang lebih aneh, ..."*, *"Dan catatan itu justru ..."*). Di Short 55-75 dtk, hook + jawaban di ±80% + penutup loop sudah memakan ruang, jadi jarak 20-25 dtk antar re-hook masih wajar; yang penting tidak ada rentang > 25 dtk tanpa celah baru.
-4. **Jawaban / twist di ±80%:** dibuka dengan fakta arsip konkret (nama, tahun, temuan), bukan opini.
-5. **Penutup loop:** kalimat terakhir menyambung ke kalimat pertama supaya tonton-ulang terasa mulus (mis. kalimat akhir berhenti di kata yang dibuka lagi oleh hook).
+**Target durasi terkunci:** **40-55 dtk (optimal 105-130 kata, toleransi lint 95-135 kata; plafon keras audio TTS 60 dtk)**. Topik yang butuh > 60 dtk jangan dipaksa jadi satu Short panjang (analitik: Short 95 dtk retensinya jatuh ke 46% walau hook kuat); jadikan **Long Form 16:9** atau pecah menjadi seri **Short 2 bagian**.
 
-**Durasi Short ditentukan jumlah twist** (catat di `## Struktur Short`):
-- **Default: 55-75 dtk (125-170 kata)** untuk 1 twist.
-- **80-110 dtk (175-240 kata)** hanya bila naskah punya **>= 2 twist** yang masing-masing didahului re-hook. Lint memakai flag `--twist2` untuk mode ini.
+1. **Hook Emas (< 3 dtk, maks 12 kata) berpasangan dengan Visual Hook Konflik:**
+   - Taruh **konflik, kontras, atau taruhan di 5 kata pertama** (bukan subjek ensiklopedia datar). Tulis **3 kandidat hook** di `## Hook Kandidat`, lalu tandai satu yang dipilih beserta alasan satu baris. Dilarang membuka dengan *Bayangin*, *Bayangkan*, *Tahukah*, *Halo*, atau *Di video ini*.
+   - Buruk (terlalu lambat 6,1 dtk, gaya artikel): *"Kompleks makam Gunung Kawi ini berdiri sejak 1871, tapi dicap sarang pesugihan."*
+   - Baik (< 3 dtk, konflik langsung di depan): *"Satu pengusaha bangkrut tahun 1935 bikin makam pejuang dicap sarang pesugihan."* atau *"Belanda rela melepas Manhattan demi satu pulau kecil di Maluku."*
+2. **Pertanyaan Utama (paling lambat detik 5):** satu pertanyaan yang mengunci penonton sampai akhir. Jawabannya **baru boleh keluar di ±75-85% durasi**.
+3. **Storytelling Eskalasi (Manusia + Adegan + Rantai Sebab-Akibat):**
+   - **Masuk dari 1 tokoh atau 1 adegan nyata** yang punya masalah/dilema (mis. Ong Hok Liong yang pabrik rokoknya sekarat di 1935, atau Shackleton yang kapalnya remuk di es), bukan sudut pandang helikopter/tata negara yang dingin.
+   - Sambungkan setiap ketukan dengan **rantai sebab-akibat (*tapi -> akibatnya -> celakanya / tak disangka*)**, bukan daftar kronologi *"Lalu... Tahun X... Tahun Y..."*.
+   - **Disiplin angka:** batasi maksimal **2-3 angka/tahun kunci** dalam satu Short. Pangkas tanggal dan nama sekunder yang membuat naskah terdengar seperti daftar logistik.
+   - **Re-hook tiap 12-18 dtk (1-2 re-hook):** buka celah konflik baru secara organik mengikuti adegan. **Dilarang mengulang template `"Masalahnya, ..."` atau `"Yang lebih aneh, ..."`** sebagai cetakan tetap di tiap episode, dan dilarang memakai kalimat artikel seperti `"Jawabannya ada pada..."` atau pembuka `"Faktanya,"`.
+4. **Jawaban / twist di ±75-85%:** dibuka dengan fakta arsip konkret (nama, tahun, temuan) sebagai puncak eskalasi, bukan opini.
+5. **Penutup Tajam (pilih 1 dari 2 pola, tanpa kalimat terpotong paksa):**
+   - **Pola A (Loop Alami):** kalimat utuh yang maknanya langsung memutar balik ke kalimat pertama (dilarang memotong kalimat menggantung di tengah kata seperti *"...bermula tepat saat"*).
+   - **Pola B (Pukulan Ironi + Pancingan Komentar):** 1 kalimat fakta/ironi yang membekas, boleh ditutup 1 pertanyaan singkat 5-8 kata yang memancing opini penonton.
 
-**Peta Visual Short (wajib):** setiap kalimat harus punya gambar yang bisa ditampilkan saat kalimat itu diucapkan. Tulis tabel di `## Peta Visual Short`. Kalimat tanpa gambar (status kosong) ditulis ulang atau dibuang sebelum lanjut.
+**Peta Visual Short (wajib):** setiap kalimat harus punya gambar yang bisa ditampilkan saat kalimat itu diucapkan, dan frame `0.0-1.5 dtk` wajib mencantumkan **Visual Hook Konflik** (1-3 kata pemancing penasaran, bukan sekadar tahun). Tulis tabel di `## Peta Visual Short`. Kalimat tanpa gambar ditulis ulang atau dibuang sebelum lanjut.
 
 ## Aturan Bahasa Lisan Mengalir (Anti-Slop & Humanizer Indonesia)
 Terapkan seluruh aturan berikut saat menulis naskah VO:
@@ -55,7 +60,7 @@ Terapkan seluruh aturan berikut saat menulis naskah VO:
 3. **Daftar Hitam Pola AI & Bahasa Buku Teks:**
    - **Tanpa em dash (`—`)** maupun tanda pisah ganda (`--`): gunakan koma, titik, atau titik dua.
    - **Tanpa buzzword AI & inflasi makna:** larang *sangat menarik*, *revolusioner*, *luar biasa*, *tak terbantahkan*, *menandai babak baru*, *di era modern ini*.
-   - **Tanpa pola penyangkalan & pembuka klise AI:** larang *"bukan sekadar X, melainkan Y"*, *"Ini bukan berarti..."*, *"Konsekuensinya..."*, *"Sedangkan..."* di awal kalimat, kalimat pengumuman kosong (*"Kemudian ada masalah lain."*), dan *theatrical takeaway* (*"Bayangkan itu."*, *"Pikirkan baik-baik."*).
+   - **Tanpa pola penyangkalan & pembuka klise AI/artikel:** larang *"bukan sekadar X, melainkan Y"*, *"Ini bukan berarti..."*, *"Jawabannya ada pada..."*, *"Konsekuensinya..."*, *"Sedangkan..."* di awal kalimat, kalimat pengumuman kosong (*"Kemudian ada masalah lain."*), dan *theatrical takeaway* (*"Bayangkan itu."*, *"Pikirkan baik-baik."*).
    - **Ganti kata buku teks dengan bahasa tutur jernih:** hindari *melainkan*, *ataupun*, *namun*, *tersebut* yang terasa kaku di telinga; pakai *tapi*, *atau*, *malah*, *padahal*, *itu* secara alami.
    - **Nol paksaan Rule of Three:** sebutkan daftar sesuai jumlah fakta aslinya, jangan dipaksa selalu tiga butir.
 4. **Ramah Lidah Narator & TTS:**
@@ -67,7 +72,7 @@ Terapkan seluruh aturan berikut saat menulis naskah VO:
    - *Cek suara:* Bacalah dalam hati dengan ritme bicara — bagian mana yang masih terdengar seperti tulisan AI, buku teks, atau terjemahan? Haluskan langsung.
    - *Cek fakta:* Pastikan nol angka, tanggal, atau nama yang dikarang tanpa sumber nyata.
    - *Cek bersih:* Pastikan nol em dash, nol kata klise AI, dan istilah asing aman dilafalkan TTS.
-   - *Cek mesin (wajib):* jalankan `node studio/engine/lint-vo.mjs projects/<slug>/vo-short-clean.txt` (dan untuk Long: `node studio/engine/lint-vo.mjs projects/<slug>/vo-long-clean.txt projects/<slug>/vo-script.md`). Hasil harus `LINT_OK` sebelum masuk Tahap 2. Lint menangkap pembuka klise, *namun/tetapi/melainkan/tersebut*, *bukan sekadar*, klausa pendek beruntun (*"Tanpa X, tanpa Y"*), em dash, jumlah kata Short di luar **120-175** (atau **175-240** dengan `--twist2` untuk naskah >= 2 twist), jumlah kata Long di luar **780-1400**, serta jumlah bab Long di luar **4-8** dan bab di atas **170 kata** (dari `vo-script.md`).
+   - *Cek mesin (wajib):* jalankan `node studio/engine/lint-vo.mjs projects/<slug>/vo-short-clean.txt` (dan untuk Long: `node studio/engine/lint-vo.mjs projects/<slug>/vo-long-clean.txt projects/<slug>/vo-script.md`). Hasil harus `LINT_OK` sebelum masuk Tahap 2. Lint menangkap pembuka klise, *namun/tetapi/melainkan/tersebut*, *bukan sekadar*, *jawabannya ada pada*, klausa pendek beruntun (*"Tanpa X, tanpa Y"*), em dash, jumlah kata Short di luar **95-135** serta kalimat pembuka Short > **12 kata** (`hook-length`), jumlah kata Long di luar **780-1400**, serta jumlah bab Long di luar **4-8** dan bab di atas **170 kata** (dari `vo-script.md`).
 
 ## Aturan 1 Riset -> 2 Output (`vo-script.md`)
 
@@ -80,10 +85,10 @@ Terapkan seluruh aturan berikut saat menulis naskah VO:
   - `Bab Terakhir (Penutup fakta konkret yang menyambung ke hook · 30-45 dtk)`
 - Beri tanda jeda antar bab (`[JEDA BAB 1s]`) agar `align-vo.py` bisa memotong batas bab di celah sunyi tanpa memotong suara.
 
-### B. Short Form (9:16 · 55-75 detik, atau 80-110 detik bila >= 2 twist)
-- Ikuti **Struktur Short Wajib** di atas: Hook berpasangan dengan frame pertama -> Pertanyaan Utama -> bukti bertahap dengan re-hook tiap 15-25 dtk (minimal 2) -> jawaban/twist di ±80% -> penutup loop.
-- **Default 125-170 kata (55-75 dtk).** Naik ke **175-240 kata (80-110 dtk)** hanya bila ada >= 2 twist.
-- Satu alur cerita utama. Konteks (siapa, di mana, kapan) diselipkan di dalam bukti, bukan jadi blok pembuka sendiri.
+### B. Short Form (9:16 · 40-55 detik · 95-135 kata)
+- Ikuti **Struktur Short Wajib** di atas: Hook Emas < 3 dtk (maks 12 kata) -> Pertanyaan Utama -> Storytelling Eskalasi (tokoh/adegan, rantai sebab-akibat, re-hook tiap 12-18 dtk) -> jawaban/twist di ±75-85% -> penutup tajam (Loop Alami atau Ironi + Pancingan Komentar).
+- **Optimal 105-130 kata (40-55 dtk pada tempo ~140-150 WPM).** Plafon keras TTS 60 detik; topik yang butuh lebih panjang jadikan Long Form 16:9 atau seri 2 part.
+- Satu alur cerita utama dengan maksimal 2-3 angka kunci. Pisahkan tiap ketukan dengan baris kosong (`\n\n`) di `vo-short-clean.txt` karena `tts.mjs` menjaga jeda paragraf sebagai napas dramatis.
 
 ## Output Wajib Tahap 1 (3 Berkas)
 
@@ -122,18 +127,19 @@ Penarik: <...>
 Dipilih: 2, karena <alasan satu baris>
 
 ## Struktur Short
-- Pertanyaan Utama: <pertanyaan>
-- Re-hook: ~<dtk> "<kalimat>", ~<dtk> "<kalimat>"
-- Twist: 1 (atau 2) -> target durasi 55-75 dtk (atau 80-110 dtk)
-- Jawaban di: ~<dtk> (±80%)
-- Penutup loop menyambung ke: "<kata/frasa di hook>"
+- Tokoh / Adegan Masuk: <tokoh atau adegan konkret di 0-15 dtk>
+- Pertanyaan Utama: <pertanyaan> (<= 5 dtk)
+- Re-hook: ~<dtk> "<kalimat organik>", ~<dtk> "<kalimat organik>"
+- Target durasi: 40-55 dtk (95-135 kata, plafon keras 60 dtk)
+- Jawaban di: ~<dtk> (±75-85%)
+- Penutup (Loop Alami / Ironi + Pancingan Komentar): "<kalimat akhir>"
 
 ## Peta Visual Short
 | Kalimat | Gambar yang tampil | Status aset |
 |---|---|---|
-| <kalimat 1> | <foto/peta/angka> | ADA / CARI / ILUSTRASI |
+| <kalimat 1 (<= 12 kata)> | <foto + Visual Hook Konflik 1-3 kata> | ADA / CARI / ILUSTRASI |
 
-## Versi Short (9:16 · Estimasi ~65 dtk)
+## Versi Short (9:16 · Estimasi ~48 dtk · ~115 kata)
 ...
 ```
 

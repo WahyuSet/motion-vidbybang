@@ -1,7 +1,7 @@
 /* =========================================================================
    Lint Naskah VO & Headline (lint-vo.mjs)
      node studio/engine/lint-vo.mjs <file...>
-   - vo-short-clean.txt -> kind vo-short (cek jumlah kata 120-175; dengan --twist2: 175-240)
+   - vo-short-clean.txt -> kind vo-short (cek jumlah kata 95-135 & kalimat hook <= 12 kata)
    - vo-long-clean.txt / .txt lain -> kind vo-long (cek jumlah kata Long 780-1400)
    - vo-script.md -> cek bab Long: 4-8 bab, maks 170 kata per bab
    - chapters.json -> cek durasi bab maks 90 dtk
@@ -15,10 +15,9 @@ import { lintText, lintChapters, lintChapterDurations } from './lib/lint-vo-rule
 import { lintBeats } from './lib/lint-beats-rules.mjs';
 
 const argv = process.argv.slice(2);
-const twists = argv.includes('--twist2') ? 2 : 1;
 const files = argv.filter(a => !a.startsWith('--'));
 if (!files.length) {
-  console.error('Pakai: node studio/engine/lint-vo.mjs <vo-short-clean.txt|vo-long-clean.txt|vo-script.md|chapters.json|beats.json> ... [--twist2]');
+  console.error('Pakai: node studio/engine/lint-vo.mjs <vo-short-clean.txt|vo-long-clean.txt|vo-script.md|chapters.json|beats.json> ...');
   process.exit(1);
 }
 
@@ -42,7 +41,7 @@ for (const f of files) {
     issues.push(...lintBeats(data, { format: inShort ? '9x16' : null }).issues);
   } else {
     const kind = /vo-short/i.test(path.basename(f)) ? 'vo-short' : 'vo-long';
-    issues.push(...lintText(txt, { kind, twists }).issues);
+    issues.push(...lintText(txt, { kind }).issues);
   }
   if (issues.length) {
     failed = true;

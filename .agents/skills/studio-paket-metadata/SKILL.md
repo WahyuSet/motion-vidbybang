@@ -47,14 +47,17 @@ Susun `metadata.md` tanpa em dash (`—`) dan tanpa buzzword AI generik:
    - Opsi 1: Rasa penasaran + konteks tahun/lokasi (kuat untuk Search + Browse).
    - Opsi 2: Pertanyaan kontradiktif singkat.
    - Opsi 3: Sudut koreksi mitos ("Bukan X: Fakta Asli...").
-2. **2 Opsi Judul Short / Reels / TikTok (9:16):** Maksimal 65 karakter agar tidak terpotong di feed.
+2. **2 Opsi Judul Short / Reels / TikTok (9:16 · Maks 65 Karakter · Wajib Anti-Spoiler):**
+   - Judul Short tampil di bagian bawah layar sejak detik 0 di Shorts feed. Karena itu, judul wajib menjual **kontras, taruhan, atau misteri awal**, dan **dilarang keras membocorkan jawaban twist** yang baru dibuka di akhir video.
+   - *Buruk (Spoiler -> retensi jatuh):* `"Gunung di Sumbawa Ini Menghapus Musim Panas Dunia!"` (membocorkan pelaku Tambora sebelum penonton sempat penasaran; APV anjlok ke 39,6%).
+   - *Baik (Anti-Spoiler -> retensi tinggi):* `"Salju Turun di Bulan Juni 1816: Siapa Pelakunya?"`, `"Belanda Melepas Manhattan Demi Pulau 3 KM di Maluku"` (112,99% APV), `"Kapal Remuk di Es Antartika 1915, 28 Awak Selamat Semua"` (99,69% APV).
 3. **Deskripsi YouTube Long:**
    - 2 paragraf ringkas (natural, tanpa spoiler seluruh isi di baris pertama).
    - **Daftar Bab (Timestamps)** otomatis diturunkan dari `chapters.json` (format `00:00`, `01:08`, dst.).
    - **Kredit Arsip Foto & Lisensi** otomatis diturunkan dari `assets/assets-manifest.json`.
    - 5-7 hashtag relevan.
 4. **Caption Short / Reels / TikTok:** Padat 3-4 kalimat + 1 pertanyaan spesifik pancingan komentar + hashtag.
-5. **Pinned Comment:** 1 pertanyaan lanjutan yang memancing diskusi di kolom komentar.
+5. **Pinned Comment:** 1 pertanyaan spesifik atau kontras ringan yang mudah dijawab penonton dalam 1 kalimat singkat (bukan paragraf panjang) untuk memicu diskusi cepat di kolom komentar.
 
 ## 3. CHECKPOINT 3 (Final Upload Package)
 Salin `subtitles.srt` final ke `projects/<slug>/dist/` dan serahkan daftar lengkap berkas siap upload kepada user:

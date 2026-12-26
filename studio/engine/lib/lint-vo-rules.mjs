@@ -9,9 +9,11 @@ const BANNED_WORDS = [
   'namun', 'tetapi', 'melainkan', 'ataupun', 'tersebut', 'revolusioner',
   'luar biasa', 'sangat menarik', 'tak terbantahkan', 'di era modern'
 ];
-const BANNED_PATTERNS = ['bukan sekadar', 'ini bukan berarti', 'bayangkan itu', 'pikirkan baik-baik'];
-// Short 1 twist: 55-75 dtk (125-170 kata, toleransi 120-175). Short >= 2 twist: 80-110 dtk (175-240 kata).
-const SHORT_WORDS = { 1: { min: 120, max: 175 }, 2: { min: 175, max: 240 } };
+const BANNED_PATTERNS = ['bukan sekadar', 'ini bukan berarti', 'bayangkan itu', 'pikirkan baik-baik', 'jawabannya ada pada'];
+// Short 9:16: target 40-55 dtk (optimal 105-130 kata, toleransi 95-135 kata; plafon keras 60 dtk).
+const SHORT_WORDS = { min: 95, max: 135 };
+// Kalimat pertama Short maks 12 kata agar taruhan/konflik pecah di < 3 detik.
+const SHORT_HOOK_MAX_WORDS = 12;
 // Long 6-10 menit pada ~2,2 kata/dtk. Konten < 3 menit bukan Long, jadikan Short 9:16.
 const LONG_WORDS = { min: 780, max: 1400 };
 // Bab Long: 4-8 bab, maks 170 kata (~85 dtk pada tempo TTS ~2 kata/dtk) dan 90 dtk di chapters.json.
@@ -24,7 +26,7 @@ const wordRe = phrase => new RegExp(`(?<![\\p{L}\\p{N}])${esc(phrase).replace(/ 
 const lineAt = (text, idx) => text.slice(0, idx).split('\n').length;
 const countWords = text => (text.match(/[\p{L}\p{N}][\p{L}\p{N}'-]*/gu) || []).length;
 
-export function lintText(text, { kind = 'vo-long', twists = 1 } = {}) {
+export function lintText(text, { kind = 'vo-long' } = {}) {
   const issues = [];
   const add = (rule, match, idx) => issues.push({ rule, match, line: lineAt(text, idx) });
 
@@ -62,8 +64,18 @@ export function lintText(text, { kind = 'vo-long', twists = 1 } = {}) {
 
   if (kind === 'vo-short') {
     const n = countWords(text);
-    const r = SHORT_WORDS[twists >= 2 ? 2 : 1];
-    if (n < r.min || n > r.max) add('word-count', `${n} kata (target ${r.min}-${r.max}${twists >= 2 ? ', mode >= 2 twist' : ', 1 twist; pakai --twist2 bila naskah punya >= 2 twist'})`, 0);
+    if (n < SHORT_WORDS.min || n > SHORT_WORDS.max) {
+      add('word-count', `${n} kata (target Short ${SHORT_WORDS.min}-${SHORT_WORDS.max}, ~40-55 dtk; topik > 60 dtk buat Long atau seri 2 part)`, 0);
+    }
+    if (firstStart >= 0) {
+      const rest = text.slice(firstStart);
+      const endIdx = rest.search(/\.(?=\s|$)|[?!\n]/);
+      const firstSentence = (endIdx >= 0 ? rest.slice(0, endIdx) : rest).trim();
+      const hookWords = countWords(firstSentence);
+      if (hookWords > SHORT_HOOK_MAX_WORDS) {
+        add('hook-length', `kalimat pembuka ${hookWords} kata (maks ${SHORT_HOOK_MAX_WORDS} kata agar hook pecah di < 3 dtk)`, firstStart);
+      }
+    }
   }
 
   if (kind === 'vo-long') {
