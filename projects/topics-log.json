@@ -71,6 +71,24 @@
           "dueAt": "2026-12-11T12:00:00.000Z"
         }
       ]
+    },
+    {
+      "date": "2026-12-27",
+      "slug": "sekoci-bligh-1789",
+      "title": "19 Pelaut Dibuang ke Pasifik Naik Sekoci 7 Meter! (1789)",
+      "format": "9x16",
+      "ttsProvider": "elevenlabs",
+      "durationSec": 56.7,
+      "status": "SUCCESS_SCHEDULED",
+      "scheduledAt": "2026-12-27 19:00 WIB",
+      "bufferPosts": [
+        {
+          "channelId": "6b1a53a65ead0a865d7d66a2",
+          "service": "youtube",
+          "postId": "6b309bd5b240e18b87414000",
+          "dueAt": "2026-12-27T12:00:00.000Z"
+        }
+      ]
     }
   ]
 }
