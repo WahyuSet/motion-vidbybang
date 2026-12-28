@@ -89,6 +89,24 @@
           "dueAt": "2026-12-27T12:00:00.000Z"
         }
       ]
+    },
+    {
+      "date": "2026-12-28",
+      "slug": "galunggung-1982",
+      "title": "4 Mesin Boeing 747 Mati Total di Langit Jawa Barat! (1982)",
+      "format": "9x16",
+      "ttsProvider": "cartesia",
+      "durationSec": 46.8,
+      "status": "SUCCESS_SCHEDULED",
+      "scheduledAt": "2026-12-29 19:00 WIB",
+      "bufferPosts": [
+        {
+          "channelId": "6b1a53a65ead0a865d7d66a2",
+          "service": "youtube",
+          "postId": "6b3265ec686bac97309ddb33",
+          "dueAt": "2026-12-29T12:00:00.000Z"
+        }
+      ]
     }
   ]
 }
